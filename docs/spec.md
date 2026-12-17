@@ -1,12 +1,12 @@
 # Spec: Auditoria Noturna
 
-I'm writing this before any code, so I know exactly what I'm building and what I'm not.
+What I'm building for the hackathon, what's in and what's out. Code starts after this is merged.
 
 ## 1. Problem
 
-A lot of people change their routine because they're afraid of walking around at night, and women most of all ([FBSP, Visível e Invisível 2025](https://forumseguranca.org.br/wp-content/uploads/2025/03/visiveleinvisivel-2025-infografico.pdf)). Part of that fear comes from the street itself: a broken streetlight, a blind corner, a bus stop with nobody around. That part the city can fix. In New York, a randomized experiment found fewer serious nighttime crimes where more lighting was installed ([Chalfin et al., NBER w25798](https://www.nber.org/papers/25798)).
+A lot of people change their routine because they're afraid of walking around at night, and women most of all ([FBSP, Visível e Invisível 2025](https://forumseguranca.org.br/wp-content/uploads/2025/03/visiveleinvisivel-2025-infografico.pdf)). Part of that fear comes from the street itself: a broken streetlight, a blind corner, a bus stop with nobody around. The city can fix that part. In New York, a randomized experiment found fewer serious nighttime crimes where more lighting was installed ([Chalfin et al., NBER w25798](https://www.nber.org/papers/25798)).
 
-There's already a method for finding these problems: the women's safety audit. METRAC created it in Toronto, and UN-Habitat and UN Women spread it ([UN-Habitat](https://unhabitat.org/knowledge/publications/womens-safety-audit-what-works-and-where), [UN Women](https://www.unwomen.org/en/articles/explainer/how-to-make-a-city-safer-for-women-and-girls)). A group walks an area at night with a checklist and writes down what's wrong. The problem is that it's done on paper. What they find rarely turns into a request the city can act on, and nobody goes back to check if anything changed.
+There's already a method for finding these problems: the women's safety audit. METRAC created it in Toronto, and UN-Habitat and UN Women spread it ([UN-Habitat](https://unhabitat.org/knowledge/publications/womens-safety-audit-what-works-and-where), [UN Women](https://www.unwomen.org/en/articles/explainer/how-to-make-a-city-safer-for-women-and-girls)). A group walks an area at night with a checklist and writes down what's wrong. It's done on paper, though, so what they find rarely turns into a request the city can act on, and nobody goes back to check if anything changed.
 
 ## 2. Who it's for
 
