@@ -42,7 +42,7 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 
 ## 7. Hosting
 
-My HostGator VPS, which I bought for the event, running Docker Compose with the app and PostgreSQL behind a reverse proxy. Still to check: that the VPS stays up until 12/25, and HTTPS (the browser only gives location over HTTPS), with a domain or a free certificate.
+My HostGator VPS, which I bought for the event, running Docker Compose with the app and PostgreSQL behind a reverse proxy. The VPS runs until January, so it covers the evaluation (12/21 to 12/25). Still to sort out: HTTPS (the browser only gives location over HTTPS), with a domain or a free certificate.
 
 ## 8. How to know it helps
 
