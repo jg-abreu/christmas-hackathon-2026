@@ -42,7 +42,7 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 
 ## 7. Hosting
 
-My HostGator VPS, which I bought for the event, running Docker Compose with the app and PostgreSQL behind a reverse proxy. The VPS runs until January, so it covers the evaluation (12/21 to 12/25). Still to sort out: HTTPS (the browser only gives location over HTTPS), with a domain or a free certificate.
+My HostGator VPS, which I bought for the event, running Docker Compose with the app and PostgreSQL behind a reverse proxy. The VPS runs until January, so it covers the evaluation (12/21 to 12/25). The app lives at `auditoria.joaoabreu.dev`: an A record pointing to the VPS, and Caddy getting a free Let's Encrypt certificate, since the browser only gives location over HTTPS.
 
 ## 8. How to know it helps
 
@@ -64,7 +64,7 @@ These are what a group would track after the event. I'm not claiming anyone used
 
 | Risk | What I'll do |
 | --- | --- |
-| Location needs HTTPS | Set up HTTPS on day 3; if it fails, the user types a reference |
+| Location needs HTTPS | Caddy + Let's Encrypt on `auditoria.joaoabreu.dev` on day 3; if it fails, the user types a reference |
 | Someone writes personal data in a note | Validate notes and show a warning |
 | Someone walks alone at night because of the app | The app and the docs say audits are done in groups, like the method says |
 | Time: solo, 4 days | Main path first; Open311 and re-audit only after steps 1 to 4 work |
