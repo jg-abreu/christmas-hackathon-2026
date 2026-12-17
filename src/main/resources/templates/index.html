@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Início')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <section class="intro">
+        <h1>Caminhe pela rua à noite, em grupo, e transforme o que encontrar em pedidos à prefeitura.</h1>
+        <p>Rua escura, esquina cega, ponto de ônibus isolado: marque cada problema no celular durante a caminhada.
+            No fim, o app calcula uma nota para a área e escreve o pedido para cada órgão responsável.
+            Meses depois, refaça a auditoria e veja o que mudou.</p>
+        <a th:href="@{/audits/new}" class="button primary">Nova auditoria</a>
+    </section>
+
+    <section th:if="${!audits.isEmpty()}">
+        <h2>Auditorias recentes</h2>
+        <ul class="audit-list">
+            <li th:each="a : ${audits}">
+                <a th:href="@{/audits/{id}(id=${a.id})}" th:text="${a.areaName}">Rua Bela</a>
+                <span class="muted"
+                      th:text="${#temporals.format(a.walkedAt, 'dd/MM/yyyy HH:mm')} + ' · ' + ${a.points.size()} + (${a.points.size()} == 1 ? ' ponto' : ' pontos')">
+                    17/12/2026 20:00 · 4 pontos</span>
+                <span class="tag" th:if="${a.finished}">concluída</span>
+            </li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

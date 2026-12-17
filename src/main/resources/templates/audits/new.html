@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nova auditoria')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <h1 th:text="${previous} ? 'Refazer auditoria' : 'Nova auditoria'">Nova auditoria</h1>
+    <p th:if="${previous}" class="notice">
+        Esta auditoria será comparada com a de
+        <strong th:text="${#temporals.format(previous.walkedAt, 'dd/MM/yyyy')}">01/12/2026</strong>.
+    </p>
+
+    <form th:action="@{/audits}" th:object="${form}" method="post" class="stack">
+        <input type="hidden" th:field="*{previousId}">
+
+        <label>Área
+            <input type="text" th:field="*{areaName}" maxlength="120" required
+                   placeholder="Rua Bela, da estação até a escola">
+            <small class="error" th:if="${#fields.hasErrors('areaName')}" th:errors="*{areaName}"></small>
+        </label>
+
+        <label>Data e hora da caminhada
+            <input type="datetime-local" th:field="*{walkedAt}" required>
+            <small class="error" th:if="${#fields.hasErrors('walkedAt')}" th:errors="*{walkedAt}"></small>
+        </label>
+
+        <label>Quantas pessoas vão caminhar
+            <input type="number" th:field="*{participants}" min="1" max="50" required>
+            <small class="error" th:if="${#fields.hasErrors('participants')}" th:errors="*{participants}"></small>
+        </label>
+
+        <p class="muted">Não pedimos nomes. O método recomenda grupos de 3 a 6 pessoas, nunca sozinho.</p>
+
+        <button type="submit" class="button primary">Começar</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
