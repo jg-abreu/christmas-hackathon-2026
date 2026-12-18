@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\EditKey;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
+
+/**
+ * One walk through an area at night: a planned group walk, or one person
+ * reporting the route they already take. It holds no personal data, only
+ * the area, when it was walked and how many people took part.
+ *
+ * @property string $id
+ * @property string $area_name
+ * @property \Illuminate\Support\Carbon $walked_at
+ * @property string $walk_type
+ * @property int $participants
+ * @property string|null $previous_id
+ * @property string $edit_key_hash
+ * @property \Illuminate\Support\Carbon|null $finished_at
+ * @property \Illuminate\Support\Carbon|null $published_at
+ */
+class Audit extends Model
+{
+    use HasUuids;
+
+    public const GROUP = 'group';
+
+    public const ROUTE = 'route';
+
+    protected $fillable = ['area_name', 'walked_at', 'walk_type', 'participants', 'previous_id'];
+
+    protected $hidden = ['edit_key_hash'];
+
+    protected function casts(): array
+    {
+        return [
+            'walked_at' => 'datetime',
+            'finished_at' => 'datetime',
+            'published_at' => 'datetime',
+            'participants' => 'integer',
+        ];
+    }
+
+    /**
+     * Creates the audit and returns the edit key, which is shown once and never stored in clear.
+     *
+     * @return array{0: Audit, 1: string}
+     */
+    public static function start(array $attributes): array
+    {
+        $key = EditKey::generate();
+        $audit = new self($attributes);
+        if ($audit->walk_type === self::ROUTE) {
+            $audit->participants = 1;
+        }
+        $audit->edit_key_hash = EditKey::hash($key);
+        $audit->save();
+
+        return [$audit, $key];
+    }
+
+    public function points(): HasMany
+    {
+        return $this->hasMany(Point::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    public function previous(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'previous_id');
+    }
+
+    public function acceptsKey(?string $key): bool
+    {
+        return EditKey::matches($key, $this->edit_key_hash);
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->finished_at !== null;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null;
+    }
+
+    public function isRoute(): bool
+    {
+        return $this->walk_type === self::ROUTE;
+    }
+
+    public function addPoint(array $attributes): Point
+    {
+        $this->ensureOpen();
+        $severity = (int) $attributes['severity'];
+        if ($severity < 1 || $severity > 3) {
+            throw new LogicException('Severity must be between 1 and 3');
+        }
+        $hasCoordinates = isset($attributes['latitude'], $attributes['longitude']);
+        $reference = trim((string) ($attributes['reference'] ?? ''));
+        if (! $hasCoordinates && $reference === '') {
+            throw new LogicException('A point needs a location or a reference');
+        }
+        $note = trim((string) ($attributes['note'] ?? ''));
+
+        return $this->points()->create([
+            'category' => $attributes['category'],
+            'severity' => $severity,
+            'latitude' => $hasCoordinates ? $attributes['latitude'] : null,
+            'longitude' => $hasCoordinates ? $attributes['longitude'] : null,
+            'reference' => $reference === '' ? null : $reference,
+            'note' => $note === '' ? null : $note,
+        ]);
+    }
+
+    public function removePoint(string $pointId): void
+    {
+        $this->ensureOpen();
+        $this->points()->whereKey($pointId)->delete();
+    }
+
+    public function finish(): void
+    {
+        if (! $this->isFinished()) {
+            $this->finished_at = now();
+            $this->save();
+        }
+    }
+
+    /** Only a finished audit can be published; points are never shown while the walk is going on. */
+    public function publish(): void
+    {
+        if (! $this->isFinished()) {
+            throw new LogicException('Only a finished audit can be published');
+        }
+        if (! $this->isPublished()) {
+            $this->published_at = now();
+            $this->save();
+        }
+    }
+
+    private function ensureOpen(): void
+    {
+        if ($this->isFinished()) {
+            throw new LogicException('This audit is finished and can no longer change');
+        }
+    }
+}

@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Reports;
+
+use App\Models\Audit;
+use App\Models\Point;
+use App\Support\Checklist;
+use Illuminate\Support\Collection;
+
+/**
+ * The formal request for one city body, listing the problems in the
+ * categories it is responsible for. The group copies it and sends it
+ * through the body's own channel; the app never sends anything.
+ */
+final class CityRequest
+{
+    private const SEVERITY = [1 => 'incomoda', 2 => 'preocupa', 3 => 'evito passar'];
+
+    /** @param  Collection<int, Point>  $points */
+    public function __construct(
+        public readonly string $bodyId,
+        public readonly array $body,
+        public readonly Collection $points,
+        public readonly string $text,
+    ) {
+    }
+
+    /** @return list<self> one per body that has problems, in checklist order */
+    public static function of(Audit $audit, Checklist $checklist): array
+    {
+        $requests = [];
+        foreach ($checklist->bodies() as $bodyId => $body) {
+            $points = $audit->points
+                ->filter(fn (Point $p) => $checklist->has($p->category) && $checklist->bodyIdOf($p->category) === $bodyId)
+                ->values();
+            if ($points->isNotEmpty()) {
+                $requests[] = new self($bodyId, $body, $points, self::text($audit, $body, $points, $checklist));
+            }
+        }
+
+        return $requests;
+    }
+
+    private static function text(Audit $audit, array $body, Collection $points, Checklist $checklist): string
+    {
+        $count = $points->count();
+        $out = "Para: {$body['name']}\n";
+        $out .= "Assunto: Problemas de segurança no espaço público em {$audit->area_name}\n\n";
+        $out .= 'Em '.$audit->walked_at->format('d/m/Y').', '.self::who($audit)
+            .($audit->isRoute() ? ' registrou problemas de segurança noturna em ' : ' fez uma auditoria de segurança noturna em ')
+            .$audit->area_name
+            .', seguindo o método de auditoria de segurança das mulheres da ONU-Habitat e da ONU Mulheres. '
+            .($count === 1 ? 'Encontramos 1 problema que depende deste órgão:' : "Encontramos $count problemas que dependem deste órgão:")
+            ."\n\n";
+        foreach ($points->values() as $i => $point) {
+            $out .= ($i + 1).'. '.$checklist->category($point->category)['name']
+                ." (gravidade {$point->severity} de 3, ".self::SEVERITY[$point->severity].'): '
+                .self::place($point).'.';
+            if ($point->note !== null) {
+                $note = trim($point->note);
+                $out .= ' '.$note.(str_ends_with($note, '.') ? '' : '.');
+            }
+            $out .= "\n";
+        }
+        $out .= "\nPedimos a avaliação e o reparo desses pontos. Vamos refazer a auditoria na mesma área para acompanhar o resultado.\n";
+
+        return $out;
+    }
+
+    private static function who(Audit $audit): string
+    {
+        if ($audit->isRoute()) {
+            return 'uma pessoa que faz esse trajeto no dia a dia';
+        }
+
+        return $audit->participants === 1 ? 'uma pessoa' : "um grupo de {$audit->participants} pessoas";
+    }
+
+    private static function place(Point $point): string
+    {
+        $parts = [];
+        if ($point->reference !== null) {
+            $parts[] = $point->reference;
+        }
+        if ($point->hasCoordinates()) {
+            $parts[] = sprintf('coordenadas %.5f, %.5f', $point->latitude, $point->longitude);
+        }
+
+        return implode(', ', $parts);
+    }
+}

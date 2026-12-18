@@ -2,7 +2,7 @@
 
 My entry for the Papo de Dev RJ Christmas Hackathon 2026 (theme: public safety).
 
-A group walks a street at night and marks what makes it feel unsafe: a broken street light, a blind corner, an isolated bus stop. The app turns those points into a score for the area and a request for each city body that can fix them. A few months later the group walks the same street again and compares.
+You walk a street at night, in a group or on the route you already take, and mark what makes it feel unsafe: a broken street light, a blind corner, an isolated bus stop. The app turns those points into a score for the area and a request for each city body that can fix them. A few months later you walk the same street again and compare.
 
 It follows the women's safety audit method created by METRAC and promoted by UN-Habitat and UN Women. The spec is in [docs/spec.md](docs/spec.md) and the decisions in [docs/decisions.md](docs/decisions.md).
 
@@ -10,27 +10,43 @@ Work in progress. The full README (answers, bibliography, AI use) comes before s
 
 ## Running locally
 
-You need Java 21 and PostgreSQL 16. With Docker:
+You need PHP 8.3 or newer with the `pdo_sqlite`, `mbstring` and `intl` extensions, and Composer.
 
 ```sh
-docker compose up -d db
-./mvnw spring-boot:run
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan serve
 ```
 
-Then open http://localhost:8080. The database defaults to `localhost:5432/auditoria` with user and password `auditoria`; override them with `DATABASE_URL`, `DATABASE_USERNAME` and `DATABASE_PASSWORD`.
+Then open http://localhost:8000. Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead.
 
-Tests run against the same database, so keep it up:
+Tests use an in-memory SQLite database:
 
 ```sh
-./mvnw test
+php artisan test
 ```
 
-Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead.
+## Configuration
+
+Every variable is described in [.env.example](.env.example). In production, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` with `https://`, and the MySQL connection created in cPanel. Never commit `.env`.
+
+## Deploying to HostGator
+
+The account is shared hosting with cPanel, so there's no Docker and, for now, no shell. The [Deploy workflow](.github/workflows/deploy.yml) runs only when started by hand. It installs the dependencies without dev packages, uploads the app to `~/auditoria` and `public/` to `~/public_html` over FTPS, and points `public_html/index.php` at `../auditoria`. It needs the repository secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
+
+On the server, once:
+
+1. Create the MySQL database and user in cPanel.
+2. Create `~/auditoria/.env` in the File Manager from `.env.example`, with the MySQL details and an `APP_KEY` (run `php artisan key:generate --show` locally and paste the value).
+3. After each deploy that adds migrations, run `php artisan migrate --force` from `~/auditoria`. Without a shell, add it once as a cPanel cron job and remove it after it runs.
 
 ## Adapting the checklist
 
-The categories, their questions and the city body each one goes to live in [src/main/resources/checklist.yml](src/main/resources/checklist.yml). Put a `checklist.yml` next to the jar to replace it for another city or group, no code changes needed.
+The categories, their questions and the city body each one goes to live in [config/checklist.php](config/checklist.php). Edit that file to use the app in another city or group; nothing else needs to change.
 
 ## Stack
 
-Java 21, Spring Boot 3.5, Thymeleaf, PostgreSQL, Flyway.
+PHP 8.4, Laravel 13, Blade, MySQL (SQLite in development and tests).
