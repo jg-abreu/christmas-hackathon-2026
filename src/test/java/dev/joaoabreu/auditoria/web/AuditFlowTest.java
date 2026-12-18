@@ -183,6 +183,27 @@ class AuditFlowTest {
         mvc.perform(get("/audits/new")).andExpect(status().isOk());
     }
 
+    @Test
+    void reportShowsScoresAndRequestsOnlyOnceFinished() throws Exception {
+        AuditService.Created created = audits.create(form());
+        UUID id = created.audit().getId();
+        var point = new dev.joaoabreu.auditoria.audit.PointForm();
+        point.setCategory("lighting");
+        point.setSeverity(3);
+        point.setReference("Em frente ao nº 120");
+        audits.addPoint(id, created.editKey(), point);
+
+        mvc.perform(get("/audits/{id}/report", id)).andExpect(status().is3xxRedirection());
+
+        audits.finish(id, created.editKey());
+
+        mvc.perform(get("/audits/{id}/report", id))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nota por critério")))
+                .andExpect(content().string(containsString("Iluminação pública")))
+                .andExpect(content().string(containsString("Em frente ao nº 120")));
+    }
+
     private static NewAuditForm form() {
         var form = new NewAuditForm();
         form.setAreaName("Rua de Teste (dados fictícios)");
