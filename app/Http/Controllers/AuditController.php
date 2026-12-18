@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreAuditRequest;
+use App\Http\Requests\StorePointRequest;
+use App\Models\Audit;
+use App\Support\Checklist;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\View\View;
+
+class AuditController extends Controller
+{
+    /** Two months: long enough to come back and finish the audit on the same phone. */
+    private const KEY_COOKIE_MINUTES = 60 * 24 * 60;
+
+    public function __construct(private readonly Checklist $checklist)
+    {
+    }
+
+    // Audits are private: the home page lists none of them, so it can't
+    // become a map of dark, empty streets.
+    public function home(): View
+    {
+        return view('home');
+    }
+
+    public function create(Request $request): View
+    {
+        $previous = $request->filled('previous') ? Audit::findOrFail($request->query('previous')) : null;
+
+        return view('audits.create', ['previous' => $previous]);
+    }
+
+    public function store(StoreAuditRequest $request): RedirectResponse
+    {
+        [$audit, $key] = Audit::start($request->validated());
+
+        return redirect()->route('audits.show', $audit)
+            ->with('editLink', $this->editLink($audit, $key))
+            ->withCookie($this->keyCookie($request, $audit, $key));
+    }
+
+    /** The link the group shares among themselves: opening it on a phone grants edit access there. */
+    public function openEditLink(Request $request, Audit $audit, string $key): RedirectResponse
+    {
+        abort_unless($audit->acceptsKey($key), 403);
+
+        return redirect()->route('audits.show', $audit)->withCookie($this->keyCookie($request, $audit, $key));
+    }
+
+    public function show(Request $request, Audit $audit): View
+    {
+        $key = $this->key($request, $audit);
+        $canEdit = $audit->acceptsKey($key);
+
+        return view('audits.show', [
+            'audit' => $audit->load('points'),
+            'canEdit' => $canEdit,
+            'editLink' => $canEdit ? (session('editLink') ?? $this->editLink($audit, $key)) : null,
+            'checklist' => $this->checklist,
+        ]);
+    }
+
+    public function addPoint(StorePointRequest $request, Audit $audit): RedirectResponse
+    {
+        $this->requireKey($request, $audit);
+        abort_if($audit->isFinished(), 409);
+        $audit->addPoint($request->validated());
+
+        return redirect(route('audits.show', $audit).'#points')->with('saved', true);
+    }
+
+    public function removePoint(Request $request, Audit $audit, string $point): RedirectResponse
+    {
+        $this->requireKey($request, $audit);
+        abort_if($audit->isFinished(), 409);
+        $audit->removePoint($point);
+
+        return redirect(route('audits.show', $audit).'#points');
+    }
+
+    /** Finishing locks the audit, so it goes through a confirmation page (works without JS). */
+    public function confirmFinish(Request $request, Audit $audit): View|RedirectResponse
+    {
+        $this->requireKey($request, $audit);
+        if ($audit->isFinished()) {
+            return redirect()->route('audits.show', $audit);
+        }
+
+        return view('audits.finish', ['audit' => $audit->loadCount('points')]);
+    }
+
+    public function finish(Request $request, Audit $audit): RedirectResponse
+    {
+        $this->requireKey($request, $audit);
+        $audit->finish();
+
+        return redirect()->route('audits.show', $audit);
+    }
+
+    public function publish(Request $request, Audit $audit): RedirectResponse
+    {
+        $this->requireKey($request, $audit);
+        abort_unless($audit->isFinished(), 409);
+        $audit->publish();
+
+        return redirect()->route('audits.show', $audit);
+    }
+
+    private function requireKey(Request $request, Audit $audit): void
+    {
+        abort_unless($audit->acceptsKey($this->key($request, $audit)), 403);
+    }
+
+    private function key(Request $request, Audit $audit): ?string
+    {
+        return $request->cookie($this->cookieName($audit));
+    }
+
+    /**
+     * The key lives in a cookie scoped to this audit's pages, so it doesn't
+     * travel in every URL. SameSite=Lax plus Laravel's CSRF token block forms
+     * posted from other sites.
+     */
+    private function keyCookie(Request $request, Audit $audit, string $key): \Symfony\Component\HttpFoundation\Cookie
+    {
+        return Cookie::make($this->cookieName($audit), $key, self::KEY_COOKIE_MINUTES,
+            '/audits/'.$audit->id, null, $request->isSecure(), true, false, 'lax');
+    }
+
+    private function cookieName(Audit $audit): string
+    {
+        return 'edit_'.$audit->id;
+    }
+
+    private function editLink(Audit $audit, string $key): string
+    {
+        return route('audits.edit-link', ['audit' => $audit, 'key' => $key]);
+    }
+}

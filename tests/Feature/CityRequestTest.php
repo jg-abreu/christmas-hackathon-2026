@@ -1,0 +1,66 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Audit;
+use App\Reports\CityRequest;
+use App\Support\Checklist;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CityRequestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Checklist $checklist;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->checklist = new Checklist(
+            ['lighting' => ['name' => 'Iluminação pública', 'channel' => '1746'],
+                'parks' => ['name' => 'Poda de árvores', 'channel' => '1746'],
+                'transport' => ['name' => 'Transportes', 'channel' => '1746']],
+            ['lighting' => ['name' => 'Iluminação', 'question' => '?', 'body' => 'lighting'],
+                'visibility' => ['name' => 'Visibilidade', 'question' => '?', 'body' => 'parks'],
+                'transport' => ['name' => 'Transporte', 'question' => '?', 'body' => 'transport']],
+        );
+    }
+
+    public function test_one_request_per_body_with_problems(): void
+    {
+        [$audit] = Audit::start(['area_name' => 'Rua Exemplo', 'participants' => 4] + AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'latitude' => -22.903512, 'longitude' => -43.209634,
+            'reference' => 'nº 120', 'note' => 'Dois postes apagados']);
+        $audit->addPoint(['category' => 'visibility', 'severity' => 2, 'reference' => 'Esquina com a Rua Flor']);
+        $audit->addPoint(['category' => 'lighting', 'severity' => 1, 'reference' => 'nº 200']);
+
+        $requests = CityRequest::of($audit->load('points'), $this->checklist);
+
+        $this->assertSame(['lighting', 'parks'], array_map(fn ($r) => $r->bodyId, $requests));
+        $text = $requests[0]->text;
+        $this->assertStringContainsString('Para: Iluminação pública', $text);
+        $this->assertStringContainsString('Em 18/12/2026, um grupo de 4 pessoas', $text);
+        $this->assertStringContainsString('Encontramos 2 problemas', $text);
+        $this->assertStringContainsString('1. Iluminação (gravidade 3 de 3, evito passar): nº 120, coordenadas -22.90351, -43.20963. Dois postes apagados.', $text);
+        $this->assertStringContainsString('2. Iluminação (gravidade 1 de 3, incomoda): nº 200.', $text);
+        $this->assertStringNotContainsString('Esquina com a Rua Flor', $text);
+        $this->assertStringContainsString('Encontramos 1 problema que', $requests[1]->text);
+    }
+
+    public function test_no_problems_means_no_requests(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+
+        $this->assertSame([], CityRequest::of($audit->load('points'), $this->checklist));
+    }
+
+    public function test_route_request_says_it_was_one_persons_daily_route(): void
+    {
+        [$audit] = Audit::start(['walk_type' => Audit::ROUTE] + AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 120']);
+
+        $this->assertStringContainsString('uma pessoa que faz esse trajeto no dia a dia registrou problemas',
+            CityRequest::of($audit->load('points'), $this->checklist)[0]->text);
+    }
+}

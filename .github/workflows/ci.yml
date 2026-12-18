@@ -8,25 +8,13 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: auditoria
-          POSTGRES_USER: auditoria
-          POSTGRES_PASSWORD: auditoria
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U auditoria"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - run: ./mvnw -B verify
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, intl
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test

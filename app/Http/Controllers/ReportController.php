@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Audit;
+use App\Reports\CityRequest;
+use App\Reports\Score;
+use App\Support\Checklist;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
+class ReportController extends Controller
+{
+    /** Only finished audits have a report: points are never shown while the walk is going on. */
+    public function show(Audit $audit, Checklist $checklist): View|RedirectResponse
+    {
+        if (! $audit->isFinished()) {
+            return redirect()->route('audits.show', $audit);
+        }
+        $audit->load('points');
+
+        return view('audits.report', [
+            'audit' => $audit,
+            'score' => Score::of($audit, $checklist),
+            'requests' => CityRequest::of($audit, $checklist),
+            'checklist' => $checklist,
+        ]);
+    }
+}
