@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -29,6 +31,9 @@ public class Audit {
     private LocalDateTime walkedAt;
 
     private int participants;
+
+    @Enumerated(EnumType.STRING)
+    private WalkType walkType = WalkType.GROUP;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "previous_id")
@@ -55,11 +60,17 @@ public class Audit {
 
     public Audit(String areaName, LocalDateTime walkedAt, int participants, Audit previous, String editKeyHash,
                  LocalDateTime now) {
+        this(areaName, walkedAt, WalkType.GROUP, participants, previous, editKeyHash, now);
+    }
+
+    public Audit(String areaName, LocalDateTime walkedAt, WalkType walkType, int participants, Audit previous,
+                 String editKeyHash, LocalDateTime now) {
         this.id = UUID.randomUUID();
+        this.walkType = walkType;
         this.editKeyHash = editKeyHash;
         this.areaName = areaName;
         this.walkedAt = walkedAt;
-        this.participants = participants;
+        this.participants = walkType == WalkType.ROUTE ? 1 : participants;
         this.previous = previous;
         this.createdAt = now;
     }
@@ -123,6 +134,14 @@ public class Audit {
 
     public LocalDateTime getWalkedAt() {
         return walkedAt;
+    }
+
+    public WalkType getWalkType() {
+        return walkType;
+    }
+
+    public boolean isRoute() {
+        return walkType == WalkType.ROUTE;
     }
 
     public int getParticipants() {

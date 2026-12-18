@@ -204,6 +204,23 @@ class AuditFlowTest {
                 .andExpect(content().string(containsString("Em frente ao nº 120")));
     }
 
+    @Test
+    void routeWalkCountsOnePersonAndShowsTheWarning() throws Exception {
+        MvcResult created = mvc.perform(post("/audits")
+                        .param("areaName", "Volta da faculdade (dados fictícios)")
+                        .param("walkedAt", "2026-12-18T22:00")
+                        .param("walkType", "ROUTE")
+                        .param("participants", "3"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        UUID id = UUID.fromString(created.getResponse().getRedirectedUrl().substring("/audits/".length()));
+
+        assertThat(audits.get(id).isRoute()).isTrue();
+        assertThat(audits.get(id).getParticipants()).isEqualTo(1);
+        mvc.perform(get("/audits/{id}", id).cookie(created.getResponse().getCookie("edit-" + id)))
+                .andExpect(content().string(containsString("Não pare nem desvie")));
+    }
+
     private static NewAuditForm form() {
         var form = new NewAuditForm();
         form.setAreaName("Rua de Teste (dados fictícios)");

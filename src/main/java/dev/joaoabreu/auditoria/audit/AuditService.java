@@ -30,8 +30,8 @@ public class AuditService {
     public Created create(NewAuditForm form) {
         Audit previous = form.getPreviousId() == null ? null : get(form.getPreviousId());
         String key = EditKey.generate();
-        Audit audit = new Audit(form.getAreaName().strip(), form.getWalkedAt(), form.getParticipants(),
-                previous, EditKey.hash(key), now());
+        Audit audit = new Audit(form.getAreaName().strip(), form.getWalkedAt(), form.getWalkType(),
+                form.getParticipants(), previous, EditKey.hash(key), now());
         return new Created(audits.save(audit), key);
     }
 

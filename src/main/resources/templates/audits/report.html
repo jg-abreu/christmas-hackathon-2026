@@ -7,7 +7,7 @@
     <p class="muted no-print"><a th:href="@{/audits/{id}(id=${audit.id})}">← voltar à auditoria</a></p>
     <h1 th:text="${audit.areaName}">Rua Exemplo</h1>
     <p class="muted"
-       th:text="'Auditoria de segurança noturna · ' + ${#temporals.format(audit.walkedAt, 'dd/MM/yyyy HH:mm')} + ' · ' + ${audit.participants} + (${audit.participants} == 1 ? ' pessoa' : ' pessoas')">
+       th:text="(${audit.route} ? 'Relato de trajeto' : 'Auditoria em grupo') + ' · ' + ${#temporals.format(audit.walkedAt, 'dd/MM/yyyy HH:mm')} + (${audit.route} ? '' : ' · ' + ${audit.participants} + ' pessoas')">
         Auditoria de segurança noturna · 18/12/2026 20:00 · 4 pessoas</p>
 
     <section class="card overall">

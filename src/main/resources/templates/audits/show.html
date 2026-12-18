@@ -6,7 +6,7 @@
 <main>
     <h1 th:text="${audit.areaName}">Rua Bela</h1>
     <p class="muted"
-       th:text="${#temporals.format(audit.walkedAt, 'dd/MM/yyyy HH:mm')} + ' · ' + ${audit.participants} + ' pessoas'">
+       th:text="${#temporals.format(audit.walkedAt, 'dd/MM/yyyy HH:mm')} + ' · ' + (${audit.route} ? 'no meu trajeto' : 'em grupo · ' + ${audit.participants} + ' pessoas')">
         17/12/2026 20:00 · 4 pessoas</p>
 
     <section th:if="${canEdit and editLink != null}" class="card">
@@ -19,6 +19,10 @@
     <section th:if="${!canEdit and !audit.finished}" class="card">
         <p>Esta auditoria está em andamento. Os pontos aparecem quando o grupo concluir a caminhada.</p>
     </section>
+
+    <p th:if="${audit.route and canEdit and !audit.finished}" class="notice">
+        Não pare nem desvie do caminho por causa do app. Marque rápido e complete a observação depois, num lugar
+        seguro.</p>
 
     <section th:if="${canEdit and !audit.finished}" class="card">
         <h2>Marcar um problema</h2>

@@ -44,7 +44,8 @@ public record CityRequest(Checklist.Body body, List<Point> points, String text) 
                 .append("\n\n");
         out.append("Em ").append(DATE.format(audit.getWalkedAt())).append(", ")
                 .append(who(audit))
-                .append(" fez uma auditoria de segurança noturna em ").append(audit.getAreaName())
+                .append(audit.isRoute() ? " registrou problemas de segurança noturna em " : " fez uma auditoria de segurança noturna em ")
+                .append(audit.getAreaName())
                 .append(", seguindo o método de auditoria de segurança das mulheres da ONU-Habitat e da ONU Mulheres. ")
                 .append(points.size() == 1
                         ? "Encontramos 1 problema que depende deste órgão:"
@@ -70,7 +71,10 @@ public record CityRequest(Checklist.Body body, List<Point> points, String text) 
     }
 
     private static String who(Audit audit) {
-        return audit.getParticipants() == 1 ? "uma moradora ou morador"
+        if (audit.isRoute()) {
+            return "uma pessoa que faz esse trajeto no dia a dia";
+        }
+        return audit.getParticipants() == 1 ? "uma pessoa"
                 : "um grupo de " + audit.getParticipants() + " pessoas";
     }
 

@@ -8,6 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import dev.joaoabreu.auditoria.audit.Audit;
+import dev.joaoabreu.auditoria.audit.WalkType;
 import dev.joaoabreu.auditoria.checklist.Checklist;
 
 class CityRequestTest {
@@ -46,5 +47,15 @@ class CityRequestTest {
     @Test
     void noProblemsMeansNoRequests() {
         assertThat(CityRequest.of(new Audit("Rua", when, 3, null, when), checklist)).isEmpty();
+    }
+
+    @Test
+    void routeReportSaysItWasOnePersonsDailyRoute() {
+        Audit audit = new Audit("Rua Exemplo", when, WalkType.ROUTE, 5, null, null, when);
+        audit.addPoint("lighting", 2, null, null, "nº 120", null, when);
+
+        assertThat(audit.getParticipants()).isEqualTo(1);
+        assertThat(CityRequest.of(audit, checklist).get(0).text())
+                .contains("uma pessoa que faz esse trajeto no dia a dia registrou problemas");
     }
 }
