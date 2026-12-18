@@ -71,6 +71,10 @@ class AuditFlowTest {
                 .andExpect(content().string(containsString("2 pontos marcados")))
                 .andExpect(content().string(containsString("Link de edição")));
 
+        mvc.perform(get("/audits/{id}/finish", id).cookie(key))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("2 pontos marcados")));
+        assertThat(audits.get(id).isFinished()).isFalse();
         mvc.perform(post("/audits/{id}/finish", id).cookie(key)).andExpect(status().is3xxRedirection());
         mvc.perform(post("/audits/{id}/publish", id).cookie(key)).andExpect(status().is3xxRedirection());
 
@@ -91,6 +95,7 @@ class AuditFlowTest {
         mvc.perform(post("/audits/{id}/points", id).cookie(wrong)
                         .param("category", "lighting").param("severity", "2").param("reference", "nº 120"))
                 .andExpect(status().isForbidden());
+        mvc.perform(get("/audits/{id}/finish", id)).andExpect(status().isForbidden());
         mvc.perform(post("/audits/{id}/finish", id)).andExpect(status().isForbidden());
         mvc.perform(post("/audits/{id}/publish", id)).andExpect(status().isForbidden());
         mvc.perform(get("/audits/{id}/edit/{key}", id, "not-the-key")).andExpect(status().isForbidden());

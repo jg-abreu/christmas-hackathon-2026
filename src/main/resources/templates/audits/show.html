@@ -98,9 +98,8 @@
         </ol>
     </section>
 
-    <form th:if="${canEdit and !audit.finished}" th:action="@{/audits/{id}/finish(id=${audit.id})}" method="post">
-        <button type="submit" class="button">Concluir auditoria</button>
-    </form>
+    <a th:if="${canEdit and !audit.finished}" th:href="@{/audits/{id}/finish(id=${audit.id})}" class="button">
+        Concluir auditoria</a>
 
     <section th:if="${audit.finished}" class="card">
         <p>Auditoria concluída em
