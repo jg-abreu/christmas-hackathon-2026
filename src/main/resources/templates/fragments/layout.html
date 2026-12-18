@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Auditoria Noturna'">Auditoria Noturna</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+    <a th:href="@{/}" class="brand">Auditoria Noturna</a>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <p>Faça a auditoria sempre em grupo. O app não guarda nomes, contas nem fotos: só os pontos que o grupo marcar.</p>
+    <p>Método adaptado da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).</p>
+</footer>
+</body>
+</html>
