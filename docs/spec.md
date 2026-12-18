@@ -42,7 +42,7 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 
 ## 7. Hosting
 
-HostGator's shared "Plano P" with cPanel: PHP, MySQL and AutoSSL. The app runs at the plan's temporary address (`*.meusitehostgator.com.br`), which already has HTTPS, and the browser only gives location over HTTPS. A GitHub Actions workflow, started by hand, builds the app with its dependencies and uploads it over FTPS: the code goes to `~/auditoria` and `public/` goes to `public_html`.
+HostGator's shared "Plano P" with cPanel: PHP, MySQL and AutoSSL. The app runs at the plan's temporary address (`*.meusitehostgator.com.br`), which already has HTTPS, and the browser only gives location over HTTPS. A GitHub Actions workflow, started by hand, builds the app with its dependencies, sends it over SSH and runs the migrations: the code goes to `~/auditoria` and `public/` goes to `public_html`.
 
 ## 8. How to know it helps
 
