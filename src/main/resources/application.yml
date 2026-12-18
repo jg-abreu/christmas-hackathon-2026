@@ -23,6 +23,10 @@ spring:
 
 server:
   forward-headers-strategy: framework
+  servlet:
+    session:
+      # No ;jsessionid in URLs: it would break the edit cookie's path match.
+      tracking-modes: cookie
   error:
     whitelabel:
       enabled: false

@@ -5,6 +5,8 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import org.springframework.stereotype.Controller;
@@ -16,9 +18,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import dev.joaoabreu.auditoria.audit.Audit;
 import dev.joaoabreu.auditoria.audit.AuditService;
+import dev.joaoabreu.auditoria.audit.EditKeyRequiredException;
 import dev.joaoabreu.auditoria.audit.NewAuditForm;
 import dev.joaoabreu.auditoria.audit.PointForm;
 import dev.joaoabreu.auditoria.checklist.Checklist;
@@ -45,9 +49,10 @@ class AuditController {
                 .collect(Collectors.toMap(Checklist.Category::id, Function.identity()));
     }
 
+    // Audits are private: the home page lists none of them, so it can't
+    // become a map of dark, empty streets.
     @GetMapping("/")
-    String home(Model model) {
-        model.addAttribute("audits", audits.recent());
+    String home() {
         return "index";
     }
 
@@ -65,20 +70,41 @@ class AuditController {
     }
 
     @PostMapping("/audits")
-    String create(@Valid @ModelAttribute("form") NewAuditForm form, BindingResult errors, Model model) {
+    String create(@Valid @ModelAttribute("form") NewAuditForm form, BindingResult errors, Model model,
+                  HttpServletRequest request, HttpServletResponse response, RedirectAttributes redirect) {
         if (errors.hasErrors()) {
             if (form.getPreviousId() != null) {
                 model.addAttribute("previous", audits.get(form.getPreviousId()));
             }
             return "audits/new";
         }
-        Audit audit = audits.create(form);
-        return "redirect:/audits/" + audit.getId();
+        AuditService.Created created = audits.create(form);
+        UUID id = created.audit().getId();
+        EditKeyCookie.write(request, response, id, created.editKey());
+        redirect.addFlashAttribute("editLink", editLink(id, created.editKey()));
+        return "redirect:/audits/" + id;
+    }
+
+    /** The link the group shares among themselves: opening it on a phone grants edit access there. */
+    @GetMapping("/audits/{id}/edit/{key}")
+    String openEditLink(@PathVariable UUID id, @PathVariable String key,
+                        HttpServletRequest request, HttpServletResponse response) {
+        if (!audits.get(id).acceptsKey(key)) {
+            throw new EditKeyRequiredException();
+        }
+        EditKeyCookie.write(request, response, id, key);
+        return "redirect:/audits/" + id;
     }
 
     @GetMapping("/audits/{id}")
-    String show(@PathVariable UUID id, Model model) {
-        model.addAttribute("audit", audits.get(id));
+    String show(@PathVariable UUID id, Model model, HttpServletRequest request) {
+        Audit audit = audits.get(id);
+        boolean canEdit = audit.acceptsKey(EditKeyCookie.read(request, id));
+        model.addAttribute("audit", audit);
+        model.addAttribute("canEdit", canEdit);
+        if (canEdit && !model.containsAttribute("editLink")) {
+            model.addAttribute("editLink", editLink(id, EditKeyCookie.read(request, id)));
+        }
         if (!model.containsAttribute("point")) {
             model.addAttribute("point", new PointForm());
         }
@@ -87,7 +113,12 @@ class AuditController {
 
     @PostMapping("/audits/{id}/points")
     String addPoint(@PathVariable UUID id, @Valid @ModelAttribute("point") PointForm form, BindingResult errors,
-                    Model model, RedirectAttributes redirect) {
+                    Model model, HttpServletRequest request, RedirectAttributes redirect) {
+        String key = EditKeyCookie.read(request, id);
+        Audit audit = audits.get(id);
+        if (!audit.acceptsKey(key)) {
+            throw new EditKeyRequiredException();
+        }
         if (form.getCategory() != null && checklist.findCategory(form.getCategory()).isEmpty()) {
             errors.rejectValue("category", "unknown", "Categoria desconhecida");
         }
@@ -96,23 +127,38 @@ class AuditController {
                     "Use a localização do celular ou escreva uma referência (ex.: em frente ao nº 120)");
         }
         if (errors.hasErrors()) {
-            model.addAttribute("audit", audits.get(id));
+            model.addAttribute("audit", audit);
+            model.addAttribute("canEdit", true);
+            model.addAttribute("editLink", editLink(id, key));
             return "audits/show";
         }
-        audits.addPoint(id, form);
+        audits.addPoint(id, key, form);
         redirect.addFlashAttribute("saved", true);
         return "redirect:/audits/" + id + "#points";
     }
 
     @PostMapping("/audits/{id}/points/{pointId}/delete")
-    String removePoint(@PathVariable UUID id, @PathVariable UUID pointId) {
-        audits.removePoint(id, pointId);
+    String removePoint(@PathVariable UUID id, @PathVariable UUID pointId, HttpServletRequest request) {
+        audits.removePoint(id, EditKeyCookie.read(request, id), pointId);
         return "redirect:/audits/" + id + "#points";
     }
 
     @PostMapping("/audits/{id}/finish")
-    String finish(@PathVariable UUID id) {
-        audits.finish(id);
+    String finish(@PathVariable UUID id, HttpServletRequest request) {
+        audits.finish(id, EditKeyCookie.read(request, id));
         return "redirect:/audits/" + id;
+    }
+
+    @PostMapping("/audits/{id}/publish")
+    String publish(@PathVariable UUID id, HttpServletRequest request) {
+        audits.publish(id, EditKeyCookie.read(request, id));
+        return "redirect:/audits/" + id;
+    }
+
+    private static String editLink(UUID id, String key) {
+        return ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/audits/{id}/edit/{key}")
+                .buildAndExpand(id, key)
+                .toUriString();
     }
 }
