@@ -9,7 +9,8 @@
 #                    with its public key authorized in cPanel > SSH Access
 #   SSH_KNOWN_HOSTS  output of: ssh-keyscan -p 2222 <host>
 # Optional repository variable:
-#   PHP_BIN          PHP 8.4 CLI on the server, if plain `php` is another version
+#   PHP_BIN          PHP CLI on the server. Defaults to cPanel's PHP 8.4, the same
+#                    version the site runs on (plain `php` there is 8.3)
 #
 # Layout on the server:
 #   ~/auditoria     the app (code, vendor, storage), with .env created by hand
@@ -57,7 +58,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+          PHP_BIN: ${{ vars.PHP_BIN || '/opt/cpanel/ea-php84/root/usr/bin/php' }}
         run: |
           ssh_cmd() { ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
           # The app goes to a fresh folder and replaces the old one in one move, so
@@ -76,4 +77,4 @@ jobs:
             mv ~/deploy-new/auditoria ~/auditoria
             cp -a ~/deploy-new/public_html/. ~/public_html/
             rm -rf ~/deploy-new ~/auditoria-old'
-          ssh_cmd "cd ~/auditoria && $PHP_BIN artisan migrate --force && $PHP_BIN artisan optimize"
+          ssh_cmd "cd ~/auditoria && $PHP_BIN -v | head -1 && $PHP_BIN artisan migrate --force && $PHP_BIN artisan optimize"

@@ -37,7 +37,7 @@ Every variable is described in [.env.example](.env.example). In production, set 
 
 The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs only when started by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, points `public_html/index.php` at `../auditoria`, and then runs `php artisan migrate --force` and `php artisan optimize` on the server. `.env` and `storage/` stay where they are between deploys.
 
-It needs these repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (the private half of a key pair made only for deploys, with the public half authorized in cPanel under SSH Access) and `SSH_KNOWN_HOSTS` (the output of `ssh-keyscan -p 2222 <host>`). If plain `php` on the server isn't 8.4, set the repository variable `PHP_BIN` to the right binary.
+It needs these repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (the private half of a key pair made only for deploys, with the public half authorized in cPanel under SSH Access) and `SSH_KNOWN_HOSTS` (the output of `ssh-keyscan -p 2222 <host>`). On the server, plain `php` is 8.3, so the workflow calls cPanel's PHP 8.4 (`/opt/cpanel/ea-php84/root/usr/bin/php`), the same version the site runs on. The repository variable `PHP_BIN` overrides that path.
 
 On the server, once:
 
