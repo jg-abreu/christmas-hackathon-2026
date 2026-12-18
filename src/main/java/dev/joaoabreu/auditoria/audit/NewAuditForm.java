@@ -24,7 +24,18 @@ public class NewAuditForm {
     @Max(value = 50, message = "No máximo 50 pessoas")
     private Integer participants = 3;
 
+    @NotNull(message = "Escolha como vai ser a caminhada")
+    private WalkType walkType = WalkType.GROUP;
+
     private UUID previousId;
+
+    public WalkType getWalkType() {
+        return walkType;
+    }
+
+    public void setWalkType(WalkType walkType) {
+        this.walkType = walkType;
+    }
 
     public String getAreaName() {
         return areaName;
