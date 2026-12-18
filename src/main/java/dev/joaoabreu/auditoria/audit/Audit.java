@@ -38,6 +38,10 @@ public class Audit {
 
     private LocalDateTime finishedAt;
 
+    private String editKeyHash;
+
+    private LocalDateTime publishedAt;
+
     @OneToMany(mappedBy = "audit", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt")
     private List<Point> points = new ArrayList<>();
@@ -46,7 +50,13 @@ public class Audit {
     }
 
     public Audit(String areaName, LocalDateTime walkedAt, int participants, Audit previous, LocalDateTime now) {
+        this(areaName, walkedAt, participants, previous, null, now);
+    }
+
+    public Audit(String areaName, LocalDateTime walkedAt, int participants, Audit previous, String editKeyHash,
+                 LocalDateTime now) {
         this.id = UUID.randomUUID();
+        this.editKeyHash = editKeyHash;
         this.areaName = areaName;
         this.walkedAt = walkedAt;
         this.participants = participants;
@@ -75,6 +85,28 @@ public class Audit {
         if (!isFinished()) {
             finishedAt = now;
         }
+    }
+
+    /** Only a finished audit can be published; points are never shown while the walk is going on. */
+    public void publish(LocalDateTime now) {
+        if (!isFinished()) {
+            throw new IllegalStateException("Only a finished audit can be published");
+        }
+        if (publishedAt == null) {
+            publishedAt = now;
+        }
+    }
+
+    public boolean acceptsKey(String key) {
+        return EditKey.matches(key, editKeyHash);
+    }
+
+    public boolean isPublished() {
+        return publishedAt != null;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
     }
 
     public boolean isFinished() {

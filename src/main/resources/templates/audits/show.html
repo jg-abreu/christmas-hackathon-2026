@@ -9,7 +9,18 @@
        th:text="${#temporals.format(audit.walkedAt, 'dd/MM/yyyy HH:mm')} + ' · ' + ${audit.participants} + ' pessoas'">
         17/12/2026 20:00 · 4 pessoas</p>
 
-    <section th:unless="${audit.finished}" class="card">
+    <section th:if="${canEdit and editLink != null}" class="card">
+        <h2>Link de edição</h2>
+        <p>Mande este link só para quem está caminhando com você. Quem abrir consegue marcar e apagar pontos.
+            Guarde: sem ele não dá para mexer na auditoria em outro celular.</p>
+        <input type="text" readonly th:value="${editLink}" aria-label="Link de edição" onfocus="this.select()">
+    </section>
+
+    <section th:if="${!canEdit and !audit.finished}" class="card">
+        <p>Esta auditoria está em andamento. Os pontos aparecem quando o grupo concluir a caminhada.</p>
+    </section>
+
+    <section th:if="${canEdit and !audit.finished}" class="card">
         <h2>Marcar um problema</h2>
         <p th:if="${saved}" class="notice">Ponto salvo.</p>
 
@@ -59,7 +70,7 @@
         </form>
     </section>
 
-    <section id="points">
+    <section id="points" th:if="${canEdit or audit.finished}">
         <h2 th:text="${audit.points.size()} + (${audit.points.size()} == 1 ? ' ponto marcado' : ' pontos marcados')">0 pontos marcados</h2>
         <ol class="points">
             <li th:each="p : ${audit.points}">
@@ -75,7 +86,7 @@
                         -22.90000, -43.20000</span>
                 </div>
                 <p th:if="${p.note}" th:text="${p.note}">Dois postes apagados</p>
-                <form th:unless="${audit.finished}" method="post"
+                <form th:if="${canEdit and !audit.finished}" method="post"
                       th:action="@{/audits/{id}/points/{pid}/delete(id=${audit.id},pid=${p.id})}">
                     <button type="submit" class="link">remover</button>
                 </form>
@@ -83,13 +94,20 @@
         </ol>
     </section>
 
-    <form th:unless="${audit.finished}" th:action="@{/audits/{id}/finish(id=${audit.id})}" method="post">
+    <form th:if="${canEdit and !audit.finished}" th:action="@{/audits/{id}/finish(id=${audit.id})}" method="post">
         <button type="submit" class="button">Concluir auditoria</button>
     </form>
 
     <section th:if="${audit.finished}" class="card">
         <p>Auditoria concluída em
             <span th:text="${#temporals.format(audit.finishedAt, 'dd/MM/yyyy HH:mm')}">17/12/2026 22:00</span>.</p>
+        <p th:if="${audit.published}" class="tag">publicada</p>
+        <form th:if="${canEdit and !audit.published}" th:action="@{/audits/{id}/publish(id=${audit.id})}"
+              method="post" class="stack">
+            <p class="muted">Publicar deixa os pontos desta auditoria disponíveis para sistemas da prefeitura
+                (padrão Open311), com a localização arredondada em cerca de 100 metros e sem as observações.</p>
+            <button type="submit" class="button">Publicar auditoria</button>
+        </form>
         <a class="button" th:href="@{/audits/new(previous=${audit.id})}">Refazer esta auditoria</a>
     </section>
 </main>

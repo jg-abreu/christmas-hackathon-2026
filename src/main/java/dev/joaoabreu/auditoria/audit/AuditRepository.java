@@ -1,6 +1,5 @@
 package dev.joaoabreu.auditoria.audit;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,7 +12,4 @@ public interface AuditRepository extends JpaRepository<Audit, UUID> {
     @Override
     @EntityGraph(attributePaths = "points")
     Optional<Audit> findById(UUID id);
-
-    @EntityGraph(attributePaths = "points")
-    List<Audit> findTop20ByOrderByCreatedAtDesc();
 }

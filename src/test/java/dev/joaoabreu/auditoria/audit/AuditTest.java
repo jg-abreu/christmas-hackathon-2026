@@ -46,4 +46,14 @@ class AuditTest {
         assertThatThrownBy(() -> audit.removePoint(point.getId()))
                 .isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void onlyFinishedAuditsCanBePublished() {
+        Audit audit = new Audit("Rua Bela", now, 4, null, now);
+
+        assertThatThrownBy(() -> audit.publish(now)).isInstanceOf(IllegalStateException.class);
+        audit.finish(now);
+        audit.publish(now);
+        assertThat(audit.isPublished()).isTrue();
+    }
 }
