@@ -24,3 +24,4 @@
 | 2026-12-18 | Deploy over FTPS from a GitHub Actions workflow started by hand, with `vendor/` built in CI. `.env` is created on the server and never uploaded. | The account has no shell access yet, and Composer on the server isn't confirmed. Building in CI works either way. |
 | 2026-12-18 | The checklist moved from `checklist.yml` to `config/checklist.php`. | Laravel reads PHP config without extra libraries. It's still one file to edit for another city. |
 | 2026-12-18 | Laravel's CSRF token on every form, on top of the SameSite=Lax edit cookie. Cookies are encrypted with `APP_KEY`. | Comes with the framework, so blocking forms posted from other sites costs nothing. |
+| 2026-12-18 | Deploy over SSH instead of FTPS. The workflow still builds `vendor/` in CI, then runs the migrations on the server. | HostGator support turned on shell access. SSH needs no FTP password and runs `migrate` without the cron workaround. |
