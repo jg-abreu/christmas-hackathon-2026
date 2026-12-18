@@ -38,7 +38,7 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 
 - Mobile-first web app, since the audit happens on a phone in the street.
 - Java 21, Spring Boot 3, Thymeleaf (server-side pages, no separate front-end), PostgreSQL, Flyway.
-- Project generated on start.spring.io on 12/17. I'll declare the libraries, templates and AI I used in the README.
+- Project created on 12/17 with a `pom.xml` I wrote by hand (start.spring.io was blocked where I was working). I'll declare the libraries, templates and AI I used in the README.
 
 ## 7. Hosting
 
