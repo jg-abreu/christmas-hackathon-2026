@@ -101,6 +101,7 @@
     <section th:if="${audit.finished}" class="card">
         <p>Auditoria concluída em
             <span th:text="${#temporals.format(audit.finishedAt, 'dd/MM/yyyy HH:mm')}">17/12/2026 22:00</span>.</p>
+        <a class="button primary" th:href="@{/audits/{id}/report(id=${audit.id})}">Ver relatório e pedidos à prefeitura</a>
         <p th:if="${audit.published}" class="tag">publicada</p>
         <form th:if="${canEdit and !audit.published}" th:action="@{/audits/{id}/publish(id=${audit.id})}"
               method="post" class="stack">

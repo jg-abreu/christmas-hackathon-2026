@@ -100,3 +100,24 @@ input[type=text], input[type=number], input[type=datetime-local], textarea {
 }
 .tag.sev-2 { color: var(--accent); border-color: var(--accent); }
 .tag.sev-3 { color: var(--danger); border-color: var(--danger); }
+
+/* Report */
+.overall { text-align: center; }
+.overall .big { font-size: 3.5rem; font-weight: 800; margin: 0; color: var(--accent); }
+.scores { width: 100%; border-collapse: collapse; }
+.scores th, .scores td { text-align: left; padding: .4rem .25rem; border-bottom: 1px solid var(--border); }
+.scores td:last-child { white-space: nowrap; }
+.bar { display: inline-block; width: 5rem; height: .5rem; background: var(--border); border-radius: 1rem; vertical-align: middle; margin-right: .4rem; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 1rem; }
+.request textarea { font: .9rem/1.45 ui-monospace, monospace; }
+.request .button { margin-top: .5rem; }
+.print-only { display: none; }
+
+@media print {
+    :root { --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --accent: #000; --border: #bbb; color-scheme: light; }
+    body { font-size: 12pt; }
+    .site-header, .no-print, .request textarea, .site-footer p:first-child { display: none !important; }
+    .print-only { display: block; white-space: pre-wrap; font: 10.5pt/1.4 serif; }
+    .card { border: 1px solid #bbb; break-inside: avoid; }
+    a { color: #000; }
+}
