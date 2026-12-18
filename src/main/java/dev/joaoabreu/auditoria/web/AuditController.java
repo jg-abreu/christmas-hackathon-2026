@@ -143,6 +143,20 @@ class AuditController {
         return "redirect:/audits/" + id + "#points";
     }
 
+    /** Finishing locks the audit, so it goes through a confirmation page (works without JS). */
+    @GetMapping("/audits/{id}/finish")
+    String confirmFinish(@PathVariable UUID id, Model model, HttpServletRequest request) {
+        Audit audit = audits.get(id);
+        if (!audit.acceptsKey(EditKeyCookie.read(request, id))) {
+            throw new EditKeyRequiredException();
+        }
+        if (audit.isFinished()) {
+            return "redirect:/audits/" + id;
+        }
+        model.addAttribute("audit", audit);
+        return "audits/finish";
+    }
+
     @PostMapping("/audits/{id}/finish")
     String finish(@PathVariable UUID id, HttpServletRequest request) {
         audits.finish(id, EditKeyCookie.read(request, id));
