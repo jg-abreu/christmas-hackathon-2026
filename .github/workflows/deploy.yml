@@ -61,28 +61,7 @@ jobs:
           PHP_BIN: ${{ vars.PHP_BIN || '/opt/cpanel/ea-php84/root/usr/bin/php' }}
         run: |
           ssh_cmd() { ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
-          # The app goes to a fresh folder and replaces the old one in one move, so
-          # deleted files don't linger. .env and storage/ are carried over.
-          tar -C build -czf - auditoria public_html | ssh_cmd '
-            set -e
-            rm -rf ~/deploy-new && mkdir ~/deploy-new && tar -xzf - -C ~/deploy-new
-            if [ -d ~/auditoria ]; then
-              cp -a ~/auditoria/.env ~/deploy-new/auditoria/ 2>/dev/null || true
-              if [ -d ~/auditoria/storage ]; then
-                rm -rf ~/deploy-new/auditoria/storage && cp -a ~/auditoria/storage ~/deploy-new/auditoria/
-              fi
-            fi
-            test -f ~/deploy-new/auditoria/.env || { echo "Create ~/auditoria/.env on the server first"; exit 1; }
-            rm -rf ~/auditoria-old && { [ -d ~/auditoria ] && mv ~/auditoria ~/auditoria-old || true; }
-            mv ~/deploy-new/auditoria ~/auditoria
-            # cPanel's MultiPHP writes the PHP handler into public_html/.htaccess.
-            # Carry that block over so the site keeps running on PHP 8.4.
-            if [ -f ~/public_html/.htaccess ]; then
-              sed -n '/^# php -- BEGIN cPanel-generated handler/,/^# php -- END cPanel-generated handler/p' ~/public_html/.htaccess > ~/deploy-new/handler
-              if [ -s ~/deploy-new/handler ]; then
-                { printf '\n'; cat ~/deploy-new/handler; } >> ~/deploy-new/public_html/.htaccess
-              fi
-            fi
-            cp -a ~/deploy-new/public_html/. ~/public_html/
-            rm -rf ~/deploy-new ~/auditoria-old'
-          ssh_cmd "cd ~/auditoria && $PHP_BIN -v | head -1 && $PHP_BIN artisan migrate --force && $PHP_BIN artisan optimize"
+          # Upload first, then run the release script from a file, so nothing
+          # in it depends on shell quoting across ssh.
+          tar -C build -czf - auditoria public_html | ssh_cmd 'cat > ~/release.tgz'
+          ssh_cmd "bash -s -- '$PHP_BIN'" < .github/scripts/release.sh
