@@ -128,7 +128,7 @@ class AuditController extends Controller
     private function keyCookie(Request $request, Audit $audit, string $key): \Symfony\Component\HttpFoundation\Cookie
     {
         return Cookie::make($this->cookieName($audit), $key, self::KEY_COOKIE_MINUTES,
-            '/audits/'.$audit->id, null, $request->isSecure(), true, false, 'lax');
+            '/audits/'.$audit->id, null, $request->isSecure() || app()->isProduction(), true, false, 'lax');
     }
 
     private function cookieName(Audit $audit): string
