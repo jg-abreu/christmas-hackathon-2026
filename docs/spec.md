@@ -4,7 +4,7 @@ What I'm building for the hackathon, what's in and what's out. Code starts after
 
 ## 1. Problem
 
-A lot of people change their routine because they're afraid of walking around at night, and women most of all ([FBSP, Visível e Invisível 2025](https://forumseguranca.org.br/wp-content/uploads/2025/03/visiveleinvisivel-2025-infografico.pdf)). Part of that fear comes from the street itself: a broken streetlight, a blind corner, a bus stop with nobody around. The city can fix that part. In New York, a randomized experiment found fewer serious nighttime crimes where more lighting was installed ([Chalfin et al., NBER w25798](https://www.nber.org/papers/25798)).
+A lot of people change their routine because they're afraid of walking around at night, and women most of all: in a 2026 survey, 83% of women said they avoid going out at night ([Instituto Patrícia Galvão and Instituto Locomotiva, via Brasil de Fato](https://www.brasildefato.com.br/2026/09/16/violencia-muda-rotina-e-escolhas-de-98-das-mulheres-brasileiras/)). Part of that fear comes from the street itself: a broken streetlight, a blind corner, a bus stop with nobody around. The city can fix that part. In New York, a randomized experiment found fewer serious nighttime crimes where more lighting was installed ([Chalfin et al., NBER w25798](https://www.nber.org/papers/25798)).
 
 There's already a method for finding these problems: the women's safety audit. METRAC created it in Toronto, and UN-Habitat and UN Women spread it ([UN-Habitat](https://unhabitat.org/knowledge/publications/womens-safety-audit-what-works-and-where), [UN Women](https://www.unwomen.org/en/articles/explainer/how-to-make-a-city-safer-for-women-and-girls)). A group walks an area at night with a checklist and writes down what's wrong. It's done on paper, though, so what they find rarely turns into a request the city can act on, and nobody goes back to check if anything changed.
 
@@ -43,6 +43,8 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 ## 7. Hosting
 
 HostGator's shared "Plano P" with cPanel: PHP, MySQL and AutoSSL. The app runs at the plan's temporary address (`*.meusitehostgator.com.br`), which already has HTTPS, and the browser only gives location over HTTPS. A GitHub Actions workflow, started by hand, builds the app with its dependencies, sends it over SSH and runs the migrations: the code goes to `~/auditoria` and `public/` goes to `public_html`.
+
+Update 12/19: HostGator's proxy for the temporary address never reached the server, so the plan's primary domain is now `auditoria.joaoabreu.dev`, still hosted on the same HostGator plan (see `decisions.md`).
 
 ## 8. How to know it helps
 

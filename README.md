@@ -1,14 +1,73 @@
 # Auditoria Noturna
 
-My entry for the Papo de Dev RJ Christmas Hackathon 2026 (theme: public safety).
+**Papo de Dev RJ Christmas Hackathon 2026**  
+**Theme:** Public safety  
+**Participant:** João Abreu  
+**Area:** Back-end  
+**Format:** Web application  
+**Pitch:** TODO (format not decided yet)  
+**Profile for the announcement, if I win:** https://joaoabreu.dev
 
-You walk a street at night, in a group or on the route you already take, and mark what makes it feel unsafe: a broken street light, a blind corner, an isolated bus stop. The app turns those points into a score for the area and a request for each city body that can fix them. A few months later you walk the same street again and compare.
+## About the project
 
-It follows the women's safety audit method created by METRAC and promoted by UN-Habitat and UN Women. The spec is in [docs/spec.md](docs/spec.md) and the decisions in [docs/decisions.md](docs/decisions.md).
+Lots of women change their routine because they're afraid of the street at night: in a 2026 survey, 83% said they avoid going out at night and 69% change their usual routes ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Part of that fear comes from things the city can fix, like a dark stretch of street, a bus stop with nobody around or a wall nobody can see behind.
 
-Work in progress. The full README (answers, bibliography, AI use) comes before submission on 2026-12-21.
+Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a score per criterion, a report, and one ready-to-send request for each city body that can fix them. Months later, the group walks the same area again and the report shows before and after.
 
-## Running locally
+What I delivered: the whole path, from creating an audit to the re-audit comparison, plus anti-abuse protection, an Open311 GeoReport v2 feed for city systems, a map, a fictitious example for reviewers, daily backups and an SSH deploy to HostGator.
+
+The four answers (motivation, social impact, how it works, pitch) and the bibliography are in [docs/perguntas-projeto.md](docs/perguntas-projeto.md).
+
+## Access
+
+**Application on HostGator:** https://auditoria.joaoabreu.dev  
+**Source code:** https://github.com/jg-abreu/christmas-hackathon-2026
+
+## Submitted version
+
+**Version:** the `submission` tag, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (the same commit is linked in the submission email).
+
+That commit is what runs on HostGator. I won't change the code, the site or these documents after the email, and the repository stays public from 21 to 25/12/2026.
+
+## Features
+
+- Create an audit with no account and no names: the area, the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
+- Mark points during the walk with the phone's location or a typed reference, a checklist category, a severity from 1 to 3 and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
+- Finish the walk and get a score from 0 to 100 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
+- Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
+- Points marked by more than one audit are tagged "confirmado".
+- A map of the GPS points in the report (Leaflet and OpenStreetMap).
+- Audits are private by default. The group decides whether to publish one.
+- Published points are available through Open311 GeoReport v2 (read-only JSON), with coordinates rounded to about 100 m.
+- Protection against fake reports: a secret edit link per audit, rate limits per visitor, a honeypot field, and plausibility limits (100 points, a 30-day date window, points within 2 km of each other).
+- A fictitious example ("Ver um exemplo") so reviewers can see a finished report without walking anywhere.
+- Daily database backup on the server.
+
+| Home | Marking points | Report |
+| --- | --- | --- |
+| ![Home page](docs/images/01-home.png) | ![An audit in progress](docs/images/03-marking-points.png) | ![Report with before and after, requests and map](docs/images/04-report.png) |
+
+All the screenshots use made-up data. More in [docs/images](docs/images).
+
+## Technologies
+
+- PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
+- MySQL in production, SQLite in development and tests
+- PHPUnit 12: 79 tests, run by GitHub Actions on SQLite and on MySQL 8
+- Leaflet 1.9.4 with OpenStreetMap tiles
+- GitHub Actions for CI and for the deploy over SSH
+- HostGator shared hosting ("Plano P", cPanel)
+
+### Use of AI, libraries and templates
+
+The rules allow AI, libraries and templates as long as they're declared, so here it is.
+
+- **AI:** I built this with Claude Code (Anthropic's Claude Opus model) as a pair programmer. Claude proposed a shortlist of ideas and I picked this one. I wrote the scope rules and made the calls recorded in [docs/decisions.md](docs/decisions.md): what's in and out, the stack change, privacy, the anti-abuse rules. Claude wrote most of the code, the tests and first drafts of the docs. I reviewed and merged every pull request myself, and the commits are under my name.
+- **Template:** the app started from the official Laravel 13 application skeleton.
+- **Libraries:** Laravel and its default packages (see [composer.json](composer.json)), and Leaflet, copied into `public/vendor/leaflet`.
+- Nothing here comes from a project of mine started before 16/12. I began on 17/12 in Spring Boot and moved to Laravel on 18/12 (see the decisions log).
+
+## Running and testing
 
 You need PHP 8.3 or newer with the `pdo_sqlite`, `mbstring` and `intl` extensions, and Composer.
 
@@ -21,7 +80,7 @@ php artisan migrate
 php artisan serve
 ```
 
-Then open http://localhost:8000. Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead.
+Then open http://localhost:8000. Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead. To see the fictitious example locally, set `APP_DEMO=true` in `.env` and run `php artisan demo:load`.
 
 Tests use an in-memory SQLite database:
 
@@ -29,30 +88,45 @@ Tests use an in-memory SQLite database:
 php artisan test
 ```
 
-## Configuration
+## Suggested path for reviewers
 
-Every variable is described in [.env.example](.env.example). In production, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` with `https://`, and the MySQL connection created in cPanel. Never commit `.env`.
+1. Open the site and tap **"Ver um exemplo (dados fictícios)"**. That's a made-up street with a first audit and a re-audit a month later. The banner at the top says it's fictitious. Scroll the report: the score per criterion, before and after, the requests to each city body, and which problems showed up again.
+2. Go back home and tap **"Nova auditoria"**. Choose "no meu trajeto", fill in a made-up area and save. Keep the edit link the app shows.
+3. Add three or four points. If your browser won't share location, type a reference like "em frente ao nº 100". Try a note with a phone number: the app refuses it and says why.
+4. Finish the audit and open the report and the request texts. Tap "Publicar auditoria" to make it public.
+5. Open `/open311/v2/requests.json` to see the published points the way a city system would read them, and `/open311/v2/services.json` for the categories.
+6. From the finished report, tap "Refazer esta auditoria" to start a re-audit of the same area.
 
-Against abuse, each visitor can start `LIMIT_AUDITS_PER_HOUR` audits an hour and send `LIMIT_WRITES_PER_MINUTE` points or other changes a minute, and forms carry a hidden field that only bots fill in. The limiter keys on a hash of the IP made with `APP_KEY`, which expires with the window, and no IP is saved with an audit. If the site sits behind a proxy, put its ranges in `TRUSTED_PROXIES`. Otherwise every visitor shows up with the proxy's IP and they all share one limit.
+Everything you create here is test data. The example in step 1 is the only data that ships with the app, and it's fictitious.
 
-With `APP_DEMO=true`, `php artisan demo:load` creates a made-up audit of a made-up street and a re-audit a month later, and the home page links to it ("Ver um exemplo"). Every page of the example says the data is fictitious, its points have no coordinates, and nobody can edit or redo it. The deploy runs the command each time, which replaces the old example. With the flag off, it does nothing.
+## Configuration and environment variables
 
-## Deploying to HostGator
+Every variable is listed with its purpose in [.env.example](.env.example). No real credentials are in the repository: `.env` lives only on the server.
 
-The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs only when started by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, points `public_html/index.php` at `../auditoria`, and then runs `php artisan migrate --force` and `php artisan optimize` on the server. `.env` and `storage/` stay where they are between deploys.
+| Variable | Required | What it does |
+| --- | --- | --- |
+| `APP_KEY` | yes | Encrypts cookies and keys the rate limiter. Generate with `php artisan key:generate`. |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | yes | In production: `production`, `false` and the `https://` address. |
+| `DB_*` | in production | The MySQL database and user created in cPanel. Locally, SQLite needs no setup. |
+| `APP_DEMO` | no | `true` turns on the fictitious example. Default `false`. |
+| `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | no | Rate limits per visitor. Defaults 10 and 30. |
+| `TRUSTED_PROXIES` | no | Proxy ranges allowed to send `X-Forwarded-For`. Empty means trust none. |
 
-It needs these repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (the private half of a key pair made only for deploys, with the public half authorized in cPanel under SSH Access) and `SSH_KNOWN_HOSTS` (the output of `ssh-keyscan -p 2222 <host>`). On the server, plain `php` is 8.3, so the workflow calls cPanel's PHP 8.4 (`/opt/cpanel/ea-php84/root/usr/bin/php`), the same version the site runs on. The repository variable `PHP_BIN` overrides that path.
+The limiter keys on a hash of the IP made with `APP_KEY` and no IP is stored with an audit. If the site sits behind a proxy that isn't in `TRUSTED_PROXIES`, every visitor shows up with the proxy's IP and they all share one limit.
 
-On the server, once:
+### Deploying to HostGator
 
-1. Create the MySQL database and user in cPanel.
-2. Create `~/auditoria/.env` from `.env.example`, with the MySQL details and an `APP_KEY` (run `php artisan key:generate --show` locally and paste the value). The workflow stops if this file is missing.
+The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs only when started by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, and runs [release.sh](.github/scripts/release.sh) on the server: migrations, `optimize`, the demo data and the backup cron job. `.env` and `storage/` stay where they are between deploys.
 
-## Backups
+It needs these repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (the private half of a key made only for deploys, with the public half authorized in cPanel under SSH Access) and `SSH_KNOWN_HOSTS` (the output of `ssh-keyscan -p 2222 <host>`). Plain `php` on the server is 8.3, so the workflow calls cPanel's PHP 8.4 at `/opt/cpanel/ea-php84/root/usr/bin/php`. The repository variable `PHP_BIN` overrides that path.
 
-`php artisan backup:database` writes a gzipped SQL dump to `storage/app/backups/` and keeps the last 7. It's plain PHP, not `mysqldump`, so it works on shared hosting. The deploy installs a cron job that runs it every day at 04:00 (server time). The folder survives deploys. To restore, import the file in phpMyAdmin, or run `gunzip -c backup-....sql.gz | mysql <database>`. The tests restore a backup into an empty database and compare it with the original.
+Once, on the server: create the MySQL database and user in cPanel, then create `~/auditoria/.env` from `.env.example` with the MySQL details and an `APP_KEY`. The workflow stops if that file is missing.
 
-## Open311
+### Backups
+
+`php artisan backup:database` writes a gzipped SQL dump to `storage/app/backups/` and keeps the last 7. It's plain PHP, not `mysqldump`, so it works on shared hosting. The deploy installs a cron job that runs it every day at 04:00 server time. To restore, import the file in phpMyAdmin, or run `gunzip -c backup-....sql.gz | mysql <database>`.
+
+### Open311
 
 Published audits can be read through [Open311 GeoReport v2](https://wiki.open311.org/GeoReport_v2/), in JSON only:
 
@@ -60,12 +134,36 @@ Published audits can be read through [Open311 GeoReport v2](https://wiki.open311
 - `GET /open311/v2/requests.json`: points from published audits, filterable by `service_code`, `service_request_id`, `status`, `start_date` and `end_date`
 - `GET /open311/v2/requests/{id}.json`: a single point
 
-Coordinates are rounded to three decimals (about 100 m), and notes and typed references are left out. Every point has the status `open`, because the app has no way to know when the city fixed something.
+Coordinates are rounded to three decimals, and notes and typed references are left out. Every point has the status `open`, because the app can't know when the city fixed something.
 
-## Adapting the checklist
+### Adapting the checklist to another city
 
-The categories, their questions and the city body each one goes to live in [config/checklist.php](config/checklist.php). Edit that file to use the app in another city or group; nothing else needs to change.
+The categories, their questions and the city body each one goes to live in [config/checklist.php](config/checklist.php). Edit that file to use the app in another city or with another group. Nothing else needs to change.
 
-## Stack
+## Project layout
 
-PHP 8.4, Laravel 13, Blade, MySQL (SQLite in development and tests).
+```text
+README.md
+docs/
+  perguntas-projeto.md   the four answers and the bibliography
+  decisions.md           every decision, with date and reason
+  spec.md                the spec I wrote before the code
+  images/                screenshots (fictitious data)
+app/                     controllers, models, report logic (Reports/), helpers (Support/)
+config/checklist.php     the audit checklist and the city bodies
+resources/views/         Blade pages (in Portuguese)
+routes/web.php           pages and the Open311 endpoints
+tests/                   PHPUnit tests
+.github/                 CI, deploy workflow and the release script
+```
+
+## Limitations and next steps
+
+- The app doesn't send the requests to the city. The group copies each text into the city's channel (1746 in Rio). Doing it automatically needs an agreement with the city.
+- The score is my own rule (each problem takes 10, 20 or 35 points off its criterion). It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
+- A re-audit can't tell whether a problem was fixed, only whether the group marked it again.
+- The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
+- No real audit has been run with the app yet. Everything shown is test or fictitious data.
+- Location only works over HTTPS, and the map depends on OpenStreetMap's tile servers.
+
+Next, I'd like to run real audits with a residents' association or a women's collective, write a short guide for running the walk safely, and talk to the city about reading the Open311 feed.
