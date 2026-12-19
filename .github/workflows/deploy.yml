@@ -1,0 +1,80 @@
+# Deploys to the HostGator shared plan over SSH. Runs only when started by hand
+# (Actions > Deploy > Run workflow).
+#
+# Repository secrets:
+#   SSH_HOST         server host name (br416...)
+#   SSH_PORT         2222 on HostGator
+#   SSH_USER         the cPanel user
+#   SSH_KEY          private key of a key pair made only for this workflow,
+#                    with its public key authorized in cPanel > SSH Access
+#   SSH_KNOWN_HOSTS  output of: ssh-keyscan -p 2222 <host>
+# Optional repository variable:
+#   PHP_BIN          PHP CLI on the server. Defaults to cPanel's PHP 8.4, the same
+#                    version the site runs on (plain `php` there is 8.3)
+#
+# Layout on the server:
+#   ~/auditoria     the app (code, vendor, storage), with .env created by hand
+#   ~/public_html   the contents of public/, with index.php pointing to ../auditoria
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist --no-dev --optimize-autoloader
+
+      - name: Build the upload
+        # Only tracked files go up (never .env), plus the production vendor/.
+        run: |
+          mkdir -p build/auditoria build/public_html
+          git archive HEAD | tar -x -C build/auditoria
+          rm -rf build/auditoria/{.github,tests,public,phpunit.xml,.editorconfig}
+          cp -a vendor build/auditoria/
+          cp -a public/. build/public_html/
+          sed -i "s#__DIR__.'/../#__DIR__.'/../auditoria/#g" build/public_html/index.php
+          grep -q "/../auditoria/vendor/autoload.php" build/public_html/index.php
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload and migrate
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          PHP_BIN: ${{ vars.PHP_BIN || '/opt/cpanel/ea-php84/root/usr/bin/php' }}
+        run: |
+          ssh_cmd() { ssh -i ~/.ssh/deploy -p "$SSH_PORT" -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" "$@"; }
+          # The app goes to a fresh folder and replaces the old one in one move, so
+          # deleted files don't linger. .env and storage/ are carried over.
+          tar -C build -czf - auditoria public_html | ssh_cmd '
+            set -e
+            rm -rf ~/deploy-new && mkdir ~/deploy-new && tar -xzf - -C ~/deploy-new
+            if [ -d ~/auditoria ]; then
+              cp -a ~/auditoria/.env ~/deploy-new/auditoria/ 2>/dev/null || true
+              if [ -d ~/auditoria/storage ]; then
+                rm -rf ~/deploy-new/auditoria/storage && cp -a ~/auditoria/storage ~/deploy-new/auditoria/
+              fi
+            fi
+            test -f ~/deploy-new/auditoria/.env || { echo "Create ~/auditoria/.env on the server first"; exit 1; }
+            rm -rf ~/auditoria-old && { [ -d ~/auditoria ] && mv ~/auditoria ~/auditoria-old || true; }
+            mv ~/deploy-new/auditoria ~/auditoria
+            cp -a ~/deploy-new/public_html/. ~/public_html/
+            rm -rf ~/deploy-new ~/auditoria-old'
+          ssh_cmd "cd ~/auditoria && $PHP_BIN -v | head -1 && $PHP_BIN artisan migrate --force && $PHP_BIN artisan optimize"

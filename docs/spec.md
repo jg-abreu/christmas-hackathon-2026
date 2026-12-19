@@ -37,12 +37,12 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 ## 6. Format and stack
 
 - Mobile-first web app, since the audit happens on a phone in the street.
-- Java 21, Spring Boot 3, Thymeleaf (server-side pages, no separate front-end), PostgreSQL, Flyway.
-- Project created on 12/17 with a `pom.xml` I wrote by hand (start.spring.io was blocked where I was working). I'll declare the libraries, templates and AI I used in the README.
+- PHP 8.4, Laravel 13, Blade (server-side pages, no separate front-end), MySQL in production and SQLite for development and tests.
+- I started in Java 21 with Spring Boot 3 on 12/17 and moved to Laravel on 12/18, when it turned out my HostGator plan is shared hosting with no Java (see `decisions.md`). I'll declare the libraries, templates and AI I used in the README.
 
 ## 7. Hosting
 
-My HostGator VPS, which I bought for the event, running Docker Compose with the app and PostgreSQL behind a reverse proxy. The VPS runs until January, so it covers the evaluation (12/21 to 12/25). The app lives at `auditoria.joaoabreu.dev`: an A record pointing to the VPS, and Caddy getting a free Let's Encrypt certificate, since the browser only gives location over HTTPS.
+HostGator's shared "Plano P" with cPanel: PHP, MySQL and AutoSSL. The app runs at the plan's temporary address (`*.meusitehostgator.com.br`), which already has HTTPS, and the browser only gives location over HTTPS. A GitHub Actions workflow, started by hand, builds the app with its dependencies, sends it over SSH and runs the migrations: the code goes to `~/auditoria` and `public/` goes to `public_html`.
 
 ## 8. How to know it helps
 
