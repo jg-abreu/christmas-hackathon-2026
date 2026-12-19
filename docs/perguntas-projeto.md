@@ -1,0 +1,126 @@
+# Understanding the project: Auditoria Noturna
+
+[← Project README](../README.md)
+
+## 1. What made me build this project?
+
+I wanted to work on a part of public safety that ordinary people can actually change. Most projects in this theme go after crime data, and I considered one myself: a monthly brief per police district from ISP-RJ's open data. I dropped it because that data is per district and per month, not per street, so it says little about where to put a streetlight, and a crime map mostly ends up pointing at poor neighborhoods ([decisions.md](decisions.md), 2026-12-17).
+
+What I kept coming back to is fear changing how people live. In a 2026 survey by Instituto Patrícia Galvão and Instituto Locomotiva, 83% of Brazilian women said they avoid going out at night and 69% said they change their usual routes because of violence. 42% said they feel not safe at all at bus stops and stations (B1). That's a lot of people giving up part of the city every night.
+
+Some of that fear comes from the street itself: a dark stretch, a bus stop with nobody around, a corner you can't see past. The city can fix those things, and fixing them seems to help beyond the feeling. In New York, a randomized experiment that added lighting to public housing developments found serious nighttime outdoor crimes fell by at least 36% (B2).
+
+There's already a good method for finding these problems. The women's safety audit was created by METRAC in Toronto in 1989: a group walks an area with a checklist and notes what makes it feel unsafe, and the findings go to the people who can change the place. UN-Habitat documented its use in cities around the world (B3), and UN Women's Safe Cities initiative uses similar "exploratory walks" (B4). But it runs on paper. The findings rarely turn into a request a city service can act on, and nobody goes back to check whether anything changed. That gap is what I built for.
+
+## 2. What is the social impact?
+
+**Who it's for.** The people who run the walk: women's collectives, residents' associations, school communities, and also anyone who walks the same route home every night and wants to record it ("no meu trajeto"). On the other side are the city services that get the requests: street lighting, maintenance, tree pruning, transport, public order.
+
+**What changes for them.** Today a group that does a safety walk ends with notes on paper. With the app, the same walk ends with:
+
+- a score per criterion and for the area, which makes "this street is bad" concrete;
+- one request text per responsible body, ready to paste into the city's channel (in Rio, the 1746 service, which already has specific requests such as repairing a broken streetlight, B6);
+- points tagged "confirmado" when another audit found the same problem, which makes a request harder to dismiss;
+- a re-audit that shows, criterion by criterion, whether things got better.
+
+All of it without accounts, names or photos. Audits are private until the group publishes them, because a public list of dark, empty streets would help exactly the people the audit is about ([decisions.md](decisions.md), 2026-12-18).
+
+**How it can grow.** Another city or group adapts it by editing one file, [config/checklist.php](../config/checklist.php), with its own categories, questions and city bodies. The published points come out through Open311 GeoReport v2, an open standard for non-emergency city service requests (B5), so a city system that speaks it can read them without anyone building an integration. It runs on the cheapest shared hosting plan, so a collective or a university extension project can host its own copy.
+
+**How to check the impact.** These are the numbers a group would follow after the event, and the app produces most of them:
+
+- the score of the same area before and after a re-audit (shown in the report);
+- how many problems from the first audit were marked again and how many weren't found;
+- how many requests were generated and, when the group reports back, how many got an answer from the city.
+
+I'm not claiming anyone has used it for real yet. During the hackathon I only tested it with made-up data.
+
+## 3. How does it work?
+
+**Main path.**
+
+1. **Create an audit.** Area, date and time, number of people, and whether it's a group walk or your own route. No account and no names. The app gives the group a secret edit link.
+2. **Walk and mark points.** Each point has the phone's location or a typed reference ("em frente ao nº 120"), one of seven checklist categories (lighting, visibility, people around, getting help, signs, transport, maintenance), a severity from 1 ("incomoda") to 3 ("evito passar") and a short note. I wrote the checklist questions myself from the audit criteria in B3.
+3. **Finish.** Each criterion starts at 100 and loses 10, 20 or 35 points per problem, depending on severity. The overall score is the average. The report can be printed and shows a map of the points.
+4. **Requests.** The report groups the points by the city body responsible and writes one request for each.
+5. **Re-audit.** "Refazer esta auditoria" starts a new walk of the same area. The new report compares the two: a point counts as seen again when it's in the same category within 30 m, or has the same reference.
+
+**Technologies and why.** PHP 8.4 with Laravel 13, Blade pages rendered on the server, and MySQL. I'm a Java and Spring developer and started there, but my HostGator plan turned out to be shared hosting with no Java, and the rules require HostGator. So on 18/12 I moved to Laravel, which runs on that plan and keeps the same structure: controllers, validation, migrations and tests ([decisions.md](decisions.md), 2026-12-18). The map uses Leaflet and OpenStreetMap tiles, following OSM's tile usage policy (B7). GitHub Actions runs 79 tests on SQLite and MySQL, and deploys to HostGator over SSH.
+
+**Data.** The app has no external data source. Everything comes from what a group records on the walk. No personal data is stored: no accounts, names, photos, routes or IPs, and notes that look like a CPF, phone number, e-mail or car plate are rejected. The example the reviewers see ("Ver um exemplo") is a made-up street, generated by `php artisan demo:load`, with no coordinates and a banner on every page saying it's fictitious. The screenshots also use made-up data.
+
+**Against misuse.** Without accounts, someone could flood the app with fake reports. To make that hard, each audit can only be edited with its secret link (a hashed key in a cookie), each visitor has rate limits keyed on a hash of the IP, forms carry a hidden field that only bots fill in, and there are plausibility limits: at most 100 points, a walk date within the last 30 days, and GPS points no more than 2 km apart. The "confirmado" tag also gives more weight to problems seen by more than one audit.
+
+**What works and what doesn't yet.** The whole path above works and is covered by tests. The limits I know about:
+
+- the app doesn't send requests to the city by itself;
+- the score is my own rule and hasn't been validated with real groups;
+- a re-audit can't say a problem was fixed, only that it wasn't marked again;
+- the city bodies in the checklist are Rio's;
+- location needs HTTPS.
+
+## 4. Pitch
+
+TODO: the pitch format (video or text with screenshots) is still open. It goes here once decided.
+
+## Bibliography
+
+### B1 — Segurança das Mulheres: Percepção da Sociedade Brasileira sobre Violência
+
+- **Author or institution:** Instituto Patrícia Galvão and Instituto Locomotiva (with support from Uber), as reported by Brasil de Fato, republishing Agência Brasil
+- **Published:** 2026-09-16 (presented at the 20th Encontro do Fórum Brasileiro de Segurança Pública). Fieldwork 22 to 30 April 2026, 1,500 people aged 16+, online, margin of error 2.8 points.
+- **Link:** https://www.brasildefato.com.br/2026/09/16/violencia-muda-rotina-e-escolhas-de-98-das-mulheres-brasileiras/
+- **Accessed:** 2026-12-19
+- **Information used:** 83% of women avoid going out at night, 69% change their usual routes, 42% feel not safe at all at bus stops and stations.
+- **Where:** Question 1 and the README's "About the project".
+
+### B2 — Reducing Crime Through Environmental Design: Evidence from a Randomized Experiment of Street Lighting in New York City
+
+- **Author or institution:** Aaron Chalfin, Benjamin Hansen, Jason Lerner and Lucie Parker. National Bureau of Economic Research, Working Paper 25798.
+- **Published:** 2019
+- **Link:** https://www.nber.org/papers/w25798 (summary: https://www.nber.org/digest/jul19/bright-lights-fewer-serious-crimes-new-york-city-projects)
+- **Accessed:** 2026-12-19
+- **Information used:** after lighting was added to public housing developments chosen at random, serious nighttime outdoor crimes fell; the conservative estimate, counting nearby areas, is at least 36%.
+- **Where:** Question 1, as evidence that fixing the street can matter beyond the feeling of safety.
+
+### B3 — Women's Safety Audits: What Works and Where?
+
+- **Author or institution:** Melanie Lambrick and Kathryn Travers, Women in Cities International, for the UN-Habitat Safer Cities Programme
+- **Published:** 2008
+- **Link:** https://unhabitat.org/knowledge/publications/womens-safety-audit-what-works-and-where (PDF: https://peacewomen.org/sites/default/files/wps_womensafetyaudits_unhabitat_0.pdf)
+- **Accessed:** 2026-12-19
+- **Information used:** the audit was created by METRAC in Toronto in 1989; how it works (a group walking an area and noting what makes it feel unsafe); the factors it looks at, such as lighting, signs and the design of paths; and the kinds of changes cities made after audits.
+- **Where:** Questions 1 and 3, the checklist in `config/checklist.php`, and the README.
+
+### B4 — How to make a city safer for women and girls
+
+- **Author or institution:** UN Women
+- **Published:** 2026-07-10
+- **Link:** https://www.unwomen.org/en/articles/explainer/how-to-make-a-city-safer-for-women-and-girls
+- **Accessed:** 2026-12-19
+- **Information used:** the Safe Cities and Safe Public Spaces initiative (since 2011) uses "women's exploratory walks" to find where women feel unsafe.
+- **Where:** Question 1.
+
+### B5 — GeoReport v2
+
+- **Author or institution:** Open311
+- **Link:** https://wiki.open311.org/GeoReport_v2/
+- **Accessed:** 2026-12-19
+- **Information used:** the standard for non-emergency, location-based city service requests: the `services` and `requests` endpoints and the `open` and `closed` statuses.
+- **Where:** Question 2 (scalability) and the Open311 feed in the app.
+
+### B6 — Reparo de luminária (Central 1746)
+
+- **Author or institution:** Prefeitura do Rio de Janeiro, carioca.rio service portal
+- **Link:** https://carioca.rio/servicos/reparo-de-lampada-apagada/
+- **Accessed:** 2026-12-19
+- **Information used:** Rio's 1746 service takes specific requests for city problems, such as repairing a streetlight that's out.
+- **Where:** Question 2 and the city bodies in `config/checklist.php`.
+
+### B7 — Tile Usage Policy
+
+- **Author or institution:** OpenStreetMap Foundation
+- **Link:** https://operations.osmfoundation.org/policies/tiles/
+- **Accessed:** 2026-12-19
+- **Information used:** websites must send a valid Referer and show the "© OpenStreetMap contributors" attribution on the map.
+- **Where:** Question 3 and the map in the report (see [decisions.md](decisions.md), 2026-12-19).
