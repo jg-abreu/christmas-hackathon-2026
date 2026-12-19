@@ -48,6 +48,16 @@ On the server, once:
 1. Create the MySQL database and user in cPanel.
 2. Create `~/auditoria/.env` from `.env.example`, with the MySQL details and an `APP_KEY` (run `php artisan key:generate --show` locally and paste the value). The workflow stops if this file is missing.
 
+## Open311
+
+Published audits can be read through [Open311 GeoReport v2](https://wiki.open311.org/GeoReport_v2/), in JSON only:
+
+- `GET /open311/v2/services.json`: one service per checklist category
+- `GET /open311/v2/requests.json`: points from published audits, filterable by `service_code`, `service_request_id`, `status`, `start_date` and `end_date`
+- `GET /open311/v2/requests/{id}.json`: a single point
+
+Coordinates are rounded to three decimals (about 100 m), and notes and typed references are left out. Every point has the status `open`, because the app has no way to know when the city fixed something.
+
 ## Adapting the checklist
 
 The categories, their questions and the city body each one goes to live in [config/checklist.php](config/checklist.php). Edit that file to use the app in another city or group; nothing else needs to change.
