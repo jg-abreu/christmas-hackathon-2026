@@ -46,7 +46,7 @@
                         resolvidos: vale confirmar no local antes de dar o pedido como atendido.</p>
                     <ol class="points">
                         @foreach ($comparison->notFoundAgain as $p)
-                            <li>@include('audits._point', ['p' => $p])</li>
+                            <li>@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
                         @endforeach
                     </ol>
                 @endif
@@ -91,11 +91,31 @@
         <p>Nenhum problema marcado: não há pedidos a fazer.</p>
     @endif
 
+    @php($located = $audit->points->values()->map(fn ($p, $i) => $p->hasCoordinates() ? [
+        'number' => $i + 1, 'lat' => $p->latitude, 'lon' => $p->longitude, 'severity' => $p->severity,
+        'label' => $checklist->has($p->category) ? $checklist->category($p->category)['name'] : $p->category,
+    ] : null)->filter()->values())
+    @if ($located->isNotEmpty())
+        <section>
+            <h2>Mapa</h2>
+            <div id="map" class="map" hidden role="img" data-points='@json($located)'
+                 aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'ponto marcado' : 'pontos marcados' }} por GPS. A lista abaixo tem os mesmos pontos."></div>
+            <p class="muted map-legend">Cinza: gravidade 1. Amarelo: gravidade 2. Vermelho: gravidade 3. Toque num ponto para ver qual é.</p>
+        </section>
+    @endif
+
     <section>
         <h2>Pontos marcados</h2>
+        @if ($audit->points->isNotEmpty())
+            @php($n = $audit->points->count())
+            <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'ponto' : 'pontos' }} {{ $confirmation->count() === 1 ? 'confirmado' : 'confirmados' }}.
+                Um ponto é confirmado quando outra auditoria concluída marcou o mesmo problema no mesmo lugar (até
+                {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Só contam a
+                auditoria refeita, as que refazem esta e as publicadas.</p>
+        @endif
         <ol class="points">
             @foreach ($audit->points as $p)
-                <li>@include('audits._point', ['p' => $p])</li>
+                <li>@include('audits._point', ['p' => $p, 'confirmation' => $confirmation])</li>
             @endforeach
         </ol>
     </section>
@@ -104,4 +124,9 @@
 @endsection
 @push('scripts')
     <script src="{{ asset('js/copy.js') }}" defer></script>
+    @if ($located->isNotEmpty())
+        <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+        <script src="{{ asset('vendor/leaflet/leaflet.js') }}" defer></script>
+        <script src="{{ asset('js/map.js') }}" defer></script>
+    @endif
 @endpush

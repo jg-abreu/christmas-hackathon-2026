@@ -65,13 +65,13 @@ final class Comparison
             $previous->points->count() - $notFoundAgain->count());
     }
 
-    public static function samePlace(Point $a, Point $b): bool
+    public static function samePlace(Point $a, Point $b, int $meters = self::MATCH_METERS): bool
     {
         if ($a->category !== $b->category) {
             return false;
         }
         if ($a->hasCoordinates() && $b->hasCoordinates()
-            && Geo::meters($a->latitude, $a->longitude, $b->latitude, $b->longitude) <= self::MATCH_METERS) {
+            && Geo::meters($a->latitude, $a->longitude, $b->latitude, $b->longitude) <= $meters) {
             return true;
         }
         $ref = self::normalize($a->reference);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Audit;
 use App\Reports\CityRequest;
 use App\Reports\Comparison;
+use App\Reports\Confirmation;
 use App\Reports\Score;
 use App\Support\Checklist;
 use App\Support\Demo;
@@ -29,6 +30,7 @@ class ReportController extends Controller
             'requests' => CityRequest::of($audit, $checklist),
             'checklist' => $checklist,
             'comparison' => $comparison,
+            'confirmation' => Confirmation::of($audit),
         ]);
     }
 
