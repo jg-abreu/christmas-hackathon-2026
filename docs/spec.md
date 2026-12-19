@@ -44,6 +44,8 @@ Based on the women's safety audit items from UN-Habitat: lighting, visibility (s
 
 HostGator's shared "Plano P" with cPanel: PHP, MySQL and AutoSSL. The app runs at the plan's temporary address (`*.meusitehostgator.com.br`), which already has HTTPS, and the browser only gives location over HTTPS. A GitHub Actions workflow, started by hand, builds the app with its dependencies, sends it over SSH and runs the migrations: the code goes to `~/auditoria` and `public/` goes to `public_html`.
 
+Update 12/19: HostGator's proxy for the temporary address never reached the server, so the plan's primary domain is now `auditoria.joaoabreu.dev`, still hosted on the same HostGator plan (see `decisions.md`).
+
 ## 8. How to know it helps
 
 - The before and after score of the same area, after a re-audit.

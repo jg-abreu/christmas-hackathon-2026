@@ -20,7 +20,7 @@ The four answers (motivation, social impact, how it works, pitch) and the biblio
 
 ## Access
 
-**Application on HostGator:** https://joaoguilhermedepaula1796815545301.2470276.meusitehostgator.com.br  
+**Application on HostGator:** https://auditoria.joaoabreu.dev  
 **Source code:** https://github.com/jg-abreu/christmas-hackathon-2026
 
 ## Submitted version
