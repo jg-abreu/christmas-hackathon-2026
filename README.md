@@ -33,6 +33,8 @@ php artisan test
 
 Every variable is described in [.env.example](.env.example). In production, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` with `https://`, and the MySQL connection created in cPanel. Never commit `.env`.
 
+Against abuse, each visitor can start `LIMIT_AUDITS_PER_HOUR` audits an hour and send `LIMIT_WRITES_PER_MINUTE` points or other changes a minute, and forms carry a hidden field that only bots fill in. The limiter keys on a hash of the IP made with `APP_KEY`, which expires with the window, and no IP is saved with an audit. If the site sits behind a proxy, put its ranges in `TRUSTED_PROXIES`. Otherwise every visitor shows up with the proxy's IP and they all share one limit.
+
 With `APP_DEMO=true`, `php artisan demo:load` creates a made-up audit of a made-up street and a re-audit a month later, and the home page links to it ("Ver um exemplo"). Every page of the example says the data is fictitious, its points have no coordinates, and nobody can edit or redo it. The deploy runs the command each time, which replaces the old example. With the flag off, it does nothing.
 
 ## Deploying to HostGator

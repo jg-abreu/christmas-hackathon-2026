@@ -32,6 +32,7 @@
 
             <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack">
                 @csrf
+                <x-honeypot/>
                 <fieldset>
                     <legend>Categoria</legend>
                     @foreach ($checklist->categories() as $id => $c)

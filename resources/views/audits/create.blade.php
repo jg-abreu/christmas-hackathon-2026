@@ -9,6 +9,7 @@
 
     <form action="{{ route('audits.store') }}" method="post" class="stack">
         @csrf
+        <x-honeypot/>
         <input type="hidden" name="previous_id" value="{{ old('previous_id', $previous?->id) }}">
 
         <fieldset>

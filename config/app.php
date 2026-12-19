@@ -58,6 +58,17 @@ return [
     // links to it from the home page.
     'demo' => (bool) env('APP_DEMO', false),
 
+    // Proxies (IP ranges) allowed to tell the app the visitor's real IP through
+    // X-Forwarded-For. Empty means none: the IP is the connection's own address.
+    'trusted_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))))),
+
+    // Rate limits per visitor. The IP is only used as a keyed hash that expires
+    // with the limit's window; it's never saved with an audit.
+    'limits' => [
+        'audits_per_hour' => (int) env('LIMIT_AUDITS_PER_HOUR', 10),
+        'writes_per_minute' => (int) env('LIMIT_WRITES_PER_MINUTE', 30),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
