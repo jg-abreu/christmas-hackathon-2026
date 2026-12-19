@@ -28,12 +28,15 @@
 
         <section class="card">
             <h2>Marcar um problema</h2>
-            @if (session('saved'))<p class="notice">Ponto salvo.</p>@endif
+            @if (session('saved'))<p class="notice" role="status">Ponto salvo.</p>@endif
             @error('limit')<p class="error" role="alert">{{ $message }}</p>@enderror
 
             <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack">
                 @csrf
                 <x-honeypot/>
+                @if ($errors->any() && ! $errors->has('limit'))
+                    <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta corrigir um campo.' : 'Falta corrigir '.$errors->count().' campos.' }} Veja as mensagens abaixo.</p>
+                @endif
                 <fieldset>
                     <legend>Categoria</legend>
                     @foreach ($checklist->categories() as $id => $c)
@@ -92,7 +95,7 @@
                         @if ($canEdit && ! $audit->isFinished())
                             <form method="post" action="{{ route('audits.points.destroy', [$audit, $p->id]) }}">
                                 @csrf
-                                <button type="submit" class="link">remover</button>
+                                <button type="submit" class="link">remover<span class="sr-only"> o ponto {{ $loop->iteration }}</span></button>
                             </form>
                         @endif
                     </li>

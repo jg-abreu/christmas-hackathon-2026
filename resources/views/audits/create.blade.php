@@ -10,6 +10,9 @@
     <form action="{{ route('audits.store') }}" method="post" class="stack">
         @csrf
         <x-honeypot/>
+        @if ($errors->any())
+            <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta corrigir um campo.' : 'Falta corrigir '.$errors->count().' campos.' }} Veja as mensagens abaixo.</p>
+        @endif
         <input type="hidden" name="previous_id" value="{{ old('previous_id', $previous?->id) }}">
 
         <fieldset>

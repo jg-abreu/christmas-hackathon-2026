@@ -209,4 +209,12 @@ class AuditFlowTest extends TestCase
         $this->get('/audits/new?previous=nope')->assertNotFound();
         $this->get('/audits/new?previous[]=x')->assertNotFound();
     }
+
+    public function test_form_errors_are_announced(): void
+    {
+        $this->from('/audits/new')->followingRedirects()->post('/audits', [])
+            ->assertOk()
+            ->assertSee('<p class="error" role="alert">', false)
+            ->assertSee('Falta corrigir');
+    }
 }

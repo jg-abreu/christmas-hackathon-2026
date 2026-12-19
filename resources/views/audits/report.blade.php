@@ -2,7 +2,7 @@
 @section('title', 'Relatório · '.$audit->area_name)
 @section('main-class', 'report')
 @section('content')
-    <p class="muted no-print"><a href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
+    <p class="muted no-print"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
     <h1>{{ $audit->area_name }}</h1>
     <p class="muted">{{ $audit->isRoute() ? 'Relato de trajeto' : 'Auditoria em grupo' }} ·
         {{ $audit->walked_at->format('d/m/Y H:i') }}{{ $audit->isRoute() ? '' : ' · '.$audit->participants.' pessoas' }}</p>
