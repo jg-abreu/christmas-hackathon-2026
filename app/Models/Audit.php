@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\EditKey;
+use App\Support\Geo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,12 @@ class Audit extends Model
     public const GROUP = 'group';
 
     public const ROUTE = 'route';
+
+    /** More than this in one walk is almost surely not a real audit. */
+    public const MAX_POINTS = 100;
+
+    /** GPS points of one walk are never further apart than this. */
+    public const MAX_SPREAD_METERS = 2000;
 
     protected $fillable = ['area_name', 'walked_at', 'walk_type', 'participants', 'previous_id'];
 
@@ -108,6 +115,12 @@ class Audit extends Model
         if (! $hasCoordinates && $reference === '') {
             throw new LogicException('A point needs a location or a reference');
         }
+        if ($this->points()->count() >= self::MAX_POINTS) {
+            throw new LogicException('An audit has at most '.self::MAX_POINTS.' points');
+        }
+        if ($hasCoordinates && ! $this->isNearOtherPoints((float) $attributes['latitude'], (float) $attributes['longitude'])) {
+            throw new LogicException('A point is too far from the other points of this audit');
+        }
         $note = trim((string) ($attributes['note'] ?? ''));
 
         return $this->points()->create([
@@ -118,6 +131,13 @@ class Audit extends Model
             'reference' => $reference === '' ? null : $reference,
             'note' => $note === '' ? null : $note,
         ]);
+    }
+
+    /** Whether a GPS point is within MAX_SPREAD_METERS of every other GPS point of this audit. */
+    public function isNearOtherPoints(float $latitude, float $longitude): bool
+    {
+        return $this->points()->whereNotNull('latitude')->get()
+            ->every(fn (Point $p) => Geo::meters($p->latitude, $p->longitude, $latitude, $longitude) <= self::MAX_SPREAD_METERS);
     }
 
     public function removePoint(string $pointId): void

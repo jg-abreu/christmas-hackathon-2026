@@ -35,7 +35,9 @@
         </label>
 
         <label>Data e hora da caminhada
-            <input type="datetime-local" name="walked_at" required value="{{ old('walked_at') }}">
+            <input type="datetime-local" name="walked_at" required value="{{ old('walked_at') }}"
+                   min="{{ now()->subDays(30)->startOfDay()->format('Y-m-d\TH:i') }}"
+                   max="{{ now()->addDay()->endOfDay()->format('Y-m-d\TH:i') }}">
             @error('walked_at')<small class="error">{{ $message }}</small>@enderror
         </label>
 

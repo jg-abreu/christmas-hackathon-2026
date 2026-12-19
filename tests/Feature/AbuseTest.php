@@ -20,7 +20,7 @@ class AbuseTest extends TestCase
 
     private function newAudit(): array
     {
-        return AuditModelTest::attributes() + ['walked_at' => '2026-12-19T20:00'];
+        return ['walked_at' => '2026-12-19T20:00'] + AuditModelTest::attributes();
     }
 
     public function test_bot_filling_the_hidden_field_creates_nothing(): void
