@@ -75,6 +75,14 @@ jobs:
             test -f ~/deploy-new/auditoria/.env || { echo "Create ~/auditoria/.env on the server first"; exit 1; }
             rm -rf ~/auditoria-old && { [ -d ~/auditoria ] && mv ~/auditoria ~/auditoria-old || true; }
             mv ~/deploy-new/auditoria ~/auditoria
+            # cPanel's MultiPHP writes the PHP handler into public_html/.htaccess.
+            # Carry that block over so the site keeps running on PHP 8.4.
+            if [ -f ~/public_html/.htaccess ]; then
+              sed -n '/^# php -- BEGIN cPanel-generated handler/,/^# php -- END cPanel-generated handler/p' ~/public_html/.htaccess > ~/deploy-new/handler
+              if [ -s ~/deploy-new/handler ]; then
+                { printf '\n'; cat ~/deploy-new/handler; } >> ~/deploy-new/public_html/.htaccess
+              fi
+            fi
             cp -a ~/deploy-new/public_html/. ~/public_html/
             rm -rf ~/deploy-new ~/auditoria-old'
           ssh_cmd "cd ~/auditoria && $PHP_BIN -v | head -1 && $PHP_BIN artisan migrate --force && $PHP_BIN artisan optimize"
