@@ -3,5 +3,5 @@
 @section('content')
     <h1>Só quem tem o link de edição pode mudar esta auditoria</h1>
     <p>Peça o link a quem criou a auditoria e abra no seu celular. Depois disso, você consegue marcar pontos.</p>
-    <p><a href="{{ route('home') }}">Voltar ao início</a></p>
+    <p><a class="nav" href="{{ route('home') }}">Voltar ao início</a></p>
 @endsection

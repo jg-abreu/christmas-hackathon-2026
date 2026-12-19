@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditController;
+use App\Http\Controllers\Open311Controller;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,4 +22,11 @@ Route::prefix('/audits/{audit}')->whereUuid('audit')->group(function () {
     Route::post('/finish', [AuditController::class, 'finish'])->middleware('throttle:writes')->name('audits.finish');
     Route::post('/publish', [AuditController::class, 'publish'])->middleware('throttle:writes')->name('audits.publish');
     Route::get('/report', [ReportController::class, 'show'])->name('audits.report');
+});
+
+// Open311 GeoReport v2, read-only. Only published audits.
+Route::prefix('/open311/v2')->group(function () {
+    Route::get('/services.json', [Open311Controller::class, 'services'])->name('open311.services');
+    Route::get('/requests.json', [Open311Controller::class, 'requests'])->name('open311.requests');
+    Route::get('/requests/{id}.json', [Open311Controller::class, 'request'])->whereUuid('id')->name('open311.request');
 });
