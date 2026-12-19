@@ -16,7 +16,12 @@ class StoreAuditRequest extends FormRequest
             'area_name' => ['required', 'string', 'max:120', new NoPersonalData],
             'walked_at' => ['required', 'date'],
             'participants' => ['required', 'integer', 'between:1,50'],
-            'previous_id' => ['nullable', 'uuid', 'exists:audits,id'],
+            'previous_id' => ['nullable', 'uuid', 'exists:audits,id', function (string $attribute, mixed $value, \Closure $fail) {
+                // Comparing with an audit that's still going on would show its points early.
+                if (! Audit::find($value)?->isFinished()) {
+                    $fail('Só dá para refazer uma auditoria já concluída.');
+                }
+            }],
         ];
     }
 
@@ -30,7 +35,8 @@ class StoreAuditRequest extends FormRequest
             'participants.required' => 'Quantas pessoas vão caminhar?',
             'participants.integer' => 'Use um número.',
             'participants.between' => 'De 1 a 50 pessoas.',
-            'previous_id.*' => 'A auditoria anterior não foi encontrada.',
+            'previous_id.uuid' => 'A auditoria anterior não foi encontrada.',
+            'previous_id.exists' => 'A auditoria anterior não foi encontrada.',
         ];
     }
 }

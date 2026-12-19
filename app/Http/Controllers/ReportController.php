@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Audit;
 use App\Reports\CityRequest;
+use App\Reports\Comparison;
 use App\Reports\Score;
 use App\Support\Checklist;
 use Illuminate\Http\RedirectResponse;
@@ -17,13 +18,16 @@ class ReportController extends Controller
         if (! $audit->isFinished()) {
             return redirect()->route('audits.show', $audit);
         }
-        $audit->load('points');
+        $audit->load('points', 'previous.points');
+        $previous = $audit->previous;
+        $comparison = $previous?->isFinished() ? Comparison::of($audit, $previous, $checklist) : null;
 
         return view('audits.report', [
             'audit' => $audit,
             'score' => Score::of($audit, $checklist),
             'requests' => CityRequest::of($audit, $checklist),
             'checklist' => $checklist,
+            'comparison' => $comparison,
         ]);
     }
 }

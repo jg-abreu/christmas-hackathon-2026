@@ -12,6 +12,48 @@
         <p>nota geral de 0 a 100, onde 100 é nenhum problema encontrado</p>
     </section>
 
+    @if ($comparison)
+        <section class="card comparison">
+            <h2>Antes e depois</h2>
+            <p>Esta é uma nova auditoria da mesma área. A
+                <a href="{{ route('audits.report', $comparison->previous) }}">anterior</a> foi feita em
+                {{ $comparison->previous->walked_at->format('d/m/Y') }}.</p>
+            <p class="change">Nota geral: <strong>{{ $comparison->before->overall }}</strong> →
+                <strong>{{ $comparison->after->overall }}</strong>
+                <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ $comparison->overallChange() }})</span></p>
+            <table class="scores">
+                <thead><tr><th scope="col">Critério</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Mudança</th></tr></thead>
+                <tbody>
+                @foreach ($comparison->criteria as $c)
+                    <tr>
+                        <th scope="row">{{ $c['name'] }}</th>
+                        <td>{{ $c['before'] }}</td>
+                        <td>{{ $c['after'] }}</td>
+                        <td class="delta {{ $c['change'] > 0 ? 'up' : ($c['change'] < 0 ? 'down' : '') }}">{{ $c['change'] > 0 ? '+' : '' }}{{ $c['change'] }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+            @if ($comparison->previous->points->isEmpty())
+                <p class="muted">A auditoria anterior não tinha pontos marcados.</p>
+            @else
+                @php($total = $comparison->previous->points->count())
+                <p>{{ $comparison->seenAgain }} de {{ $total }} {{ $total === 1 ? 'problema da auditoria anterior foi encontrado' : 'problemas da auditoria anterior foram encontrados' }} de novo.</p>
+                @if ($comparison->notFoundAgain->isNotEmpty())
+                    <h3>Não encontrados desta vez</h3>
+                    <p class="muted">Ninguém marcou de novo estes pontos, no mesmo critério e a até
+                        {{ \App\Reports\Comparison::MATCH_METERS }} metros ou com a mesma referência. Podem ter sido
+                        resolvidos: vale confirmar no local antes de dar o pedido como atendido.</p>
+                    <ol class="points">
+                        @foreach ($comparison->notFoundAgain as $p)
+                            <li>@include('audits._point', ['p' => $p])</li>
+                        @endforeach
+                    </ol>
+                @endif
+            @endif
+        </section>
+    @endif
+
     <section>
         <h2>Nota por critério</h2>
         <table class="scores">

@@ -172,4 +172,41 @@ class AuditFlowTest extends TestCase
     {
         $this->get('/audits/new')->assertOk()->assertSee('Como vai ser a caminhada?');
     }
+
+    public function test_reaudit_report_compares_with_the_first_audit(): void
+    {
+        [$first] = Audit::start(AuditModelTest::attributes());
+        $first->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'poste em frente ao nº 10']);
+        $first->finish();
+
+        $this->get('/audits/new?previous='.$first->id)->assertOk()->assertSee('Refazer auditoria');
+        $this->post('/audits', AuditModelTest::attributes() + ['previous_id' => $first->id, 'walked_at' => '2027-01-10T20:00'])
+            ->assertRedirect();
+        $second = Audit::where('previous_id', $first->id)->sole();
+        $second->finish();
+
+        $this->get(route('audits.report', $second))
+            ->assertOk()
+            ->assertSee('Antes e depois')
+            ->assertSee('0 de 1 problema da auditoria anterior foi encontrado')
+            ->assertSee('Não encontrados desta vez')
+            ->assertSee('poste em frente ao nº 10');
+    }
+
+    public function test_only_a_finished_audit_can_be_redone(): void
+    {
+        [$open] = Audit::start(AuditModelTest::attributes());
+        $open->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'segredo']);
+
+        $this->get('/audits/new?previous='.$open->id)->assertRedirect(route('audits.show', $open));
+        $this->post('/audits', AuditModelTest::attributes() + ['previous_id' => $open->id])
+            ->assertSessionHasErrors(['previous_id' => 'Só dá para refazer uma auditoria já concluída.']);
+        $this->assertSame(1, Audit::count());
+    }
+
+    public function test_bad_previous_id_is_404(): void
+    {
+        $this->get('/audits/new?previous=nope')->assertNotFound();
+        $this->get('/audits/new?previous[]=x')->assertNotFound();
+    }
 }
