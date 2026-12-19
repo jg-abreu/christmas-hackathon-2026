@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Runs on the server through `ssh ... bash -s -- <php>`, after the workflow
+# uploads ~/release.tgz (folders auditoria/ and public_html/).
+#
+# The app goes to a fresh folder and replaces the old one in one move, so
+# deleted files don't linger. .env and storage/ are carried over.
+set -euo pipefail
+
+PHP_BIN="${1:-php}"
+NEW=~/deploy-new
+
+# Leftovers from a run that stopped halfway.
+rm -rf "$NEW" ~/auditoria-old
+mkdir "$NEW"
+tar -xzf ~/release.tgz -C "$NEW"
+
+if [ -d ~/auditoria ]; then
+  if [ -f ~/auditoria/.env ]; then
+    cp -a ~/auditoria/.env "$NEW/auditoria/"
+  fi
+  if [ -d ~/auditoria/storage ]; then
+    rm -rf "$NEW/auditoria/storage"
+    cp -a ~/auditoria/storage "$NEW/auditoria/"
+  fi
+fi
+if [ ! -f "$NEW/auditoria/.env" ]; then
+  echo "Create ~/auditoria/.env on the server first" >&2
+  exit 1
+fi
+
+# cPanel's MultiPHP writes the PHP handler into public_html/.htaccess.
+# Carry that block over so the site keeps running on PHP 8.4.
+if [ -f ~/public_html/.htaccess ]; then
+  sed -n '/^# php -- BEGIN cPanel-generated handler/,/^# php -- END cPanel-generated handler/p' \
+    ~/public_html/.htaccess > "$NEW/handler"
+  if [ -s "$NEW/handler" ]; then
+    { echo; cat "$NEW/handler"; } >> "$NEW/public_html/.htaccess"
+  fi
+fi
+
+if [ -d ~/auditoria ]; then
+  mv ~/auditoria ~/auditoria-old
+fi
+mv "$NEW/auditoria" ~/auditoria
+mkdir -p ~/public_html
+cp -a "$NEW/public_html/." ~/public_html/
+rm -rf "$NEW" ~/auditoria-old ~/release.tgz
+
+cd ~/auditoria
+"$PHP_BIN" -v | head -1
+"$PHP_BIN" artisan migrate --force
+"$PHP_BIN" artisan optimize
