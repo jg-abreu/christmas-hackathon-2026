@@ -117,7 +117,9 @@
                     <button type="submit" class="button">Publicar auditoria</button>
                 </form>
             @endif
-            <a class="button" href="{{ route('audits.create', ['previous' => $audit->id]) }}">Refazer esta auditoria</a>
+            @unless ($audit->is_demo)
+                <a class="button" href="{{ route('audits.create', ['previous' => $audit->id]) }}">Refazer esta auditoria</a>
+            @endunless
         </section>
     @endif
 @endsection

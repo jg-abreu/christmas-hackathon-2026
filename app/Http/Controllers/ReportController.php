@@ -7,6 +7,7 @@ use App\Reports\CityRequest;
 use App\Reports\Comparison;
 use App\Reports\Score;
 use App\Support\Checklist;
+use App\Support\Demo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -29,5 +30,14 @@ class ReportController extends Controller
             'checklist' => $checklist,
             'comparison' => $comparison,
         ]);
+    }
+
+    /** The fictitious example, only when the demo is turned on. */
+    public function demo(): RedirectResponse
+    {
+        $audit = Demo::enabled() ? Demo::entry() : null;
+        abort_if($audit === null, 404);
+
+        return redirect()->route('audits.report', $audit);
     }
 }

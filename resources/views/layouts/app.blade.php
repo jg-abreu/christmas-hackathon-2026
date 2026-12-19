@@ -11,6 +11,10 @@
 <header class="site-header">
     <a href="{{ route('home') }}" class="brand">Auditoria Noturna</a>
 </header>
+@if (isset($audit) && $audit instanceof \App\Models\Audit && $audit->is_demo)
+    <p class="demo-banner" role="note">Exemplo com dados fictícios: a rua, os números e os pontos foram inventados
+        para mostrar como o app funciona.</p>
+@endif
 <main @hasSection('main-class') class="@yield('main-class')" @endif>
     @yield('content')
 </main>

@@ -34,7 +34,7 @@ class AuditController extends Controller
         abort_unless(is_string($previousId), 404);
         abort_if($previousId !== '' && ! Str::isUuid($previousId), 404);
         $previous = $previousId !== '' ? Audit::findOrFail($previousId) : null;
-        if ($previous && ! $previous->isFinished()) {
+        if ($previous && (! $previous->isFinished() || $previous->is_demo)) {
             return redirect()->route('audits.show', $previous);
         }
 

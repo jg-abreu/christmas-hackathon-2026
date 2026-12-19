@@ -20,6 +20,7 @@ use LogicException;
  * @property string $walk_type
  * @property int $participants
  * @property string|null $previous_id
+ * @property bool $is_demo
  * @property string $edit_key_hash
  * @property \Illuminate\Support\Carbon|null $finished_at
  * @property \Illuminate\Support\Carbon|null $published_at
@@ -43,6 +44,7 @@ class Audit extends Model
             'finished_at' => 'datetime',
             'published_at' => 'datetime',
             'participants' => 'integer',
+            'is_demo' => 'boolean',
         ];
     }
 
