@@ -78,6 +78,6 @@ class ComparisonTest extends TestCase
 
     public function test_meters(): void
     {
-        $this->assertEqualsWithDelta(111195, Comparison::meters(0, 0, 1, 0), 1);
+        $this->assertEqualsWithDelta(111195, \App\Support\Geo::meters(0, 0, 1, 0), 1);
     }
 }

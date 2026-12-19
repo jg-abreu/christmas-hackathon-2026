@@ -127,3 +127,4 @@ input[type=text], input[type=number], input[type=datetime-local], textarea {
 @media print { .delta.up, .delta.down { color: inherit; } }
 .demo-banner { margin: 0; padding: .6rem 1rem; background: var(--accent); color: #111; font-weight: 600; text-align: center; }
 @media print { .demo-banner { background: none; border: 2px solid #000; } }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

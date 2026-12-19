@@ -29,9 +29,11 @@
         <section class="card">
             <h2>Marcar um problema</h2>
             @if (session('saved'))<p class="notice">Ponto salvo.</p>@endif
+            @error('limit')<p class="error" role="alert">{{ $message }}</p>@enderror
 
             <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack">
                 @csrf
+                <x-honeypot/>
                 <fieldset>
                     <legend>Categoria</legend>
                     @foreach ($checklist->categories() as $id => $c)

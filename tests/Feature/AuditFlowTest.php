@@ -180,7 +180,7 @@ class AuditFlowTest extends TestCase
         $first->finish();
 
         $this->get('/audits/new?previous='.$first->id)->assertOk()->assertSee('Refazer auditoria');
-        $this->post('/audits', AuditModelTest::attributes() + ['previous_id' => $first->id, 'walked_at' => '2027-01-10T20:00'])
+        $this->post('/audits', AuditModelTest::attributes() + ['previous_id' => $first->id, 'walked_at' => '2026-12-19T20:00'])
             ->assertRedirect();
         $second = Audit::where('previous_id', $first->id)->sole();
         $second->finish();

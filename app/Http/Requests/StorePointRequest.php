@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Audit;
 use App\Rules\NoPersonalData;
 use App\Support\Checklist;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,6 +32,16 @@ class StorePointRequest extends FormRequest
                 if (! $hasCoordinates && blank($this->input('reference'))) {
                     $validator->errors()->add('reference',
                         'Use a localização do celular ou escreva uma referência (ex.: em frente ao nº 120).');
+                }
+                $audit = $this->route('audit');
+                if ($audit->points()->count() >= Audit::MAX_POINTS) {
+                    $validator->errors()->add('limit', 'Esta auditoria já tem '.Audit::MAX_POINTS
+                        .' pontos, o máximo para uma caminhada. Conclua esta e comece outra para o resto da área.');
+                }
+                if ($hasCoordinates && ! $validator->errors()->has('latitude')
+                    && ! $audit->isNearOtherPoints((float) $this->input('latitude'), (float) $this->input('longitude'))) {
+                    $validator->errors()->add('latitude', 'Este ponto está a mais de 2 km dos outros pontos da caminhada. '
+                        .'Confira a localização ou escreva uma referência no lugar.');
                 }
             },
         ];

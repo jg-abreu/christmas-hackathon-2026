@@ -14,7 +14,10 @@ class StoreAuditRequest extends FormRequest
         return [
             'walk_type' => ['required', Rule::in([Audit::GROUP, Audit::ROUTE])],
             'area_name' => ['required', 'string', 'max:120', new NoPersonalData],
-            'walked_at' => ['required', 'date'],
+            // A walk that's happening now, or one written up afterwards, within a month.
+            'walked_at' => ['required', 'date',
+                'after_or_equal:'.now()->subDays(30)->startOfDay()->toDateTimeString(),
+                'before_or_equal:'.now()->addDay()->endOfDay()->toDateTimeString()],
             'participants' => ['required', 'integer', 'between:1,50'],
             'previous_id' => ['nullable', 'uuid', 'exists:audits,id', function (string $attribute, mixed $value, \Closure $fail) {
                 // Comparing with an audit that's still going on would show its points early.
@@ -34,7 +37,10 @@ class StoreAuditRequest extends FormRequest
             'walk_type.*' => 'Escolha como vai ser a caminhada.',
             'area_name.required' => 'Dê um nome à área, por exemplo "Rua Bela, da estação até a escola".',
             'area_name.max' => 'No máximo 120 caracteres.',
-            'walked_at.*' => 'Quando é a caminhada?',
+            'walked_at.required' => 'Quando é a caminhada?',
+            'walked_at.date' => 'Quando é a caminhada?',
+            'walked_at.after_or_equal' => 'Registre caminhadas dos últimos 30 dias.',
+            'walked_at.before_or_equal' => 'A data não pode passar de amanhã.',
             'participants.required' => 'Quantas pessoas vão caminhar?',
             'participants.integer' => 'Use um número.',
             'participants.between' => 'De 1 a 50 pessoas.',
