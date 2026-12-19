@@ -5,6 +5,7 @@ use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuditController::class, 'home'])->name('home');
+Route::get('/demo', [ReportController::class, 'demo'])->name('demo');
 
 Route::get('/audits/new', [AuditController::class, 'create'])->name('audits.create');
 Route::post('/audits', [AuditController::class, 'store'])->name('audits.store');

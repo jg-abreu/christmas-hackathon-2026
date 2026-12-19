@@ -18,8 +18,11 @@ class StoreAuditRequest extends FormRequest
             'participants' => ['required', 'integer', 'between:1,50'],
             'previous_id' => ['nullable', 'uuid', 'exists:audits,id', function (string $attribute, mixed $value, \Closure $fail) {
                 // Comparing with an audit that's still going on would show its points early.
-                if (! Audit::find($value)?->isFinished()) {
+                $previous = Audit::find($value);
+                if (! $previous?->isFinished()) {
                     $fail('Só dá para refazer uma auditoria já concluída.');
+                } elseif ($previous->is_demo) {
+                    $fail('O exemplo não pode ser refeito. Comece uma auditoria nova.');
                 }
             }],
         ];

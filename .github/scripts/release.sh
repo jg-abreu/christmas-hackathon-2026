@@ -50,3 +50,5 @@ cd ~/auditoria
 "$PHP_BIN" -v | head -1
 "$PHP_BIN" artisan migrate --force
 "$PHP_BIN" artisan optimize
+# Does nothing unless APP_DEMO=true in .env.
+"$PHP_BIN" artisan demo:load

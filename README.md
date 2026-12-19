@@ -33,6 +33,8 @@ php artisan test
 
 Every variable is described in [.env.example](.env.example). In production, set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` with `https://`, and the MySQL connection created in cPanel. Never commit `.env`.
 
+With `APP_DEMO=true`, `php artisan demo:load` creates a made-up audit of a made-up street and a re-audit a month later, and the home page links to it ("Ver um exemplo"). Every page of the example says the data is fictitious, its points have no coordinates, and nobody can edit or redo it. The deploy runs the command each time, which replaces the old example. With the flag off, it does nothing.
+
 ## Deploying to HostGator
 
 The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs only when started by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, points `public_html/index.php` at `../auditoria`, and then runs `php artisan migrate --force` and `php artisan optimize` on the server. `.env` and `storage/` stay where they are between deploys.
