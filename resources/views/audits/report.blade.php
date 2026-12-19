@@ -46,7 +46,7 @@
                         resolvidos: vale confirmar no local antes de dar o pedido como atendido.</p>
                     <ol class="points">
                         @foreach ($comparison->notFoundAgain as $p)
-                            <li>@include('audits._point', ['p' => $p])</li>
+                            <li>@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
                         @endforeach
                     </ol>
                 @endif
@@ -93,9 +93,16 @@
 
     <section>
         <h2>Pontos marcados</h2>
+        @if ($audit->points->isNotEmpty())
+            @php($n = $audit->points->count())
+            <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'ponto' : 'pontos' }} {{ $confirmation->count() === 1 ? 'confirmado' : 'confirmados' }}.
+                Um ponto é confirmado quando outra auditoria concluída marcou o mesmo problema no mesmo lugar (até
+                {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Só contam a
+                auditoria refeita, as que refazem esta e as publicadas.</p>
+        @endif
         <ol class="points">
             @foreach ($audit->points as $p)
-                <li>@include('audits._point', ['p' => $p])</li>
+                <li>@include('audits._point', ['p' => $p, 'confirmation' => $confirmation])</li>
             @endforeach
         </ol>
     </section>
