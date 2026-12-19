@@ -121,3 +121,7 @@ input[type=text], input[type=number], input[type=datetime-local], textarea {
     .card { border: 1px solid #bbb; break-inside: avoid; }
     a { color: #000; }
 }
+.comparison .change { font-size: 1.15rem; }
+.delta.up { color: #7ee0a1; }
+.delta.down { color: #ff8f8f; }
+@media print { .delta.up, .delta.down { color: inherit; } }

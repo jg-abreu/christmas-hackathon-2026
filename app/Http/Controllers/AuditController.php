@@ -9,6 +9,7 @@ use App\Support\Checklist;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuditController extends Controller
@@ -27,9 +28,15 @@ class AuditController extends Controller
         return view('home');
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
-        $previous = $request->filled('previous') ? Audit::findOrFail($request->query('previous')) : null;
+        $previousId = $request->query('previous', '');
+        abort_unless(is_string($previousId), 404);
+        abort_if($previousId !== '' && ! Str::isUuid($previousId), 404);
+        $previous = $previousId !== '' ? Audit::findOrFail($previousId) : null;
+        if ($previous && ! $previous->isFinished()) {
+            return redirect()->route('audits.show', $previous);
+        }
 
         return view('audits.create', ['previous' => $previous]);
     }
