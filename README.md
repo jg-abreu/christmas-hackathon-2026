@@ -48,6 +48,10 @@ On the server, once:
 1. Create the MySQL database and user in cPanel.
 2. Create `~/auditoria/.env` from `.env.example`, with the MySQL details and an `APP_KEY` (run `php artisan key:generate --show` locally and paste the value). The workflow stops if this file is missing.
 
+## Backups
+
+`php artisan backup:database` writes a gzipped SQL dump to `storage/app/backups/` and keeps the last 7. It's plain PHP, not `mysqldump`, so it works on shared hosting. The deploy installs a cron job that runs it every day at 04:00 (server time). The folder survives deploys. To restore, import the file in phpMyAdmin, or run `gunzip -c backup-....sql.gz | mysql <database>`. The tests restore a backup into an empty database and compare it with the original.
+
 ## Open311
 
 Published audits can be read through [Open311 GeoReport v2](https://wiki.open311.org/GeoReport_v2/), in JSON only:

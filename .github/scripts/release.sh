@@ -52,3 +52,15 @@ cd ~/auditoria
 "$PHP_BIN" artisan optimize
 # Does nothing unless APP_DEMO=true in .env.
 "$PHP_BIN" artisan demo:load
+
+# Daily database backup at 04:00 server time, kept for 7 days in
+# ~/auditoria/storage/app/backups. Installed once; a failure here only warns.
+CRON_LINE="0 4 * * * cd \$HOME/auditoria && $PHP_BIN artisan backup:database >/dev/null 2>&1 # auditoria-backup"
+if command -v crontab >/dev/null 2>&1; then
+  { crontab -l 2>/dev/null | grep -v '# auditoria-backup' || true; echo "$CRON_LINE"; } | crontab - \
+    && echo "Backup cron job installed" \
+    || echo "Warning: couldn't install the backup cron job, add it in cPanel > Cron Jobs" >&2
+else
+  echo "Warning: no crontab here, add the backup job in cPanel > Cron Jobs" >&2
+fi
+
