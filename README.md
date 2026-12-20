@@ -5,7 +5,7 @@
 **Participant:** João Abreu  
 **Area:** Back-end  
 **Format:** Web application  
-**Pitch:** TODO (format not decided yet)  
+**Pitch:** video of up to 1min30, link in [docs/perguntas-projeto.md](docs/perguntas-projeto.md#4-pitch)  
 **Profile for the announcement, if I win:** https://joaoabreu.dev
 
 ## About the project
@@ -53,7 +53,7 @@ All the screenshots use made-up data. More in [docs/images](docs/images).
 
 - PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
 - MySQL in production, SQLite in development and tests
-- PHPUnit 12: 79 tests, run by GitHub Actions on SQLite and on MySQL 8
+- PHPUnit 12: 81 tests, run by GitHub Actions on SQLite and on MySQL 8
 - Leaflet 1.9.4 with OpenStreetMap tiles
 - GitHub Actions for CI and for the deploy over SSH
 - HostGator shared hosting ("Plano P", cPanel)
@@ -77,10 +77,15 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
+
+# optional: the fictitious example behind the "Ver um exemplo" button
+# set APP_DEMO=true in .env first, otherwise this does nothing
+php artisan demo:load
+
 php artisan serve
 ```
 
-Then open http://localhost:8000. Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead. To see the fictitious example locally, set `APP_DEMO=true` in `.env` and run `php artisan demo:load`.
+Then open http://localhost:8000. Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead. The "Ver um exemplo" button only shows up with `APP_DEMO=true` and after `php artisan demo:load` has run. On the server, the deploy runs it.
 
 Tests use an in-memory SQLite database:
 
