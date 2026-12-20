@@ -12,12 +12,12 @@
     </header>
 
     @if ($canEdit && $editLink)
-        <section class="card edit-link">
-            <h2>Link de edição</h2>
+        <details class="card edit-link">
+            <summary><strong>Link de edição</strong> <span class="muted">para quem caminha com você</span></summary>
             <p>Mande este link só para quem está caminhando com você: quem abrir pode fazer e apagar marcações.
                 Guarde o link, porque sem ele você não consegue mexer na auditoria em outro celular.</p>
             <input type="text" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
-        </section>
+        </details>
     @endif
 
     @if (! $canEdit && ! $audit->isFinished())
@@ -45,12 +45,12 @@
                 @endif
                 <div class="mark-step" data-step="Categoria">
                 <fieldset class="choices category-grid">
-                    <legend>Categoria</legend>
+                    <legend>O que você encontrou?</legend>
                     @foreach ($checklist->categories() as $id => $c)
                         <label class="choice tile">
                             <input type="radio" name="category" value="{{ $id }}" required @checked(old('category') === $id)>
                             @include('partials.category-icon', ['key' => $id])
-                            <span><strong>{{ $c['name'] }}</strong><small>{{ $c['question'] }}</small></span>
+                            <span><strong>{{ $c['name'] }}</strong><small class="sr-only">{{ $c['question'] }}</small></span>
                         </label>
                     @endforeach
                     @error('category')<small class="error">{{ $message }}</small>@enderror
@@ -59,11 +59,11 @@
 
                 <div class="mark-step" data-step="Gravidade">
                 <fieldset class="choices">
-                    <legend>Gravidade</legend>
+                    <legend>Qual a gravidade?</legend>
                     <div class="severity segmented">
                         @foreach ([1 => 'incomoda', 2 => 'preocupa', 3 => 'evito passar'] as $value => $label)
                             <label class="seg sev-{{ $value }}"><input type="radio" name="severity" value="{{ $value }}"
-                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ $value }} · {{ $label }}</label>
+                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ ucfirst($label) }}</label>
                         @endforeach
                     </div>
                     @error('severity')<small class="error">{{ $message }}</small>@enderror
@@ -72,7 +72,7 @@
 
                 <div class="mark-step" data-step="Onde" data-needs-place>
                 <fieldset class="choices">
-                    <legend>Onde</legend>
+                    <legend>Onde fica?</legend>
                     <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
                     <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
                     <button type="button" class="button pill ghost" id="locate" hidden>Usar minha localização</button>
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="mark-step" data-step="Observação">
-                <label>Observação (opcional)
+                <label>Quer descrever? <small class="hint">Opcional</small>
                     <textarea name="note" id="note" maxlength="500" rows="3"
                               placeholder="Dois postes apagados seguidos, trecho de uns 50 metros">{{ old('note') }}</textarea>
                     <small class="muted">Descreva o lugar, não as pessoas. Nada de nomes, telefones ou placas.</small>
@@ -100,7 +100,7 @@
         </section>
     @endif
 
-    @if ($canEdit || $audit->isFinished())
+    @if (($canEdit || $audit->isFinished()) && $audit->points->isNotEmpty())
         <section id="points" class="points-section">
             <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'marcação' : 'marcações' }}</h2>
             <ol class="points point-cards">

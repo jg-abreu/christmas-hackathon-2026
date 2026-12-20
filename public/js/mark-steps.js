@@ -40,7 +40,7 @@
     if (i < steps.length - 1) {
       var next = document.createElement('button');
       next.type = 'button';
-      next.className = 'button pill primary step-next';
+      next.className = 'button pill primary step-next' + (step.querySelector('input[type=radio]') ? ' only-keyboard' : '');
       next.innerHTML = 'Continuar <span aria-hidden="true">→</span>';
       next.addEventListener('click', function () { advance(i); });
       nav.appendChild(next);
@@ -49,7 +49,7 @@
 
     // A tap on a choice is the answer: move on. Arrow keys only change the choice.
     step.addEventListener('pointerdown', function () { pointer = true; });
-    step.addEventListener('keydown', function () { pointer = false; });
+    step.addEventListener('keydown', function () { pointer = false; form.classList.add('uses-keyboard'); });
     if (i < steps.length - 1 && step.querySelector('input[type=radio]')) {
       step.querySelectorAll('input[type=radio]').forEach(function (radio) {
         radio.addEventListener('click', function () {
@@ -98,7 +98,8 @@
       step.hidden = n !== i;
     });
     var name = steps[i].getAttribute('data-step');
-    label.textContent = 'Passo ' + (i + 1) + ' de ' + steps.length + ': ' + name;
+    label.textContent = 'Passo ' + (i + 1) + ' de ' + steps.length;
+    label.setAttribute('aria-label', 'Passo ' + (i + 1) + ' de ' + steps.length + ': ' + name);
     fill.style.width = ((i + 1) / steps.length * 100) + '%';
     if (!quiet) steps[i].focus({ preventScroll: true });
     if (!quiet) progress.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

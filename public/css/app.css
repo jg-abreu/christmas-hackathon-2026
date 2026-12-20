@@ -486,3 +486,21 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
     .mark-form.is-stepped .mark-step.is-current { animation: step-in .35s var(--ease-out) both; }
 }
 @keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+/* Cleaner marking: no radio dots, short labels, one question per screen. */
+.mark-form .choice.tile, .mark-form .segmented .seg { position: relative; }
+.mark-form .choice.tile input, .mark-form .segmented .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.mark-form .choice.tile { grid-template-columns: 1fr; justify-items: start; gap: .6rem; padding: 1rem; min-height: 6.5rem; align-content: space-between; }
+.mark-form .choice.tile .cat-icon { width: 28px; height: 28px; color: var(--accent); }
+.mark-form .choice.tile strong { font-size: .98rem; line-height: 1.25; }
+.mark-form .segmented .seg { padding: 1.1rem .4rem; gap: .55rem; font-size: .95rem; }
+.mark-form .segmented .dot { width: .9rem; height: .9rem; }
+.mark-form .choice:has(input:focus-visible), .mark-form .seg:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mark-form legend { font-size: 1.15rem; font-weight: 700; margin-bottom: .8rem; }
+.mark-form.is-stepped .only-keyboard { display: none; }
+.mark-form.is-stepped.uses-keyboard .only-keyboard { display: inline-flex; }
+.edit-link summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; min-height: 44px; align-items: center; }
+.edit-link summary::-webkit-details-marker { display: none; }
+.edit-link summary::after { content: "+"; margin-left: auto; color: var(--accent); font-weight: 700; font-size: 1.2rem; }
+.edit-link[open] summary::after { content: "–"; }
+.edit-link[open] summary { margin-bottom: .5rem; }
