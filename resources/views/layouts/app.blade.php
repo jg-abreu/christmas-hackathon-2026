@@ -18,7 +18,7 @@
     <a href="{{ route('home') }}" class="brand nav"><img src="{{ asset('logo.svg') }}" alt="" width="32" height="32">Auditoria Noturna</a>
 </header>
 @if (isset($audit) && $audit instanceof \App\Models\Audit && $audit->is_demo)
-    <aside class="demo-banner" aria-label="Aviso">Exemplo com dados fictícios. A rua e os pontos foram inventados
+    <aside class="demo-banner" aria-label="Aviso">Exemplo com dados fictícios. A rua e as marcações foram inventadas
         para mostrar como o aplicativo funciona.</aside>
 @endif
 <main @hasSection('main-class') class="@yield('main-class')" @endif>
@@ -27,8 +27,8 @@
 <footer class="site-footer">
     <div class="footer-grid">
         <p class="footer-brand"><img src="{{ asset('logo.svg') }}" alt="" width="28" height="28"> Auditoria Noturna</p>
-        <p>Em grupo ou no seu trajeto, não pare nem mude o caminho por causa do aplicativo. Ele guarda só os pontos
-            marcados, sem nomes, contas ou fotos.</p>
+        <p>Em grupo ou no seu trajeto, não pare nem mude o caminho por causa do aplicativo. Ele guarda só as
+            marcações, sem nomes, contas ou fotos.</p>
         <p>Método adaptado da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).
             <a href="https://github.com/jg-abreu/christmas-hackathon-2026">Código-fonte</a></p>
     </div>

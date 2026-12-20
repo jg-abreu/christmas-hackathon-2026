@@ -62,7 +62,7 @@ final class CityRequest
             }
             $out .= "\n";
         }
-        $out .= "\nPedimos que esses pontos sejam avaliados e consertados. Depois vamos refazer a auditoria na mesma área para ver o que mudou.\n";
+        $out .= "\nPedimos que esses problemas sejam avaliados e resolvidos. Depois vamos refazer a auditoria na mesma área para ver o que mudou.\n";
 
         return $out;
     }

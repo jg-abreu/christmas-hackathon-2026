@@ -11,7 +11,7 @@
         <p class="meta-row">
             <span>{{ $audit->walked_at->format('d/m/Y H:i') }}</span>
             @unless ($audit->isRoute())<span>{{ $audit->participants }} pessoas</span>@endunless
-            <span>{{ $pointCount }} {{ $pointCount === 1 ? 'ponto' : 'pontos' }}</span>
+            <span>{{ $pointCount }} {{ $pointCount === 1 ? 'marcação' : 'marcações' }}</span>
             <span>{{ count($requests) }} {{ count($requests) === 1 ? 'pedido' : 'pedidos' }}</span>
         </p>
     </header>
@@ -54,13 +54,13 @@
                 </tbody>
             </table>
             @if ($comparison->previous->points->isEmpty())
-                <p class="muted">A auditoria anterior não tinha pontos marcados.</p>
+                <p class="muted">A auditoria anterior não tinha marcações.</p>
             @else
                 @php($total = $comparison->previous->points->count())
                 <p>{{ $comparison->seenAgain }} de {{ $total }} {{ $total === 1 ? 'problema da auditoria anterior foi encontrado' : 'problemas da auditoria anterior foram encontrados' }} de novo.</p>
                 @if ($comparison->notFoundAgain->isNotEmpty())
                     <h3>Não encontrados desta vez</h3>
-                    <p class="muted">Ninguém marcou de novo estes pontos, no mesmo critério e a até
+                    <p class="muted">Ninguém marcou de novo estes problemas, no mesmo critério e a até
                         {{ \App\Reports\Comparison::MATCH_METERS }} metros ou com a mesma referência. Talvez tenham sido
                         resolvidos. Confira no local antes de dar o pedido como atendido.</p>
                     <ol class="points point-cards">
@@ -122,17 +122,17 @@
         <section class="report-section">
             <h2>Mapa</h2>
             <div id="map" class="map" hidden role="img" data-points='@json($located)'
-                 aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'ponto marcado' : 'pontos marcados' }} por GPS. A lista abaixo tem os mesmos pontos."></div>
-            <p class="muted map-legend">Cinza: gravidade 1. Amarelo: gravidade 2. Vermelho: gravidade 3. Toque num ponto para ver qual é.</p>
+                 aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'marcação' : 'marcações' }} por GPS. A lista abaixo tem as mesmas marcações."></div>
+            <p class="muted map-legend">Cinza: gravidade 1. Amarelo: gravidade 2. Vermelho: gravidade 3. Toque numa marcação para ver qual é.</p>
         </section>
     @endif
 
     <section class="report-section">
-        <h2>Pontos marcados</h2>
+        <h2>Marcações</h2>
         @if ($audit->points->isNotEmpty())
             @php($n = $audit->points->count())
-            <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'ponto' : 'pontos' }} {{ $confirmation->count() === 1 ? 'confirmado' : 'confirmados' }}.
-                Um ponto é confirmado quando outra auditoria concluída marcou o mesmo problema no mesmo lugar (até
+            <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'marcação' : 'marcações' }} {{ $confirmation->count() === 1 ? 'confirmada' : 'confirmadas' }}.
+                Uma marcação é confirmada quando outra auditoria concluída marcou o mesmo problema no mesmo lugar (até
                 {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Valem a
                 auditoria anterior desta área, as que refizeram esta e as auditorias publicadas.</p>
         @endif

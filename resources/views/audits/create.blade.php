@@ -8,7 +8,7 @@
             <span class="line">{{ $previous ? 'Refazer auditoria' : 'Nova auditoria' }}</span>
             <span class="line accent">{{ $previous ? 'da mesma área' : 'antes de sair' }}</span>
         </h1>
-        <p class="lead">Leva menos de um minuto. Depois é só caminhar e marcar os pontos.</p>
+        <p class="lead">Leva menos de um minuto. Depois é só caminhar e marcar o que encontrar.</p>
     </header>
     @if ($previous)
         <p class="notice">Esta auditoria será comparada com a de

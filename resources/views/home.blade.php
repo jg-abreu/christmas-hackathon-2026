@@ -98,7 +98,7 @@
             <ul class="ticks privacy-card reveal">
                 <li>Ninguém precisa criar conta, dar o nome ou mandar foto. O aplicativo guarda só os problemas marcados no caminho: o tipo, a gravidade e onde fica.</li>
                 <li>Os resultados das fiscalizações não aparecem em nenhuma lista. Só vê quem tem o link.</li>
-                <li>Quem tem o link só vê os pontos depois que a caminhada termina.</li>
+                <li>Quem tem o link só vê as marcações depois que a caminhada termina.</li>
                 <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>
             </ul>
         </div>

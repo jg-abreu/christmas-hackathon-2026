@@ -470,3 +470,19 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
     .criteria-grid { grid-template-columns: repeat(2, 1fr); }
     .report-section { break-inside: avoid-page; }
 }
+
+/* "Marcar um problema" one question at a time (public/js/mark-steps.js). */
+.step-progress { display: grid; gap: .5rem; }
+.step-label { margin: 0; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.step-bar { height: .35rem; background: var(--border); border-radius: 1rem; overflow: hidden; }
+.step-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 1rem; transition: width .35s var(--ease-out); }
+.mark-step { display: grid; gap: 1rem; }
+.mark-step:focus { outline: none; }
+.mark-step[hidden] { display: none; }
+.step-nav { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: space-between; }
+.step-nav .step-next { margin-left: auto; }
+.mark-form.is-stepped .mark-step > .button[type=submit] { width: 100%; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+    .mark-form.is-stepped .mark-step.is-current { animation: step-in .35s var(--ease-out) both; }
+}
+@keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
