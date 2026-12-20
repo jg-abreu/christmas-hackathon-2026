@@ -31,7 +31,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 
 ## Features
 
-- Create an audit with no account and no names: the area, the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
+- Create an audit with no account and no names: the area (with street suggestions for Rio as you type), the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
 - Mark points during the walk with the phone's location or a typed reference, a checklist category, a severity from 1 to 3 and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
 - Finish the walk and get a score from 0 to 100 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
 - Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
@@ -53,8 +53,9 @@ All the screenshots use made-up data. More in [docs/images](docs/images).
 
 - PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
 - MySQL in production, SQLite in development and tests
-- PHPUnit 12: 84 tests, run by GitHub Actions on SQLite and on MySQL 8
+- PHPUnit 12: 93 tests, run by GitHub Actions on SQLite and on MySQL 8
 - Leaflet 1.9.4 with OpenStreetMap tiles
+- Street suggestions from Photon by komoot (OpenStreetMap data, ODbL), called by the server
 - GitHub Actions for CI and for the deploy over SSH
 - HostGator shared hosting ("Plano P", cPanel)
 
@@ -116,6 +117,8 @@ Every variable is listed with its purpose in [.env.example](.env.example). No re
 | `DB_*` | in production | The MySQL database and user created in cPanel. Locally, SQLite needs no setup. |
 | `APP_DEMO` | no | `true` turns on the fictitious example. Default `false`. |
 | `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | no | Rate limits per visitor. Defaults 10 and 30. |
+| `LIMIT_STREET_SEARCHES_PER_MINUTE` | no | Street suggestion requests per visitor. Default 30. |
+| `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | no | Where street suggestions come from and the area they're limited to. Defaults: the public Photon server, a box around the city of Rio and `Rio de Janeiro`. |
 | `TRUSTED_PROXIES` | no | Proxy ranges allowed to send `X-Forwarded-For`. Empty means trust none. |
 
 The limiter keys on a hash of the IP made with `APP_KEY` and no IP is stored with an audit. If the site sits behind a proxy that isn't in `TRUSTED_PROXIES`, every visitor shows up with the proxy's IP and they all share one limit.
@@ -171,5 +174,6 @@ tests/                   PHPUnit tests
 - The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
 - No real audit has been run with the app yet. Everything shown is test or fictitious data.
 - Location only works over HTTPS, and the map depends on OpenStreetMap's tile servers.
+- Street suggestions use komoot's public Photon server, which is meant for occasional use and has no uptime promise. Answers are cached for a day, and if Photon is down the field is plain text again. With more traffic I'd run my own Photon instance.
 
 Next, I'd like to run real audits with a residents' association or a women's collective, write a short guide for running the walk safely, and talk to the city about reading the Open311 feed.

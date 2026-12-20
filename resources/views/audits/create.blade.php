@@ -38,12 +38,14 @@
             @error('walk_type')<small class="error">{{ $message }}</small>@enderror
         </fieldset>
 
-        <label>Área
-            <input type="text" name="area_name" maxlength="120" required
-                   value="{{ old('area_name', $previous?->area_name) }}"
-                   placeholder="Rua Bela, da estação até a escola">
-            @error('area_name')<small class="error">{{ $message }}</small>@enderror
-        </label>
+        <div class="street-field" data-streets-url="{{ route('streets.index') }}">
+            <label>Área <small class="hint">Comece pelo nome da rua. Depois diga o trecho, se quiser.</small>
+                <input type="text" name="area_name" id="area_name" maxlength="120" required
+                       value="{{ old('area_name', $previous?->area_name) }}"
+                       placeholder="Rua Bela, da estação até a escola">
+                @error('area_name')<small class="error">{{ $message }}</small>@enderror
+            </label>
+        </div>
 
         <label>Data e hora da caminhada <small class="hint">Já vem com agora. Ajuste se for caminhar mais tarde.</small>
             <input type="datetime-local" name="walked_at" required value="{{ old('walked_at', now()->format('Y-m-d\TH:i')) }}"
@@ -63,3 +65,7 @@
         <button type="submit" class="button primary pill">Começar <span aria-hidden="true">→</span></button>
     </form>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/streets.js') }}" defer></script>
+@endpush

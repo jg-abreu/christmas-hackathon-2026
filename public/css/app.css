@@ -296,6 +296,7 @@ main.home { max-width: none; padding: 0; }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes drop { 0% { opacity: 0; transform: translateY(-60px); } 70% { opacity: 1; transform: translateY(4px) scaleY(.92); } 100% { opacity: 1; transform: none; } }
 @keyframes breathe { 50% { opacity: .75; } }
 /* The broken light stays out, flickers back on, then goes out again: the before and after the app asks for. */
@@ -341,3 +342,22 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 .form-card label .hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
 /* On a route walk it's always one person, so the count only shows for group walks. */
 .form-card:has(input[name=walk_type][value=route]:checked) .participants-field { display: none; }
+
+/* Street suggestions on the "Área" field (public/js/streets.js). */
+.street-field { position: relative; }
+.street-panel {
+    position: absolute; left: 0; right: 0; top: calc(100% + .4rem); z-index: 20;
+    background: var(--bg); border: 1px solid var(--accent); border-radius: .9rem;
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .95); overflow: hidden;
+}
+.street-list { list-style: none; margin: 0; padding: .35rem; max-height: 18rem; overflow-y: auto; }
+.street-option { display: grid; gap: .1rem; padding: .65rem .8rem; border-radius: .6rem; cursor: pointer; }
+.street-option:hover, .street-option[aria-selected=true] { background: rgba(245, 197, 66, .14); }
+.street-option[aria-selected=true] { box-shadow: inset 3px 0 0 var(--accent); }
+.street-name { font-weight: 600; }
+.street-district { color: var(--muted); font-size: .88rem; }
+.street-credit { margin: 0; padding: .5rem 1.15rem .6rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .78rem; }
+.street-credit a { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+    .street-panel:not([hidden]) { animation: pop .2s var(--ease-out) both; }
+}
