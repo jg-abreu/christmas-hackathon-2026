@@ -62,6 +62,8 @@
   var hint = document.createElement('small');
   hint.className = 'error step-error';
   hint.setAttribute('role', 'alert');
+  form.addEventListener('input', function () { if (hint.parentNode) hint.remove(); });
+  form.addEventListener('change', function () { if (hint.parentNode) hint.remove(); });
 
   function answered(step) {
     var radios = step.querySelectorAll('input[type=radio]');
