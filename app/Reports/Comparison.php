@@ -22,7 +22,7 @@ final class Comparison
     public const MATCH_METERS = 30;
 
     /**
-     * @param  list<array{id: string, name: string, before: int, after: int, change: int}>  $criteria
+     * @param  list<array{id: string, name: string, before: float, after: float, change: float}>  $criteria
      * @param  Collection<int, Point>  $notFoundAgain
      */
     public function __construct(
@@ -35,9 +35,9 @@ final class Comparison
     ) {
     }
 
-    public function overallChange(): int
+    public function overallChange(): float
     {
-        return $this->after->overall - $this->before->overall;
+        return round($this->after->overall - $this->before->overall, 1);
     }
 
     public static function of(Audit $current, Audit $previous, Checklist $checklist): self
@@ -53,7 +53,7 @@ final class Comparison
                 'name' => $old['name'],
                 'before' => $old['score'],
                 'after' => $new['score'],
-                'change' => $new['score'] - $old['score'],
+                'change' => round($new['score'] - $old['score'], 1),
             ];
         }
 

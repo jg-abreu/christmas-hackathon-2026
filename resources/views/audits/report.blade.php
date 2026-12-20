@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@use('App\Reports\Score')
 @section('title', 'Relatório · '.$audit->area_name)
 @section('main-class', 'report report-page')
 @section('content')
@@ -16,17 +17,17 @@
     </header>
 
     <section class="card overall score-hero" aria-labelledby="overall-title">
-        <div class="gauge" style="--score: {{ $score->overall }}">
+        <div class="gauge" style="--score: {{ $score->overall * 10 }}">
             <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
                 <circle class="gauge-track" cx="60" cy="60" r="52"/>
                 <circle class="gauge-fill" cx="60" cy="60" r="52"/>
             </svg>
-            <p class="big">{{ $score->overall }}</p>
+            <p class="big">{{ Score::format($score->overall) }}</p>
         </div>
         <div class="score-text">
             <h2 id="overall-title">Nota geral</h2>
-            <p>De 0 a 100, onde 100 é nenhum problema encontrado.</p>
-            <p class="muted">{{ $score->overall >= 80 ? 'Poucos problemas no caminho.' : ($score->overall >= 50 ? 'Problemas que pedem atenção da prefeitura.' : 'Muitos problemas sérios no caminho.') }}</p>
+            <p>De 0 a 10, onde 10 quer dizer que nenhum problema foi encontrado.</p>
+            <p class="muted">{{ $score->overall >= 8 ? 'Poucos problemas no caminho.' : ($score->overall >= 5 ? 'Problemas que pedem atenção da prefeitura.' : 'Muitos problemas sérios no caminho.') }}</p>
         </div>
     </section>
 
@@ -36,18 +37,18 @@
             <p>Esta é uma nova auditoria da mesma área. A
                 <a href="{{ route('audits.report', $comparison->previous) }}">anterior</a> foi feita em
                 {{ $comparison->previous->walked_at->format('d/m/Y') }}.</p>
-            <p class="change">Nota geral: <strong>{{ $comparison->before->overall }}</strong> →
-                <strong>{{ $comparison->after->overall }}</strong>
-                <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ $comparison->overallChange() }})</span></p>
+            <p class="change">Nota geral: <strong>{{ Score::format($comparison->before->overall) }}</strong> →
+                <strong>{{ Score::format($comparison->after->overall) }}</strong>
+                <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ Score::format($comparison->overallChange()) }})</span></p>
             <table class="scores">
                 <thead><tr><th scope="col">Critério</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Mudança</th></tr></thead>
                 <tbody>
                 @foreach ($comparison->criteria as $c)
                     <tr>
                         <th scope="row">{{ $c['name'] }}</th>
-                        <td>{{ $c['before'] }}</td>
-                        <td>{{ $c['after'] }}</td>
-                        <td class="delta {{ $c['change'] > 0 ? 'up' : ($c['change'] < 0 ? 'down' : '') }}">{{ $c['change'] > 0 ? '+' : '' }}{{ $c['change'] }}</td>
+                        <td>{{ Score::format($c['before']) }}</td>
+                        <td>{{ Score::format($c['after']) }}</td>
+                        <td class="delta {{ $c['change'] > 0 ? 'up' : ($c['change'] < 0 ? 'down' : '') }}">{{ $c['change'] > 0 ? '+' : '' }}{{ Score::format($c['change']) }}</td>
                     </tr>
                 @endforeach
                 </tbody>
@@ -76,16 +77,16 @@
         <h2>Nota por critério</h2>
         <ul class="criteria-grid">
             @foreach ($score->criteria as $c)
-                <li class="criterion {{ $c['score'] < 50 ? 'is-low' : ($c['score'] < 80 ? 'is-mid' : '') }}">
+                <li class="criterion {{ $c['score'] < 5 ? 'is-low' : ($c['score'] < 8 ? 'is-mid' : '') }}">
                     <span class="criterion-icon">@include('partials.category-icon', ['key' => $c['id']])</span>
                     <span class="criterion-name">{{ $c['name'] }}</span>
-                    <span class="criterion-score"><strong>{{ $c['score'] }}</strong><span class="sr-only"> de 100</span></span>
-                    <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] }}%"></span></span>
+                    <span class="criterion-score"><strong>{{ Score::format($c['score']) }}</strong><span class="sr-only"> de 10</span></span>
+                    <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] * 10 }}%"></span></span>
                     <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhum problema' : $c['problems'].' '.($c['problems'] === 1 ? 'problema' : 'problemas') }}</span>
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Cada critério começa em 100 e perde 10, 20 ou 35 pontos por problema, conforme a gravidade
+        <p class="muted">Cada critério começa em 10 e perde 1, 2 ou 3,5 pontos por problema, conforme a gravidade
             (1, 2 ou 3). A nota geral é a média dos critérios.</p>
     </section>
 

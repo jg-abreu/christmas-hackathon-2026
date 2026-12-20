@@ -7,24 +7,27 @@ use App\Support\Checklist;
 use InvalidArgumentException;
 
 /**
- * Score of an audit, from 0 (many serious problems) to 100 (nothing found).
+ * Score of an audit, from 0 (many serious problems) to 10 (nothing found),
+ * with one decimal place.
  *
- * Each criterion starts at 100 and loses points per problem marked in it:
- * 10 for severity 1, 20 for severity 2, 35 for severity 3, never going below 0.
+ * Each criterion starts at 10 and loses points per problem marked in it:
+ * 1 for severity 1, 2 for severity 2, 3.5 for severity 3, never going below 0.
  * The overall score is the average of all criteria in the checklist, so a
- * criterion with nothing marked counts as 100.
+ * criterion with nothing marked counts as 10. The math runs in tenths so
+ * there's no floating point drift.
  */
 final class Score
 {
-    public const MAX = 100;
+    public const MAX = 10;
 
     /**
-     * @param  list<array{id: string, name: string, problems: int, score: int}>  $criteria
+     * @param  list<array{id: string, name: string, problems: int, score: float}>  $criteria
      */
-    public function __construct(public readonly int $overall, public readonly array $criteria)
+    public function __construct(public readonly float $overall, public readonly array $criteria)
     {
     }
 
+    /** Penalty in tenths of a point. */
     public static function penalty(int $severity): int
     {
         return match ($severity) {
@@ -46,11 +49,25 @@ final class Score
                 'id' => $id,
                 'name' => $category['name'],
                 'problems' => $points->count(),
-                'score' => max(0, self::MAX - $lost),
+                'tenths' => max(0, self::MAX * 10 - $lost),
             ];
         }
-        $overall = (int) round(collect($criteria)->avg('score') ?? self::MAX);
+        $overall = round((collect($criteria)->avg('tenths') ?? self::MAX * 10) / 10, 1);
+        $criteria = array_map(function (array $c) {
+            $c['score'] = $c['tenths'] / 10.0;
+            unset($c['tenths']);
+
+            return $c;
+        }, $criteria);
 
         return new self($overall, $criteria);
+    }
+
+    /** "9,5" or "10", the way people write grades in Brazil. */
+    public static function format(float $score): string
+    {
+        $text = number_format($score, 1, ',', '');
+
+        return str_ends_with($text, ',0') ? substr($text, 0, -2) : $text;
     }
 }

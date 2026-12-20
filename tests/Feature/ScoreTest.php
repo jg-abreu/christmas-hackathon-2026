@@ -25,14 +25,14 @@ class ScoreTest extends TestCase
         );
     }
 
-    public function test_nothing_marked_scores_100(): void
+    public function test_nothing_marked_scores_10(): void
     {
         [$audit] = Audit::start(AuditModelTest::attributes());
 
         $score = Score::of($audit->load('points'), $this->checklist);
 
-        $this->assertSame(100, $score->overall);
-        $this->assertSame([100, 100], array_column($score->criteria, 'score'));
+        $this->assertSame(10.0, $score->overall);
+        $this->assertSame([10.0, 10.0], array_column($score->criteria, 'score'));
     }
 
     public function test_each_problem_costs_points_by_severity(): void
@@ -44,9 +44,10 @@ class ScoreTest extends TestCase
 
         $score = Score::of($audit->load('points'), $this->checklist);
 
-        $this->assertSame([55, 80], array_column($score->criteria, 'score'));
+        $this->assertSame([5.5, 8.0], array_column($score->criteria, 'score'));
         $this->assertSame([2, 1], array_column($score->criteria, 'problems'));
-        $this->assertSame(68, $score->overall);
+        // 6.75, rounded to one decimal.
+        $this->assertSame(6.8, $score->overall);
     }
 
     public function test_criterion_never_goes_below_zero(): void
@@ -58,7 +59,15 @@ class ScoreTest extends TestCase
 
         $score = Score::of($audit->load('points'), $this->checklist);
 
-        $this->assertSame(0, $score->criteria[0]['score']);
-        $this->assertSame(50, $score->overall);
+        $this->assertSame(0.0, $score->criteria[0]['score']);
+        $this->assertSame(5.0, $score->overall);
+    }
+
+    public function test_scores_are_written_the_brazilian_way(): void
+    {
+        $this->assertSame('9,5', Score::format(9.5));
+        $this->assertSame('10', Score::format(10.0));
+        $this->assertSame('0', Score::format(0.0));
+        $this->assertSame('-1,5', Score::format(-1.5));
     }
 }

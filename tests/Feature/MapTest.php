@@ -24,7 +24,7 @@ class MapTest extends TestCase
 
         preg_match("/data-points='([^']*)'/", $html, $m);
         $points = json_decode(html_entity_decode($m[1]), true);
-        $this->assertSame([['number' => 1, 'lat' => -22.9068, 'lon' => -43.1729, 'severity' => 3, 'label' => 'Iluminação']], $points);
+        $this->assertSame([['number' => 1, 'lat' => -22.9068, 'lon' => -43.1729, 'severity' => 3, 'label' => 'Iluminação e visibilidade']], $points);
     }
 
     public function test_no_map_without_gps_points(): void

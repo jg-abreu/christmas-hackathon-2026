@@ -12,7 +12,7 @@
 
 Lots of women change their routine because they're afraid of the street at night: in a 2026 survey, 83% said they avoid going out at night and 69% change their usual routes ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Part of that fear comes from things the city can fix, like a dark stretch of street, a bus stop with nobody around or a wall nobody can see behind.
 
-Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a score per criterion, a report, and one ready-to-send request for each city body that can fix them. Months later, the group walks the same area again and the report shows before and after.
+Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a score per criterion, a report, and one ready-to-send request for each city body that can fix them. About two weeks later, the group walks the same area again and the report shows before and after.
 
 What I delivered: the whole path, from creating an audit to the re-audit comparison, plus anti-abuse protection, an Open311 GeoReport v2 feed for city systems, a map, a fictitious example for reviewers, daily backups and an SSH deploy to HostGator.
 
@@ -33,7 +33,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 
 - Create an audit with no account and no names: the area (with street suggestions for Rio as you type), the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
 - Mark points during the walk with the phone's location or a typed reference, a checklist category, a severity from 1 to 3 and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
-- Finish the walk and get a score from 0 to 100 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
+- Finish the walk and get a score from 0 to 10 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
 - Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
 - Points marked by more than one audit are tagged "confirmado".
 - A map of the GPS points in the report (Leaflet and OpenStreetMap).
@@ -53,7 +53,7 @@ All the screenshots use made-up data. More in [docs/images](docs/images).
 
 - PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
 - MySQL in production, SQLite in development and tests
-- PHPUnit 12: 95 tests, run by GitHub Actions on SQLite and on MySQL 8
+- PHPUnit 12: 97 tests, run by GitHub Actions on SQLite and on MySQL 8
 - Leaflet 1.9.4 with OpenStreetMap tiles
 - Street suggestions from Photon by komoot (OpenStreetMap data, ODbL), called by the server
 - GitHub Actions for CI and for the deploy over SSH
@@ -170,7 +170,7 @@ tests/                   PHPUnit tests
 ## Limitations and next steps
 
 - The app doesn't send the requests to the city. The group copies each text into the city's channel (1746 in Rio). Doing it automatically needs an agreement with the city.
-- The score is my own rule (each problem takes 10, 20 or 35 points off its criterion). It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
+- The score is my own rule (each problem takes 1, 2 or 3.5 points off its criterion, out of 10). It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
 - A re-audit can't tell whether a problem was fixed, only whether the group marked it again.
 - The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
 - No real audit has been run with the app yet. Everything shown is test or fictitious data.

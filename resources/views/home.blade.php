@@ -8,8 +8,8 @@
         <div class="wrap hero-grid">
             <div class="hero-copy">
                 <h1 id="hero-title" class="display">
-                    <span class="line">Anote o que dá medo na sua rua.</span>
-                    <span class="line accent">Saia com o pedido pronto.</span>
+                    <span class="line">Caminhe pela rua à noite.</span>
+                    <span class="line accent">Transforme o medo em solução.</span>
                 </h1>
                 <p class="lead">Caminhe em grupo ou no trajeto que você já faz e marque no celular cada lugar que
                     preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o app dá uma nota para a área
@@ -45,13 +45,13 @@
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
                     <h3>Receba a nota e os pedidos</h3>
-                    <p>Ao concluir, você recebe uma nota de 0 a 100 para a área e para cada item, e um pedido para
+                    <p>Ao concluir, você recebe uma nota de 0 a 10 para a área e para cada item, e um pedido para
                         cada órgão responsável, pronto para colar no 1746.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
                     <h3>Refaça e compare</h3>
-                    <p>Meses depois, faça a mesma caminhada. O relatório compara as duas, item por item.</p>
+                    <p>Uns 15 dias depois, faça a mesma caminhada. O relatório compara as duas, item por item.</p>
                 </li>
             </ol>
         </div>
