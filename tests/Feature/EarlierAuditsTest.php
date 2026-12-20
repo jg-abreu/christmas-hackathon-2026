@@ -37,7 +37,10 @@ class EarlierAuditsTest extends TestCase
         $this->assertTrue(EarlierAudits::sameStreet('rua das laranjeiras', 'r. laranjeiras'));
         $this->assertTrue(EarlierAudits::sameStreet('rua das laranjeiras', 'rua das laranjeras'));
         $this->assertTrue(EarlierAudits::sameStreet('avenida presidente vargas', 'av presidente varga'));
+        $this->assertTrue(EarlierAudits::sameStreet('henrique costa', 'rua professor henrique costa'));
+        $this->assertTrue(EarlierAudits::sameStreet('rua prof. henrique costa', 'rua professor henrique costa'));
         $this->assertFalse(EarlierAudits::sameStreet('rua das laranjeiras', 'rua laranjal paulista'));
+        $this->assertFalse(EarlierAudits::sameStreet('costa', 'rua professor henrique costa'));
         $this->assertFalse(EarlierAudits::sameStreet('rua bela', 'rua bola'));
         $this->assertFalse(EarlierAudits::sameStreet('rua', 'rua'));
     }
