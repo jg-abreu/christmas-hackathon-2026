@@ -220,22 +220,23 @@ main.home { max-width: none; padding: 0; }
 .closing-lamp { position: absolute; top: 0; left: 50%; width: 120px; margin-left: -60px; z-index: 1; }
 .closing-bulb { opacity: .12; transition: opacity .5s ease; }
 .closing-light {
-    position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background:
-        conic-gradient(from 160deg at 50% 50px, transparent 0deg, rgba(245, 197, 66, .22) 12deg, rgba(245, 197, 66, .22) 28deg, transparent 40deg),
-        radial-gradient(48rem 26rem at 50% 50px, rgba(245, 197, 66, .30), transparent 65%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
-    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    position: absolute; top: 50px; bottom: 0; left: 50%; width: min(46rem, 100%); z-index: 0; pointer-events: none;
+    transform: translateX(-50%);
+    filter: blur(10px);
     opacity: 0;
-    transform-origin: 50% 0;
-    transform: scaleY(.6);
-    transition: opacity 1.2s ease, transform 1.2s var(--ease-out);
+    transition: opacity 1.2s ease;
+}
+/* One beam from the bulb down over the heading and the button, fading out toward the bottom. */
+.closing-light::before {
+    content: ""; position: absolute; inset: 0;
+    clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+    background: linear-gradient(to bottom, rgba(245, 197, 66, .42), rgba(245, 197, 66, .14) 65%, transparent);
 }
 .closing:has(.button:hover, .button:focus-visible) .closing-bulb,
 .closing.is-lit .closing-bulb { opacity: 1; }
 .closing:has(.button:hover, .button:focus-visible) .closing-light,
-.closing.is-lit .closing-light { opacity: 1; transform: none; }
-.closing .button.primary:hover, .closing .button.primary:focus-visible { box-shadow: 0 0 60px -6px rgba(245, 197, 66, .8); }
+.closing.is-lit .closing-light { opacity: 1; }
+.closing .button.pill:hover, .closing .button.pill:focus-visible { box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) {
     .closing:has(.button:hover, .button:focus-visible) .closing-bulb { animation: flicker .6s steps(1) 1; }
 }
