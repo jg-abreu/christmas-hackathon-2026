@@ -68,9 +68,11 @@
                 usada pela ONU-Habitat em cidades do mundo todo.</p>
             <ul class="checklist-grid">
                 @foreach (config('checklist.categories') as $category)
-                    <li class="check-card reveal">
-                        <h3>{{ $category['name'] }}</h3>
-                        <p>{{ $category['question'] }}</p>
+                    <li class="reveal">
+                        <div class="check-card">
+                            <h3>{{ $category['name'] }}</h3>
+                            <p>{{ $category['question'] }}</p>
+                        </div>
                     </li>
                 @endforeach
             </ul>
