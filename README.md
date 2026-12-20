@@ -119,6 +119,7 @@ Every variable is listed with its purpose in [.env.example](.env.example). No re
 | `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | no | Rate limits per visitor. Defaults 10 and 30. |
 | `LIMIT_STREET_SEARCHES_PER_MINUTE` | no | Street suggestion requests per visitor. Default 30. |
 | `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | no | Where street suggestions come from and the area they're limited to. Defaults: the public Photon server, a box around the city of Rio and `Rio de Janeiro`. |
+| `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | no | Seconds to connect (DNS included) and to get the whole answer. Defaults 2 and 3. After a failure the app leaves Photon alone for a minute. |
 | `TRUSTED_PROXIES` | no | Proxy ranges allowed to send `X-Forwarded-For`. Empty means trust none. |
 
 The limiter keys on a hash of the IP made with `APP_KEY` and no IP is stored with an audit. If the site sits behind a proxy that isn't in `TRUSTED_PROXIES`, every visitor shows up with the proxy's IP and they all share one limit.
@@ -174,6 +175,6 @@ tests/                   PHPUnit tests
 - The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
 - No real audit has been run with the app yet. Everything shown is test or fictitious data.
 - Location only works over HTTPS, and the map depends on OpenStreetMap's tile servers.
-- Street suggestions use komoot's public Photon server, which is meant for occasional use and has no uptime promise. Answers are cached for a day, and if Photon is down the field is plain text again. With more traffic I'd run my own Photon instance.
+- Street suggestions use komoot's public Photon server, which is meant for occasional use and has no uptime promise. Answers are cached for a day. If Photon is slow or down, the app gives up within 3 seconds, skips it for a minute and the field is plain text again. With more traffic I'd run my own Photon instance.
 
 Next, I'd like to run real audits with a residents' association or a women's collective, write a short guide for running the walk safely, and talk to the city about reading the Open311 feed.

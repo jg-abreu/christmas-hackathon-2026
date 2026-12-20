@@ -112,6 +112,9 @@
   function search(query) {
     if (pending) pending.abort();
     pending = window.AbortController ? new AbortController() : null;
+    var ctrl = pending;
+    // Never leave the field waiting: give up after 4 s and stay with free text.
+    if (ctrl) setTimeout(function () { ctrl.abort(); }, 4000);
     fetch(url + '?q=' + encodeURIComponent(query), {
       headers: { Accept: 'application/json' },
       signal: pending ? pending.signal : undefined

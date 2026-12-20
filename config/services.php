@@ -35,6 +35,7 @@ return [
         // Rio de Janeiro city: min lon, min lat, max lon, max lat.
         'bbox' => env('PHOTON_BBOX', '-43.80,-23.09,-43.09,-22.74'),
         'city' => env('PHOTON_CITY', 'Rio de Janeiro'),
+        'connect_timeout' => (int) env('PHOTON_CONNECT_TIMEOUT', 2),
         'timeout' => (int) env('PHOTON_TIMEOUT', 3),
     ],
 

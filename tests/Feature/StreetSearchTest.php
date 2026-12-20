@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use App\Support\StreetSearch;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -97,15 +98,46 @@ class StreetSearchTest extends TestCase
             ->push(['features' => [self::street('Rua Bela', 'São Cristóvão')]])]);
 
         $this->getJson('/streets?q=rua bela')->assertOk()->assertExactJson(['streets' => []]);
-        // The failure isn't cached, so the next try works.
+        // The empty answer isn't cached: after the pause, the same search works.
+        $this->travel(StreetSearch::PAUSE_SECONDS + 1)->seconds();
         $this->getJson('/streets?q=rua bela')->assertJsonCount(1, 'streets');
     }
 
     public function test_a_timeout_also_returns_no_suggestions(): void
     {
-        Http::fake(fn () => throw new ConnectionException('timed out'));
+        Http::fake(fn () => throw new ConnectionException('Could not resolve host: photon.komoot.io'));
 
         $this->getJson('/streets?q=rua bela')->assertOk()->assertExactJson(['streets' => []]);
+    }
+
+    public function test_after_a_failure_photon_is_left_alone_for_a_minute(): void
+    {
+        $calls = 0;
+        Http::fake(function () use (&$calls) {
+            $calls++;
+            throw new ConnectionException('Could not resolve host: photon.komoot.io');
+        });
+
+        $this->getJson('/streets?q=rua be');
+        $this->getJson('/streets?q=rua bel');
+        $this->getJson('/streets?q=rua bela')->assertExactJson(['streets' => []]);
+
+        $this->assertSame(1, $calls);
+    }
+
+    public function test_dns_and_connection_have_a_short_timeout(): void
+    {
+        $options = null;
+        Http::fake(function ($request, array $requestOptions) use (&$options) {
+            $options = $requestOptions;
+
+            return Http::response(['features' => []]);
+        });
+
+        $this->getJson('/streets?q=copacabana');
+
+        $this->assertSame(2, $options['connect_timeout']);
+        $this->assertSame(3, $options['timeout']);
     }
 
     public function test_searches_are_rate_limited_per_visitor(): void

@@ -22,6 +22,11 @@ class StreetSearch
 
     public const MAX_RESULTS = 6;
 
+    /** After a failure, skip Photon for this long so typing doesn't hang on every key. */
+    public const PAUSE_SECONDS = 60;
+
+    private const PAUSE_KEY = 'streets:paused';
+
     /** @return list<array{name: string, district: ?string, label: string}> */
     public function search(string $query): array
     {
@@ -35,8 +40,15 @@ class StreetSearch
             return $cached;
         }
 
+        if (Cache::has(self::PAUSE_KEY)) {
+            return [];
+        }
+
         try {
-            $response = Http::timeout((int) config('services.photon.timeout'))
+            // connectTimeout also covers the DNS lookup, so a broken resolver
+            // can't hold the request for the system's 20 s default.
+            $response = Http::connectTimeout((int) config('services.photon.connect_timeout'))
+                ->timeout((int) config('services.photon.timeout'))
                 ->withUserAgent('AuditoriaNoturna/1.0 (+'.config('app.url').')')
                 ->acceptJson()
                 ->get(config('services.photon.url'), [
@@ -46,18 +58,25 @@ class StreetSearch
                     'limit' => 10,
                 ]);
         } catch (Throwable) {
-            return [];
+            return $this->pause();
         }
 
-        // A failure isn't cached: the next keystroke can try again.
         if (! $response->successful()) {
-            return [];
+            return $this->pause();
         }
 
         $streets = $this->parse($response->json('features') ?? []);
         Cache::put($key, $streets, now()->addDay());
 
         return $streets;
+    }
+
+    /** Empty answers aren't cached; Photon is just left alone for a minute. */
+    private function pause(): array
+    {
+        Cache::put(self::PAUSE_KEY, true, now()->addSeconds(self::PAUSE_SECONDS));
+
+        return [];
     }
 
     /** @return list<array{name: string, district: ?string, label: string}> */
