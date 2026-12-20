@@ -32,6 +32,27 @@ class EarlierAuditsTest extends TestCase
         $this->assertSame('rua bela', EarlierAudits::street('Rua Bela'));
     }
 
+    public function test_same_street_tolerates_street_type_articles_and_typos(): void
+    {
+        $this->assertTrue(EarlierAudits::sameStreet('rua das laranjeiras', 'r. laranjeiras'));
+        $this->assertTrue(EarlierAudits::sameStreet('rua das laranjeiras', 'rua das laranjeras'));
+        $this->assertTrue(EarlierAudits::sameStreet('avenida presidente vargas', 'av presidente varga'));
+        $this->assertTrue(EarlierAudits::sameStreet('henrique costa', 'rua professor henrique costa'));
+        $this->assertTrue(EarlierAudits::sameStreet('rua prof. henrique costa', 'rua professor henrique costa'));
+        $this->assertFalse(EarlierAudits::sameStreet('rua das laranjeiras', 'rua laranjal paulista'));
+        $this->assertFalse(EarlierAudits::sameStreet('costa', 'rua professor henrique costa'));
+        $this->assertFalse(EarlierAudits::sameStreet('rua bela', 'rua bola'));
+        $this->assertFalse(EarlierAudits::sameStreet('rua', 'rua'));
+    }
+
+    public function test_finds_a_published_audit_written_a_little_differently(): void
+    {
+        $audit = $this->audit('Rua das Laranjeiras (fictícia), Laranjeiras', '2026-11-10 20:00');
+
+        $this->getJson('/audits/earlier?area='.urlencode('R. Laranjeras (ficticia) perto da praça'))
+            ->assertOk()->assertJsonPath('audits.0.compare_url', route('audits.create', ['previous' => $audit->id]));
+    }
+
     public function test_finds_only_published_real_audits_of_the_same_street_newest_first(): void
     {
         $old = $this->audit('Rua Bela (fictícia), Centro', '2026-11-10 20:00');

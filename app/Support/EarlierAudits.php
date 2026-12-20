@@ -28,9 +28,58 @@ class EarlierAudits
             ->where('is_demo', false)
             ->orderByDesc('walked_at')
             ->get(['id', 'area_name', 'walked_at'])
-            ->filter(fn (Audit $audit) => self::street($audit->area_name) === $street)
+            ->filter(fn (Audit $audit) => self::sameStreet(self::street($audit->area_name), $street))
             ->take(self::LIMIT)
             ->values();
+    }
+
+    /** Words people leave out or abbreviate ("Rua", "Av.", "das"), ignored when comparing. */
+    private const OPTIONAL = ['r', 'rua', 'av', 'avenida', 'tv', 'travessa', 'estr', 'estrada',
+        'pca', 'praca', 'lgo', 'largo', 'da', 'das', 'de', 'do', 'dos', 'e'];
+
+    /** Common abbreviations in Rio street names, spelled out before comparing. */
+    private const ABBREVIATIONS = ['prof' => 'professor', 'profa' => 'professora', 'dr' => 'doutor', 'dra' => 'doutora',
+        'pres' => 'presidente', 'gen' => 'general', 'gal' => 'general', 'mal' => 'marechal', 'cel' => 'coronel',
+        'cap' => 'capitao', 'alm' => 'almirante', 'eng' => 'engenheiro', 'pe' => 'padre', 'sta' => 'santa',
+        'sto' => 'santo', 'n' => 'nossa', 'sra' => 'senhora'];
+
+    /**
+     * Same street, give or take the street type, articles and a typo or two:
+     * "Rua das Laranjeiras" matches "R. Laranjeiras" and "rua das laranjeras".
+     */
+    public static function sameStreet(string $a, string $b): bool
+    {
+        $a = self::core($a);
+        $b = self::core($b);
+        if ($a === [] || $b === []) {
+            return false;
+        }
+        // Look for the shorter name inside the longer one, word by word, so
+        // "Henrique Costa" finds "Professor Henrique Costa" and "Rua Bela perto
+        // da praça" (no comma) finds "Rua Bela". A one-word name only counts at
+        // the start, or "Bela" would find every street with "Bela" in it.
+        [$short, $long] = count($a) <= count($b) ? [$a, $b] : [$b, $a];
+        $x = implode(' ', $short);
+        $starts = count($short) > 1 ? count($long) - count($short) : 0;
+        for ($i = 0; $i <= $starts; $i++) {
+            $y = implode(' ', array_slice($long, $i, count($short)));
+            $length = min(strlen($x), strlen($y));
+            if ($x === $y || ($length >= 6 && levenshtein($x, $y) <= ($length >= 15 ? 2 : 1))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> */
+    private static function core(string $street): array
+    {
+        $words = preg_split('/[\s.()]+/', $street, -1, PREG_SPLIT_NO_EMPTY);
+
+        $words = array_map(fn (string $word) => self::ABBREVIATIONS[$word] ?? $word, $words);
+
+        return array_values(array_diff($words, self::OPTIONAL));
     }
 
     /**
