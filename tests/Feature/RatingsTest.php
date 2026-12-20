@@ -67,7 +67,7 @@ class RatingsTest extends TestCase
 
         $this->withCookie('edit_'.$audit->id, $key)
             ->post(route('audits.finish', $audit), ['ratings' => $answers])
-            ->assertRedirect(route('audits.show', $audit));
+            ->assertRedirect(route('audits.report', $audit));
 
         $audit->refresh();
         $this->assertTrue($audit->isFinished());

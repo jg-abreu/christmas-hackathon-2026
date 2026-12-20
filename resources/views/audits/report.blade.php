@@ -5,6 +5,10 @@
 @section('content')
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
+        @if (session('finished'))
+            <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer no mês que vem, use o link de edição,
+                que fica na <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+        @endif
         <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         @php($pointCount = $audit->points->count())
@@ -27,7 +31,10 @@
         <div class="score-text">
             <h2 id="overall-title">Nota geral</h2>
             <p>De 0 a 10, onde 10 quer dizer que nenhum problema foi encontrado.</p>
-            <p class="muted">{{ $score->overall >= 8 ? 'Poucos problemas no caminho.' : ($score->overall >= 5 ? 'Problemas que pedem atenção da prefeitura.' : 'Muitos problemas sérios no caminho.') }}</p>
+            <p class="verdict"><strong>{{ $score->verdict() }}</strong></p>
+            @if ($worst = $score->worst())
+                <p class="muted">Pior critério: {{ $worst['name'] }}, {{ Score::format($worst['score']) }} de 10.</p>
+            @endif
         </div>
     </section>
 

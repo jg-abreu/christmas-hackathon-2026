@@ -63,7 +63,7 @@
         </label>
 
         <p class="safety-note">Não pedimos nomes. No trajeto do dia a dia, não pare nem desvie do caminho por causa do aplicativo:
-            marque rápido e complete a observação depois, num lugar seguro.</p>
+            marque rápido e pule a observação, que é opcional, se não estiver num lugar seguro.</p>
 
         <button type="submit" class="button primary pill">Começar <span aria-hidden="true">→</span></button>
     </form>

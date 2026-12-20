@@ -119,7 +119,7 @@ class AuditController extends Controller
         $ratings = $request->validate($rules, $messages)['ratings'] ?? [];
         $audit->finish(array_map('intval', $ratings) ?: null);
 
-        return redirect()->route('audits.show', $audit);
+        return redirect()->route('audits.report', $audit)->with('finished', true);
     }
 
     public function publish(Request $request, Audit $audit): RedirectResponse

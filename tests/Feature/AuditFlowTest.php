@@ -46,7 +46,8 @@ class AuditFlowTest extends TestCase
         $this->assertFalse($audit->fresh()->isFinished());
 
         $this->withCookie('edit_'.$audit->id, $key)
-            ->post(route('audits.finish', $audit), ['ratings' => RatingsTest::all(2)])->assertRedirect();
+            ->post(route('audits.finish', $audit), ['ratings' => RatingsTest::all(2)])
+            ->assertRedirect(route('audits.report', $audit));
         $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.publish', $audit))->assertRedirect();
 
         $audit->refresh();
