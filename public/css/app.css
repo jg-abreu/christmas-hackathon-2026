@@ -361,3 +361,4 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 @media (prefers-reduced-motion: no-preference) {
     .street-panel:not([hidden]) { animation: pop .2s var(--ease-out) both; }
 }
+.street-loading { margin: 0; padding: .8rem 1.15rem; color: var(--muted); font-size: .92rem; }

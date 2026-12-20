@@ -117,7 +117,7 @@ Every variable is listed with its purpose in [.env.example](.env.example). No re
 | `DB_*` | in production | The MySQL database and user created in cPanel. Locally, SQLite needs no setup. |
 | `APP_DEMO` | no | `true` turns on the fictitious example. Default `false`. |
 | `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | no | Rate limits per visitor. Defaults 10 and 30. |
-| `LIMIT_STREET_SEARCHES_PER_MINUTE` | no | Street suggestion requests per visitor. Default 30. |
+| `LIMIT_STREET_SEARCHES_PER_MINUTE` | no | Street suggestion requests per visitor. Default 60. |
 | `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | no | Where street suggestions come from and the area they're limited to. Defaults: the public Photon server, a box around the city of Rio and `Rio de Janeiro`. |
 | `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | no | Seconds to connect (DNS included) and to get the whole answer. Defaults 2 and 3. After a failure the app leaves Photon alone for a minute. |
 | `TRUSTED_PROXIES` | no | Proxy ranges allowed to send `X-Forwarded-For`. Empty means trust none. |
