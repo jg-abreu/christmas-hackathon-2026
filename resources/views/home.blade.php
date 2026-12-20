@@ -12,8 +12,8 @@
                     <span class="line accent">Transforme o medo em pedido.</span>
                 </h1>
                 <p class="lead">Rua escura, esquina cega, ponto de ônibus isolado: marque cada problema no celular, em
-                    grupo ou no trajeto que você já faz. O app dá uma nota para a área e escreve o pedido para cada
-                    órgão da prefeitura.</p>
+                    grupo ou no trajeto que você já faz. O app transforma os pontos em uma nota para a área e em
+                    pedidos prontos para a prefeitura.</p>
                 <div class="actions">
                     <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
                     @if ($demo)
@@ -39,20 +39,20 @@
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">1</span>
                     <h3>Caminhe e marque</h3>
-                    <p>Em cada ponto que incomoda, escolha o item do checklist, a gravidade e escreva uma nota curta. A
-                        localização vem do celular ou de uma referência digitada.</p>
+                    <p>Em cada ponto que incomoda, escolha o item do checklist e a gravidade. A localização vem do
+                        celular ou de uma referência digitada.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
                     <h3>Receba a nota e os pedidos</h3>
-                    <p>Ao concluir, o app calcula uma nota de 0 a 100 por item e para a área, e escreve um pedido para
-                        cada órgão responsável, pronto para colar no 1746.</p>
+                    <p>Ao concluir, cada item e a área ganham uma nota de 0 a 100, e cada órgão responsável ganha um
+                        pedido pronto para colar no 1746.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
                     <h3>Refaça e compare</h3>
-                    <p>Meses depois, refaça a caminhada na mesma área. O relatório mostra o antes e o depois e o que
-                        apareceu de novo.</p>
+                    <p>Meses depois, caminhe de novo pela mesma área. O relatório mostra o antes e o depois de cada
+                        item.</p>
                 </li>
             </ol>
         </div>
@@ -67,14 +67,25 @@
             <p class="lead center reveal">Os itens vêm da auditoria de segurança das mulheres, criada em Toronto e
                 usada pela ONU-Habitat em cidades do mundo todo.</p>
             <ul class="checklist-grid">
-                @foreach (config('checklist.categories') as $category)
+                @foreach (config('checklist.categories') as $key => $category)
                     <li class="reveal">
                         <div class="check-card">
+                            @include('partials.category-icon', ['key' => $key])
                             <h3>{{ $category['name'] }}</h3>
                             <p>{{ $category['question'] }}</p>
                         </div>
                     </li>
                 @endforeach
+                <li class="reveal">
+                    <div class="check-card severity-card">
+                        <h3>Três níveis de gravidade</h3>
+                        <ol class="levels">
+                            <li><span class="dot dot-1" aria-hidden="true"></span>Incomoda</li>
+                            <li><span class="dot dot-2" aria-hidden="true"></span>Preocupa</li>
+                            <li><span class="dot dot-3" aria-hidden="true"></span>Evito passar</li>
+                        </ol>
+                    </div>
+                </li>
             </ul>
         </div>
     </section>
@@ -85,7 +96,7 @@
                 <span class="line">Feito para não</span>
                 <span class="line accent">expor ninguém</span>
             </h2>
-            <ul class="ticks reveal">
+            <ul class="ticks privacy-card reveal">
                 <li>Nenhuma conta, nome ou foto. Só os pontos que o grupo decide marcar.</li>
                 <li>As auditorias não ficam listadas em lugar nenhum. Só quem tem o link vê.</li>
                 <li>Os pontos aparecem depois que a caminhada termina, nunca durante.</li>

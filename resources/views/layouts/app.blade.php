@@ -25,9 +25,13 @@
     @yield('content')
 </main>
 <footer class="site-footer">
-    <p>Em grupo ou no seu trajeto, nunca pare nem desvie do caminho por causa do app. O app não guarda nomes, contas
-        nem fotos: só os pontos marcados.</p>
-    <p>Método adaptado da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).</p>
+    <div class="footer-grid">
+        <p class="footer-brand"><img src="{{ asset('logo.svg') }}" alt="" width="28" height="28"> Auditoria Noturna</p>
+        <p>Em grupo ou no seu trajeto, nunca pare nem desvie do caminho por causa do app. O app não guarda nomes, contas
+            nem fotos: só os pontos marcados.</p>
+        <p>Método adaptado da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).
+            <a href="https://github.com/jg-abreu/christmas-hackathon-2026">Código-fonte</a></p>
+    </div>
 </footer>
 @stack('scripts')
 </body>
