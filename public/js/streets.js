@@ -141,23 +141,68 @@
       if (seen[street.label]) return;
       seen[street.label] = true;
       street.folded = fold(street.label);
+      street.words = street.folded.split(/[\s,()-]+/).filter(Boolean);
       known.push(street);
     });
   }
 
+  // Words people often leave out or abbreviate: they help when they match and
+  // never rule a street out when they don't.
+  var OPTIONAL = { r: 1, rua: 1, av: 1, avenida: 1, tv: 1, travessa: 1, estr: 1, estrada: 1,
+    pca: 1, praca: 1, lgo: 1, largo: 1, da: 1, das: 1, de: 1, do: 1, dos: 1, e: 1 };
+
+  // Edit distance between a typed word and the start of a street word, so
+  // "voluntaros" still finds "Voluntários". Small words must match exactly.
+  function close_enough(typed, word) {
+    var allowed = typed.length >= 7 ? 2 : typed.length >= 4 ? 1 : 0;
+    if (!allowed) return false;
+    var a = typed;
+    var b = word.slice(0, typed.length + allowed);
+    var prev = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    var best = Infinity;
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (var k = 1; k <= b.length; k++) {
+        cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    // Compare with every prefix length of the street word, so a typed word that is
+    // still being written (a prefix with a typo) also counts.
+    for (var m = Math.max(0, a.length - allowed); m <= b.length; m++) best = Math.min(best, prev[m]);
+    return best <= allowed;
+  }
+
+  // 2 = the word is in the label as written, 1 = close enough, 0 = not there.
+  function wordScore(typed, street) {
+    if (street.folded.indexOf(typed) !== -1) return 2;
+    for (var i = 0; i < street.words.length; i++) {
+      if (close_enough(typed, street.words[i])) return 1;
+    }
+    return 0;
+  }
+
   function matches(query) {
-    var words = fold(query).split(/\s+/).filter(Boolean);
+    var words = fold(query).split(/[\s,]+/).filter(Boolean);
+    var needed = words.filter(function (w) { return !OPTIONAL[w]; });
+    if (!needed.length) needed = words;
+    var first = needed[0] || '';
     return known
-      .filter(function (street) {
-        return words.every(function (w) { return street.folded.indexOf(w) !== -1; });
+      .map(function (street) {
+        var score = 0;
+        for (var i = 0; i < needed.length; i++) {
+          var s = wordScore(needed[i], street);
+          if (!s) return null;
+          score += s;
+        }
+        var starts = street.words.some(function (w) { return w.indexOf(first) === 0; }) ? 1 : 0;
+        return { street: street, rank: score * 2 + starts };
       })
-      .sort(function (a, b) {
-        var first = fold(words[0] || '');
-        var aStarts = fold(a.name).indexOf(first) === 0 || fold(a.name).indexOf(' ' + first) !== -1 ? 0 : 1;
-        var bStarts = fold(b.name).indexOf(first) === 0 || fold(b.name).indexOf(' ' + first) !== -1 ? 0 : 1;
-        return aStarts - bStarts;
-      })
-      .slice(0, 6);
+      .filter(Boolean)
+      .sort(function (a, b) { return b.rank - a.rank; })
+      .slice(0, 6)
+      .map(function (hit) { return hit.street; });
   }
 
   function current() {
@@ -171,15 +216,16 @@
     var found = matches(query);
     if (found.length) { loading.hidden = true; render(found); return; }
     if (inFlight > 0 || scheduled) {
-      options = [];
+      loading.hidden = false;
+      if (options.length) { panel.hidden = false; return; }
       list.textContent = '';
       list.hidden = true;
-      loading.hidden = false;
       panel.hidden = false;
       input.setAttribute('aria-expanded', 'false');
       input.removeAttribute('aria-activedescendant');
       return;
     }
+    loading.hidden = true;
     render([]);
   }
 
@@ -209,7 +255,9 @@
     if (query === null) { scheduled = false; close(); return; }
     scheduled = !asked[fold(query)];
     refresh();
-    if (scheduled) timer = setTimeout(function () { search(query); }, 120);
+    // Ask the server only once typing pauses for a moment: each answer takes about a
+    // second on the hosting, and asking on every letter queued them up.
+    if (scheduled) timer = setTimeout(function () { search(query); }, 250);
   });
 
   input.addEventListener('keydown', function (e) {

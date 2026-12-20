@@ -28,9 +28,45 @@ class EarlierAudits
             ->where('is_demo', false)
             ->orderByDesc('walked_at')
             ->get(['id', 'area_name', 'walked_at'])
-            ->filter(fn (Audit $audit) => self::street($audit->area_name) === $street)
+            ->filter(fn (Audit $audit) => self::sameStreet(self::street($audit->area_name), $street))
             ->take(self::LIMIT)
             ->values();
+    }
+
+    /** Words people leave out or abbreviate ("Rua", "Av.", "das"), ignored when comparing. */
+    private const OPTIONAL = ['r', 'rua', 'av', 'avenida', 'tv', 'travessa', 'estr', 'estrada',
+        'pca', 'praca', 'lgo', 'largo', 'da', 'das', 'de', 'do', 'dos', 'e'];
+
+    /**
+     * Same street, give or take the street type, articles and a typo or two:
+     * "Rua das Laranjeiras" matches "R. Laranjeiras" and "rua das laranjeras".
+     */
+    public static function sameStreet(string $a, string $b): bool
+    {
+        $a = self::core($a);
+        $b = self::core($b);
+        if ($a === [] || $b === []) {
+            return false;
+        }
+        // Compare the shorter name with as many words of the longer one, so
+        // "Rua Bela perto da praça" (no comma) still finds "Rua Bela".
+        [$short, $long] = count($a) <= count($b) ? [$a, $b] : [$b, $a];
+        $x = implode(' ', $short);
+        $y = implode(' ', array_slice($long, 0, count($short)));
+        if ($x === $y) {
+            return true;
+        }
+        $length = min(strlen($x), strlen($y));
+
+        return $length >= 6 && levenshtein($x, $y) <= ($length >= 15 ? 2 : 1);
+    }
+
+    /** @return list<string> */
+    private static function core(string $street): array
+    {
+        $words = preg_split('/[\s.()]+/', $street, -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_diff($words, self::OPTIONAL));
     }
 
     /**
