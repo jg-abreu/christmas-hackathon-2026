@@ -57,6 +57,6 @@
     <div class="request-chip">
         <span class="chip-label">Pedido pronto</span>
         <strong>Iluminação pública</strong>
-        <span>1 poste apagado · 3 pontos marcados</span>
+        <span>1 poste apagado · 3 marcações</span>
     </div>
 </div>

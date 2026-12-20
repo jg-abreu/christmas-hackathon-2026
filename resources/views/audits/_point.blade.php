@@ -2,9 +2,9 @@
 <span class="tag sev-{{ $p->severity }}">gravidade {{ $p->severity }}</span>
 @isset($confirmation)
     @if ($confirmation->isConfirmed($p))
-        <span class="tag confirmed">confirmado</span>
+        <span class="tag confirmed">confirmada</span>
     @else
-        <span class="tag unconfirmed">não confirmado</span>
+        <span class="tag unconfirmed">não confirmada</span>
     @endif
 @endisset
 <div class="muted">

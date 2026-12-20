@@ -12,29 +12,29 @@
     </header>
 
     @if ($canEdit && $editLink)
-        <section class="card edit-link">
-            <h2>Link de edição</h2>
-            <p>Mande este link só para quem está caminhando com você. Quem abrir consegue marcar e apagar pontos.
-                Guarde: sem ele não dá para mexer na auditoria em outro celular.</p>
+        <details class="card edit-link">
+            <summary><strong>Link de edição</strong> <span class="muted">para quem caminha com você</span></summary>
+            <p>Mande este link só para quem está caminhando com você: quem abrir pode fazer e apagar marcações.
+                Guarde o link, porque sem ele você não consegue mexer na auditoria em outro celular.</p>
             <input type="text" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
-        </section>
+        </details>
     @endif
 
     @if (! $canEdit && ! $audit->isFinished())
         <section class="card">
-            <p>Esta auditoria está em andamento. Os pontos aparecem quando a caminhada for concluída.</p>
+            <p>A caminhada ainda não terminou. As marcações aparecem aqui quando o grupo concluir a auditoria.</p>
         </section>
     @endif
 
     @if ($canEdit && ! $audit->isFinished())
         @if ($audit->isRoute())
-            <p class="notice">Não pare nem desvie do caminho por causa do app. Marque rápido e complete a observação
+            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo. Marque rápido e complete a observação
                 depois, num lugar seguro.</p>
         @endif
 
         <section class="form-card mark-card">
             <h2>Marcar um problema</h2>
-            @if (session('saved'))<p class="notice" role="status">Ponto salvo.</p>@endif
+            @if (session('saved'))<p class="notice" role="status">Marcação salva.</p>@endif
             @error('limit')<p class="error" role="alert">{{ $message }}</p>@enderror
 
             <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack mark-form">
@@ -43,31 +43,36 @@
                 @if ($errors->any() && ! $errors->has('limit'))
                     <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta corrigir um campo.' : 'Falta corrigir '.$errors->count().' campos.' }} Veja as mensagens abaixo.</p>
                 @endif
+                <div class="mark-step" data-step="Categoria">
                 <fieldset class="choices category-grid">
-                    <legend>Categoria</legend>
+                    <legend>O que você encontrou?</legend>
                     @foreach ($checklist->categories() as $id => $c)
                         <label class="choice tile">
                             <input type="radio" name="category" value="{{ $id }}" required @checked(old('category') === $id)>
                             @include('partials.category-icon', ['key' => $id])
-                            <span><strong>{{ $c['name'] }}</strong><small>{{ $c['question'] }}</small></span>
+                            <span><strong>{{ $c['name'] }}</strong><small class="sr-only">{{ $c['question'] }}</small></span>
                         </label>
                     @endforeach
                     @error('category')<small class="error">{{ $message }}</small>@enderror
                 </fieldset>
+                </div>
 
+                <div class="mark-step" data-step="Gravidade">
                 <fieldset class="choices">
-                    <legend>Gravidade</legend>
+                    <legend>Qual a gravidade?</legend>
                     <div class="severity segmented">
                         @foreach ([1 => 'incomoda', 2 => 'preocupa', 3 => 'evito passar'] as $value => $label)
                             <label class="seg sev-{{ $value }}"><input type="radio" name="severity" value="{{ $value }}"
-                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ $value }} · {{ $label }}</label>
+                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ ucfirst($label) }}</label>
                         @endforeach
                     </div>
                     @error('severity')<small class="error">{{ $message }}</small>@enderror
                 </fieldset>
+                </div>
 
+                <div class="mark-step" data-step="Onde" data-needs-place>
                 <fieldset class="choices">
-                    <legend>Onde</legend>
+                    <legend>Onde fica?</legend>
                     <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
                     <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
                     <button type="button" class="button pill ghost" id="locate" hidden>Usar minha localização</button>
@@ -79,22 +84,25 @@
                     </label>
                     @error('reference')<small class="error">{{ $message }}</small>@enderror
                 </fieldset>
+                </div>
 
-                <label>Observação (opcional)
+                <div class="mark-step" data-step="Observação">
+                <label>Quer descrever? <small class="hint">Opcional</small>
                     <textarea name="note" id="note" maxlength="500" rows="3"
                               placeholder="Dois postes apagados seguidos, trecho de uns 50 metros">{{ old('note') }}</textarea>
                     <small class="muted">Descreva o lugar, não as pessoas. Nada de nomes, telefones ou placas.</small>
                     @error('note')<small class="error">{{ $message }}</small>@enderror
                 </label>
 
-                <button type="submit" class="button primary pill wide">Salvar ponto</button>
+                <button type="submit" class="button primary pill wide">Salvar marcação</button>
+                </div>
             </form>
         </section>
     @endif
 
-    @if ($canEdit || $audit->isFinished())
+    @if (($canEdit || $audit->isFinished()) && $audit->points->isNotEmpty())
         <section id="points" class="points-section">
-            <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'ponto marcado' : 'pontos marcados' }}</h2>
+            <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'marcação' : 'marcações' }}</h2>
             <ol class="points point-cards">
                 @foreach ($audit->points as $p)
                     <li class="sev-{{ $p->severity }}">
@@ -102,7 +110,7 @@
                         @if ($canEdit && ! $audit->isFinished())
                             <form method="post" action="{{ route('audits.points.destroy', [$audit, $p->id]) }}">
                                 @csrf
-                                <button type="submit" class="link">remover<span class="sr-only"> o ponto {{ $loop->iteration }}</span></button>
+                                <button type="submit" class="link">remover<span class="sr-only"> a marcação {{ $loop->iteration }}</span></button>
                             </form>
                         @endif
                     </li>
@@ -124,8 +132,8 @@
             @elseif ($canEdit)
                 <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
                     @csrf
-                    <p class="muted">Publicar deixa os pontos desta auditoria disponíveis para sistemas da prefeitura
-                        (padrão Open311), com a localização arredondada em cerca de 100 metros e sem as observações.</p>
+                    <p class="muted">Ao publicar, as marcações desta auditoria ficam disponíveis para sistemas da prefeitura
+                        no padrão Open311, sem as observações e com a localização arredondada em uns 100 metros.</p>
                     <button type="submit" class="button pill ghost">Publicar auditoria</button>
                 </form>
             @endif
@@ -137,4 +145,5 @@
 @endsection
 @push('scripts')
     <script src="{{ asset('js/locate.js') }}" defer></script>
+    <script src="{{ asset('js/mark-steps.js') }}" defer></script>
 @endpush

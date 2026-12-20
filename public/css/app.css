@@ -217,7 +217,7 @@ main.home { max-width: none; padding: 0; }
 .levels { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .45rem; color: var(--muted); }
 .levels li { display: flex; align-items: center; gap: .6rem; }
 .dot { width: .8rem; height: .8rem; border-radius: 50%; display: inline-block; }
-.dot-1 { background: #f5c542; } .dot-2 { background: #ff9f43; } .dot-3 { background: var(--danger); }
+.dot-1 { background: var(--muted); } .dot-2 { background: var(--accent); } .dot-3 { background: var(--danger); }
 .hero-art { position: relative; }
 .request-chip { position: absolute; right: -.5rem; bottom: -1.25rem; display: grid; gap: .1rem; background: rgba(27, 30, 40, .92); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: .9rem; padding: .7rem 1rem; font-size: .85rem; color: var(--muted); box-shadow: 0 18px 40px -16px #000; max-width: 75%; }
 .request-chip strong { color: var(--text); font-size: 1rem; }
@@ -410,3 +410,97 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
     .point-cards > li { animation: rise .5s var(--ease-out) both; }
 }
 .form-card > p, .form-card > form > p { margin: 0; }
+
+/* Report page */
+.report-page { max-width: 52rem; }
+.report-head .back-row { margin: 0 0 .5rem; }
+.report-head .display { font-size: clamp(2rem, 6vw, 3.4rem); }
+.report-head .meta-row { margin-top: .9rem; }
+.report-section { margin-top: 2.5rem; }
+.report-section > h2, .comparison h2 { font-size: 1.5rem; letter-spacing: -.01em; }
+.score-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1.5rem; text-align: left; margin-top: 2rem; padding: 1.5rem; border-radius: 1.25rem; }
+.score-hero h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.score-hero p { margin: 0 0 .25rem; }
+.gauge { position: relative; width: 8.5rem; height: 8.5rem; }
+.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge circle { fill: none; stroke-width: 10; }
+.gauge-track { stroke: var(--border); }
+.gauge-fill { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: calc(var(--score) * 3.267) 999; }
+.gauge .big { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 2.6rem; font-weight: 800; color: var(--text); letter-spacing: -.03em; }
+@media (max-width: 30rem) { .score-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+.criteria-grid { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.criterion {
+    display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icon name score" "bar bar bar" "problems problems problems";
+    align-items: center; gap: .5rem .7rem; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem;
+}
+.criterion-icon { grid-area: icon; color: var(--accent); display: grid; }
+.criterion-name { grid-area: name; font-weight: 600; line-height: 1.25; }
+.criterion-score { grid-area: score; font-size: 1.35rem; }
+.criterion .bar { grid-area: bar; width: 100%; height: .45rem; margin: 0; }
+.criterion-problems { grid-area: problems; color: var(--muted); font-size: .88rem; }
+.criterion.is-mid .bar span { background: var(--accent); }
+.criterion.is-low .bar span { background: var(--danger); }
+.criterion.is-low .criterion-score { color: var(--danger); }
+.comparison { margin-top: 2rem; border-radius: 1.25rem; padding: 1.5rem; }
+.comparison .scores th, .comparison .scores td { padding: .6rem .4rem; }
+.request { border-radius: 1.1rem; padding: 1.25rem; margin-bottom: 1rem; }
+.request-head { display: flex; gap: .9rem; align-items: flex-start; margin-bottom: .75rem; }
+.request-head h3 { margin: 0 0 .15rem; }
+.request-head p { margin: 0; }
+.request-number { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: var(--ink); font-weight: 800; display: grid; place-items: center; }
+.request textarea { background: var(--bg); border-radius: .8rem; padding: .9rem 1rem; }
+.report-page .map { border-radius: 1rem; overflow: hidden; border: 1px solid var(--border); }
+.report-actions { margin-top: 2.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .report-page .page-head > * { animation: rise .7s var(--ease-out) both; }
+    .report-page .page-head > :nth-child(3) { animation-delay: .08s; }
+    .report-page .page-head > :nth-child(4) { animation-delay: .16s; }
+    .score-hero { animation: rise .8s var(--ease-out) .15s both; }
+    .gauge-fill { animation: gauge 1.4s var(--ease-out) .4s both; }
+    .criterion .bar span { animation: grow 1s var(--ease-out) .5s both; transform-origin: left; }
+}
+@keyframes gauge { from { stroke-dasharray: 0 999; } }
+@keyframes grow { from { transform: scaleX(0); } }
+@media print {
+    .score-hero, .criterion, .request { border: 1px solid #bbb; box-shadow: none; }
+    .gauge-track { stroke: #ddd; }
+    .gauge-fill { stroke: #000; }
+    .gauge .big { color: #000; }
+    .request-number { background: none; border: 1px solid #000; color: #000; }
+    .criteria-grid { grid-template-columns: repeat(2, 1fr); }
+    .report-section { break-inside: avoid-page; }
+}
+
+/* "Marcar um problema" one question at a time (public/js/mark-steps.js). */
+.step-progress { display: grid; gap: .5rem; }
+.step-label { margin: 0; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.step-bar { height: .35rem; background: var(--border); border-radius: 1rem; overflow: hidden; }
+.step-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 1rem; transition: width .35s var(--ease-out); }
+.mark-step { display: grid; gap: 1rem; }
+.mark-step:focus { outline: none; }
+.mark-step[hidden] { display: none; }
+.step-nav { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: space-between; }
+.step-nav .step-next { margin-left: auto; }
+.mark-form.is-stepped .mark-step > .button[type=submit] { width: 100%; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+    .mark-form.is-stepped .mark-step.is-current { animation: step-in .35s var(--ease-out) both; }
+}
+@keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+/* Cleaner marking: no radio dots, short labels, one question per screen. */
+.mark-form .choice.tile, .mark-form .segmented .seg { position: relative; }
+.mark-form .choice.tile input, .mark-form .segmented .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.mark-form .choice.tile { grid-template-columns: 1fr; justify-items: start; gap: .6rem; padding: 1rem; min-height: 6.5rem; align-content: space-between; }
+.mark-form .choice.tile .cat-icon { width: 28px; height: 28px; color: var(--accent); }
+.mark-form .choice.tile strong { font-size: .98rem; line-height: 1.25; }
+.mark-form .segmented .seg { padding: 1.1rem .4rem; gap: .55rem; font-size: .95rem; }
+.mark-form .segmented .dot { width: .9rem; height: .9rem; }
+.mark-form .choice:has(input:focus-visible), .mark-form .seg:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mark-form legend { font-size: 1.15rem; font-weight: 700; margin-bottom: .8rem; }
+.mark-form.is-stepped .only-keyboard { display: none; }
+.mark-form.is-stepped.uses-keyboard .only-keyboard { display: inline-flex; }
+.edit-link summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; min-height: 44px; align-items: center; }
+.edit-link summary::-webkit-details-marker { display: none; }
+.edit-link summary::after { content: "+"; margin-left: auto; color: var(--accent); font-weight: 700; font-size: 1.2rem; }
+.edit-link[open] summary::after { content: "–"; }
+.edit-link[open] summary { margin-bottom: .5rem; }

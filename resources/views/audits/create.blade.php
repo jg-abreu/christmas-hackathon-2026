@@ -8,7 +8,7 @@
             <span class="line">{{ $previous ? 'Refazer auditoria' : 'Nova auditoria' }}</span>
             <span class="line accent">{{ $previous ? 'da mesma área' : 'antes de sair' }}</span>
         </h1>
-        <p class="lead">Leva menos de um minuto. Depois é só caminhar e marcar os pontos.</p>
+        <p class="lead">Leva menos de um minuto. Depois é só caminhar e marcar o que encontrar.</p>
     </header>
     @if ($previous)
         <p class="notice">Esta auditoria será comparada com a de
@@ -28,7 +28,7 @@
             <label class="choice">
                 <input type="radio" name="walk_type" value="group" @checked(old('walk_type', 'group') === 'group')>
                 <span><strong>Em grupo</strong>
-                    <small>Uma caminhada combinada, de 3 a 6 pessoas, seguindo o checklist com calma.</small></span>
+                    <small>Uma caminhada combinada, de 3 a 6 pessoas, seguindo a lista com calma.</small></span>
             </label>
             <label class="choice">
                 <input type="radio" name="walk_type" value="route" @checked(old('walk_type') === 'route')>
@@ -59,7 +59,7 @@
             @error('participants')<small class="error">{{ $message }}</small>@enderror
         </label>
 
-        <p class="safety-note">Não pedimos nomes. No trajeto do dia a dia, não pare nem desvie do caminho por causa do app:
+        <p class="safety-note">Não pedimos nomes. No trajeto do dia a dia, não pare nem desvie do caminho por causa do aplicativo:
             marque rápido e complete a observação depois, num lugar seguro.</p>
 
         <button type="submit" class="button primary pill">Começar <span aria-hidden="true">→</span></button>
