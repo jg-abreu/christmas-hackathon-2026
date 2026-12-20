@@ -6,8 +6,8 @@
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer no mês que vem, use o link de edição,
-                que fica na <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+            <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer, use o
+                <a href="{{ route('audits.show', $audit) }}">link de edição</a>.</p>
         @endif
         <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
@@ -30,7 +30,6 @@
         </div>
         <div class="score-text">
             <h2 id="overall-title">Nota geral</h2>
-            <p>De 0 a 10, onde 10 quer dizer que nenhum problema foi encontrado.</p>
             <p class="verdict"><strong>{{ $score->verdict() }}</strong></p>
             @if ($worst = $score->worst())
                 <p class="muted">Pior critério: {{ $worst['name'] }}, {{ Score::format($worst['score']) }} de 10.</p>
@@ -79,9 +78,7 @@
                 <p>{{ $comparison->seenAgain }} de {{ $total }} {{ $total === 1 ? 'problema da auditoria anterior foi encontrado' : 'problemas da auditoria anterior foram encontrados' }} de novo.</p>
                 @if ($comparison->notFoundAgain->isNotEmpty())
                     <h3>Não encontrados desta vez</h3>
-                    <p class="muted">Ninguém marcou de novo estes problemas, no mesmo critério e a até
-                        {{ \App\Reports\Comparison::MATCH_METERS }} metros ou com a mesma referência. Talvez tenham sido
-                        resolvidos. Confira no local antes de dar o pedido como atendido.</p>
+                    <p class="muted">Talvez tenham sido resolvidos. Confira no local.</p>
                     <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
                             <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
@@ -108,16 +105,14 @@
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Cada critério começa em 10 e perde 1, 2 ou 3,5 pontos por problema, conforme a gravidade
-            (1, 2 ou 3). A nota geral é a média dos critérios.
-            @if ($audit->ratings) "O grupo achou" é a resposta que o grupo deu para cada item ao concluir. Ela não entra na nota. @endif</p>
+        <p class="muted">Cada problema tira 1, 2 ou 3,5 pontos do critério, pela gravidade.
+            @if ($audit->ratings) "O grupo achou" é a resposta ao concluir. Ela não entra na nota. @endif</p>
     </section>
 
     @if (count($requests) > 0)
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
-            <p class="muted no-print">Há um pedido para cada setor da prefeitura que pode resolver. Copie o texto e envie pelo canal
-                indicado: o aplicativo não manda nada sozinho.</p>
+            <p class="muted no-print">Copie e envie pelo canal indicado. O aplicativo não envia nada.</p>
             @foreach ($requests as $i => $r)
                 <article class="card request">
                     <header class="request-head">
@@ -146,7 +141,7 @@
             <h2>Mapa</h2>
             <div id="map" class="map" hidden role="img" data-points='@json($located)'
                  aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'marcação' : 'marcações' }} por GPS. A lista abaixo tem as mesmas marcações."></div>
-            <p class="muted map-legend">Cinza: gravidade 1. Amarelo: gravidade 2. Vermelho: gravidade 3. Toque numa marcação para ver qual é.</p>
+            <p class="muted map-legend">Cinza, amarelo e vermelho: gravidade 1, 2 e 3.</p>
         </section>
     @endif
 
@@ -155,9 +150,7 @@
         @if ($audit->points->isNotEmpty())
             @php($n = $audit->points->count())
             <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'marcação' : 'marcações' }} {{ $confirmation->count() === 1 ? 'confirmada' : 'confirmadas' }}.
-                Uma marcação é confirmada quando outra auditoria concluída marcou o mesmo problema no mesmo lugar (até
-                {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Valem a
-                auditoria anterior desta área, as que refizeram esta e as auditorias publicadas.</p>
+                Confirmada é a que outra auditoria também marcou no mesmo lugar.</p>
         @endif
         <ol class="points point-cards">
             @foreach ($audit->points as $p)

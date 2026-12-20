@@ -3,7 +3,7 @@
 @section('main-class', 'form-page audit-page')
 @section('content')
     <header class="page-head">
-        <p class="eyebrow">{{ $audit->isFinished() ? 'Auditoria concluída' : 'Passo 2 de 3 · caminhada em andamento' }}</p>
+        <p class="eyebrow">{{ $audit->isFinished() ? 'Auditoria concluída' : 'Passo 2 de 3 · em andamento' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         <p class="meta-row">
             <span>{{ $audit->walked_at->format('d/m/Y H:i') }}</span>
@@ -13,17 +13,10 @@
 
     @if ($canEdit && $editLink)
         <details class="card edit-link" @if (session('editLink') || $audit->isFinished()) open @endif>
-            <summary><strong>Guarde o link de edição</strong>
-                <span class="muted">{{ $audit->isFinished() ? 'para publicar e refazer' : ($audit->isRoute() ? 'para voltar a esta auditoria' : 'para quem caminha com você') }}</span></summary>
-            @if ($audit->isFinished())
-                <p>Com este link você publica a auditoria e a refaz no mês que vem, em qualquer celular. Não mande para quem não caminhou com você.</p>
-            @elseif ($audit->isRoute())
-                <p>É com este link que você volta a esta auditoria e refaz o trajeto no mês que vem. Não mande para ninguém:
-                    quem abrir pode fazer e apagar marcações.</p>
-            @else
-                <p>Mande este link só para quem está caminhando com você: quem abrir pode fazer e apagar marcações.
-                    Guarde também, porque é com ele que vocês refazem a caminhada no mês que vem.</p>
-            @endif
+            <summary><strong>Guarde o link de edição</strong></summary>
+            <p class="muted">{{ $audit->isFinished() ? 'Serve para publicar e refazer a auditoria.'
+                : ($audit->isRoute() ? 'É com ele que você volta aqui e refaz o trajeto. Não compartilhe.'
+                : 'Mande só para quem caminha com você. Serve também para refazer a caminhada.') }}</p>
             <input type="text" id="edit-link" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
             <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link</button>
         </details>
@@ -37,8 +30,7 @@
 
     @if ($canEdit && ! $audit->isFinished())
         @if ($audit->isRoute())
-            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo. Marque rápido: a observação é
-                opcional. Para corrigir uma marcação, remova e marque de novo quando estiver num lugar seguro.</p>
+            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo.</p>
         @endif
 
         <section class="form-card mark-card">
@@ -96,10 +88,9 @@
                 </div>
 
                 <div class="mark-step" data-step="Observação">
-                <label>Quer descrever? <small class="hint">Opcional</small>
+                <label>Quer descrever? <small class="hint">Opcional. Sem nomes, telefones ou placas.</small>
                     <textarea name="note" id="note" maxlength="500" rows="3"
                               placeholder="Dois postes apagados seguidos, trecho de uns 50 metros">{{ old('note') }}</textarea>
-                    <small class="muted">Descreva o lugar, não as pessoas. Nada de nomes, telefones ou placas.</small>
                     @error('note')<small class="error">{{ $message }}</small>@enderror
                 </label>
 
@@ -141,8 +132,7 @@
             @elseif ($canEdit)
                 <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
                     @csrf
-                    <p class="muted">Ao publicar, as marcações desta auditoria ficam disponíveis para sistemas da prefeitura
-                        no padrão Open311, sem as observações e com a localização arredondada em uns 100 metros.</p>
+                    <p class="muted">Publicar libera as marcações para sistemas da prefeitura (Open311), sem observações e com local aproximado.</p>
                     <button type="submit" class="button pill ghost">Publicar auditoria</button>
                 </form>
             @endif

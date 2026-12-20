@@ -98,8 +98,12 @@
       step.hidden = n !== i;
     });
     var name = steps[i].getAttribute('data-step');
-    label.textContent = 'Pergunta ' + (i + 1) + ' de ' + steps.length;
-    label.setAttribute('aria-label', 'Pergunta ' + (i + 1) + ' de ' + steps.length + ': ' + name);
+    // A step with data-label (the final confirmation) isn't a question, so it
+    // shows its own label and stays out of the count.
+    var questions = steps.filter(function (step) { return !step.hasAttribute('data-label'); }).length;
+    var text = steps[i].getAttribute('data-label') || 'Pergunta ' + (i + 1) + ' de ' + questions;
+    label.textContent = text;
+    label.setAttribute('aria-label', text + ': ' + name);
     fill.style.width = ((i + 1) / steps.length * 100) + '%';
     if (!quiet) steps[i].focus({ preventScroll: true });
     if (!quiet) progress.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
