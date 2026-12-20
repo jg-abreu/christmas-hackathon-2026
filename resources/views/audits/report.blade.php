@@ -1,19 +1,37 @@
 @extends('layouts.app')
 @section('title', 'Relatório · '.$audit->area_name)
-@section('main-class', 'report')
+@section('main-class', 'report report-page')
 @section('content')
-    <p class="muted no-print"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
-    <h1>{{ $audit->area_name }}</h1>
-    <p class="muted">{{ $audit->isRoute() ? 'Relato de trajeto' : 'Auditoria em grupo' }} ·
-        {{ $audit->walked_at->format('d/m/Y H:i') }}{{ $audit->isRoute() ? '' : ' · '.$audit->participants.' pessoas' }}</p>
+    <header class="page-head report-head">
+        <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
+        <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
+        <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
+        @php($pointCount = $audit->points->count())
+        <p class="meta-row">
+            <span>{{ $audit->walked_at->format('d/m/Y H:i') }}</span>
+            @unless ($audit->isRoute())<span>{{ $audit->participants }} pessoas</span>@endunless
+            <span>{{ $pointCount }} {{ $pointCount === 1 ? 'ponto' : 'pontos' }}</span>
+            <span>{{ count($requests) }} {{ count($requests) === 1 ? 'pedido' : 'pedidos' }}</span>
+        </p>
+    </header>
 
-    <section class="card overall">
-        <p class="big">{{ $score->overall }}</p>
-        <p>nota geral de 0 a 100, onde 100 é nenhum problema encontrado</p>
+    <section class="card overall score-hero" aria-labelledby="overall-title">
+        <div class="gauge" style="--score: {{ $score->overall }}">
+            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                <circle class="gauge-fill" cx="60" cy="60" r="52"/>
+            </svg>
+            <p class="big">{{ $score->overall }}</p>
+        </div>
+        <div class="score-text">
+            <h2 id="overall-title">Nota geral</h2>
+            <p>De 0 a 100, onde 100 é nenhum problema encontrado.</p>
+            <p class="muted">{{ $score->overall >= 80 ? 'Poucos problemas no caminho.' : ($score->overall >= 50 ? 'Problemas que pedem atenção da prefeitura.' : 'Muitos problemas sérios no caminho.') }}</p>
+        </div>
     </section>
 
     @if ($comparison)
-        <section class="card comparison">
+        <section class="card comparison report-section">
             <h2>Antes e depois</h2>
             <p>Esta é uma nova auditoria da mesma área. A
                 <a href="{{ route('audits.report', $comparison->previous) }}">anterior</a> foi feita em
@@ -44,9 +62,9 @@
                     <p class="muted">Ninguém marcou de novo estes pontos, no mesmo critério e a até
                         {{ \App\Reports\Comparison::MATCH_METERS }} metros ou com a mesma referência. Podem ter sido
                         resolvidos: vale confirmar no local antes de dar o pedido como atendido.</p>
-                    <ol class="points">
+                    <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
-                            <li>@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
+                            <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
                         @endforeach
                     </ol>
                 @endif
@@ -54,41 +72,45 @@
         </section>
     @endif
 
-    <section>
+    <section class="report-section">
         <h2>Nota por critério</h2>
-        <table class="scores">
-            <thead><tr><th scope="col">Critério</th><th scope="col">Problemas</th><th scope="col">Nota</th></tr></thead>
-            <tbody>
+        <ul class="criteria-grid">
             @foreach ($score->criteria as $c)
-                <tr>
-                    <th scope="row">{{ $c['name'] }}</th>
-                    <td>{{ $c['problems'] }}</td>
-                    <td><span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] }}%"></span></span>{{ $c['score'] }}</td>
-                </tr>
+                <li class="criterion {{ $c['score'] < 50 ? 'is-low' : ($c['score'] < 80 ? 'is-mid' : '') }}">
+                    <span class="criterion-icon">@include('partials.category-icon', ['key' => $c['id']])</span>
+                    <span class="criterion-name">{{ $c['name'] }}</span>
+                    <span class="criterion-score"><strong>{{ $c['score'] }}</strong><span class="sr-only"> de 100</span></span>
+                    <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] }}%"></span></span>
+                    <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhum problema' : $c['problems'].' '.($c['problems'] === 1 ? 'problema' : 'problemas') }}</span>
+                </li>
             @endforeach
-            </tbody>
-        </table>
+        </ul>
         <p class="muted">Cada critério começa em 100 e perde 10, 20 ou 35 pontos por problema, conforme a gravidade
             (1, 2 ou 3). A nota geral é a média dos critérios.</p>
     </section>
 
     @if (count($requests) > 0)
-        <section>
+        <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
             <p class="muted no-print">Um pedido por órgão responsável. Copie e envie pelo canal indicado. O app não
                 envia nada sozinho.</p>
             @foreach ($requests as $i => $r)
                 <article class="card request">
-                    <h3>{{ $r->body['name'] }}</h3>
-                    <p class="muted">Enviar por: {{ $r->body['channel'] }}</p>
+                    <header class="request-head">
+                        <span class="request-number" aria-hidden="true">{{ $i + 1 }}</span>
+                        <div>
+                            <h3>{{ $r->body['name'] }}</h3>
+                            <p class="muted">Enviar por: {{ $r->body['channel'] }}</p>
+                        </div>
+                    </header>
                     <textarea readonly rows="10" id="request-{{ $i }}" aria-label="Texto do pedido">{{ $r->text }}</textarea>
                     <pre class="print-only">{{ $r->text }}</pre>
-                    <button type="button" class="button no-print copy" data-target="request-{{ $i }}" hidden>Copiar texto</button>
+                    <button type="button" class="button pill no-print copy" data-target="request-{{ $i }}" hidden>Copiar texto</button>
                 </article>
             @endforeach
         </section>
     @else
-        <p>Nenhum problema marcado: não há pedidos a fazer.</p>
+        <p class="card">Nenhum problema marcado: não há pedidos a fazer.</p>
     @endif
 
     @php($located = $audit->points->values()->map(fn ($p, $i) => $p->hasCoordinates() ? [
@@ -96,7 +118,7 @@
         'label' => $checklist->has($p->category) ? $checklist->category($p->category)['name'] : $p->category,
     ] : null)->filter()->values())
     @if ($located->isNotEmpty())
-        <section>
+        <section class="report-section">
             <h2>Mapa</h2>
             <div id="map" class="map" hidden role="img" data-points='@json($located)'
                  aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'ponto marcado' : 'pontos marcados' }} por GPS. A lista abaixo tem os mesmos pontos."></div>
@@ -104,7 +126,7 @@
         </section>
     @endif
 
-    <section>
+    <section class="report-section">
         <h2>Pontos marcados</h2>
         @if ($audit->points->isNotEmpty())
             @php($n = $audit->points->count())
@@ -113,14 +135,16 @@
                 {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Só contam a
                 auditoria refeita, as que refazem esta e as publicadas.</p>
         @endif
-        <ol class="points">
+        <ol class="points point-cards">
             @foreach ($audit->points as $p)
-                <li>@include('audits._point', ['p' => $p, 'confirmation' => $confirmation])</li>
+                <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => $confirmation])</li>
             @endforeach
         </ol>
     </section>
 
-    <button type="button" class="button no-print" onclick="window.print()">Imprimir ou salvar em PDF</button>
+    <p class="no-print report-actions">
+        <button type="button" class="button primary pill" onclick="window.print()">Imprimir ou salvar em PDF</button>
+    </p>
 @endsection
 @push('scripts')
     <script src="{{ asset('js/copy.js') }}" defer></script>
