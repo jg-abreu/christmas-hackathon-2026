@@ -338,3 +338,6 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 }
 .form-card > .error[role=alert] { margin: 0; padding: .85rem 1rem; border-radius: .8rem; background: rgba(255, 122, 107, .1); border: 1px solid rgba(255, 122, 107, .45); font-weight: 600; }
 .form-card label:has(.error) input { border-color: var(--danger); }
+.form-card label .hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+/* On a route walk it's always one person, so the count only shows for group walks. */
+.form-card:has(input[name=walk_type][value=route]:checked) .participants-field { display: none; }

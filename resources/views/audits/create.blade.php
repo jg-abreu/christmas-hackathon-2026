@@ -45,15 +45,15 @@
             @error('area_name')<small class="error">{{ $message }}</small>@enderror
         </label>
 
-        <label>Data e hora da caminhada
-            <input type="datetime-local" name="walked_at" required value="{{ old('walked_at') }}"
+        <label>Data e hora da caminhada <small class="hint">Já vem com agora. Ajuste se for caminhar mais tarde.</small>
+            <input type="datetime-local" name="walked_at" required value="{{ old('walked_at', now()->format('Y-m-d\TH:i')) }}"
                    min="{{ now()->subDays(30)->startOfDay()->format('Y-m-d\TH:i') }}"
                    max="{{ now()->addDay()->endOfDay()->format('Y-m-d\TH:i') }}">
             @error('walked_at')<small class="error">{{ $message }}</small>@enderror
         </label>
 
-        <label>Quantas pessoas vão caminhar (no trajeto, conta só você)
-            <input type="number" name="participants" min="1" max="50" required value="{{ old('participants', 3) }}">
+        <label class="participants-field">Quantas pessoas vão caminhar
+            <input type="number" name="participants" min="1" max="50" value="{{ old('participants', 3) }}">
             @error('participants')<small class="error">{{ $message }}</small>@enderror
         </label>
 
