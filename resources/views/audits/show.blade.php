@@ -28,7 +28,7 @@
 
     @if ($canEdit && ! $audit->isFinished())
         @if ($audit->isRoute())
-            <p class="notice">Não pare nem desvie do caminho por causa do app. Marque rápido e complete a observação
+            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo. Marque rápido e complete a observação
                 depois, num lugar seguro.</p>
         @endif
 

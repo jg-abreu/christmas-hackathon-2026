@@ -12,7 +12,7 @@
                     <span class="line accent">Transforme o medo em solução.</span>
                 </h1>
                 <p class="lead">Caminhe em grupo ou no trajeto que você já faz e marque no celular cada lugar que
-                    preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o app dá uma nota para a área
+                    preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo dá uma nota para a área
                     e escreve os pedidos para a prefeitura.</p>
                 <div class="actions">
                     <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
@@ -39,19 +39,19 @@
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">1</span>
                     <h3>Caminhe e marque</h3>
-                    <p>Em cada lugar que incomoda, escolha o item do checklist e a gravidade. A localização vem do
+                    <p>Em cada lugar que te incomoda, escolha o item do checklist e a gravidade. A localização vem do
                         celular, ou você escreve uma referência.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
                     <h3>Receba a nota e os pedidos</h3>
                     <p>Ao concluir, você recebe uma nota de 0 a 10 para a área e para cada item, e um pedido para
-                        cada órgão responsável, pronto para colar no 1746.</p>
+                        cada órgão responsável, pronto para colar no 1746, a central de atendimento da prefeitura do Rio.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
                     <h3>Refaça e compare</h3>
-                    <p>Uns 15 dias depois, faça a mesma caminhada. O relatório compara as duas, item por item.</p>
+                    <p>No mês seguinte, faça a mesma caminhada. O relatório compara as duas, item por item.</p>
                 </li>
             </ol>
         </div>
@@ -96,8 +96,8 @@
                 <span class="line accent">expor ninguém</span>
             </h2>
             <ul class="ticks privacy-card reveal">
-                <li>O app não pede conta, nome nem foto. Guarda só os pontos que o grupo marca.</li>
-                <li>As auditorias não aparecem em nenhuma lista. Só vê quem tem o link.</li>
+                <li>Ninguém precisa criar conta, dar o nome ou mandar foto. O aplicativo guarda só os problemas marcados no caminho: o tipo, a gravidade e onde fica.</li>
+                <li>Os resultados das fiscalizações não aparecem em nenhuma lista. Só vê quem tem o link.</li>
                 <li>Quem tem o link só vê os pontos depois que a caminhada termina.</li>
                 <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>
             </ul>

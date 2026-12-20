@@ -94,7 +94,7 @@
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
             <p class="muted no-print">Há um pedido para cada órgão responsável. Copie o texto e envie pelo canal
-                indicado: o app não manda nada sozinho.</p>
+                indicado: o aplicativo não manda nada sozinho.</p>
             @foreach ($requests as $i => $r)
                 <article class="card request">
                     <header class="request-head">

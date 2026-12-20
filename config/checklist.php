@@ -33,7 +33,7 @@ return [
         // "visibility" points were moved here by a migration.
         'lighting' => [
             'name' => 'Iluminação e visibilidade',
-            'question' => 'Dá para ver o rosto de alguém a 25 metros e enxergar o que vem pela frente?',
+            'question' => 'Dá para reconhecer o rosto de quem vem a 25 metros?',
             'body' => 'lighting',
         ],
         'people' => [
