@@ -11,8 +11,8 @@
                     <span class="line">Caminhe pela rua à noite.</span>
                     <span class="line accent">Transforme o medo em solução.</span>
                 </h1>
-                <p class="lead">Caminhe em grupo ou no trajeto que você já faz e marque no celular cada lugar que
-                    preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo dá uma nota para a área
+                <p class="lead">Uma auditoria é uma fiscalização a pé: você caminha pela rua e anota o que dá medo.
+                    Faça em grupo ou no trajeto que você já faz e marque no celular cada lugar que preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo dá uma nota para a área
                     e escreve os pedidos para a prefeitura.</p>
                 <div class="actions">
                     <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
@@ -21,8 +21,8 @@
                     @endif
                 </div>
                 <ul class="badges">
-                    <li>Sem conta e sem nome</li>
-                    <li>Funciona no celular</li>
+                    <li>Sem cadastro e sem nome</li>
+                    <li>Abre no navegador do celular, sem instalar nada</li>
                 </ul>
             </div>
             @include('partials.hero-street')
@@ -39,14 +39,14 @@
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">1</span>
                     <h3>Caminhe e marque</h3>
-                    <p>Em cada lugar que te incomoda, escolha o item do checklist e a gravidade. A localização vem do
+                    <p>Em cada lugar que te incomoda, escolha o item da lista e a gravidade. A localização vem do
                         celular, ou você escreve uma referência.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
                     <h3>Receba a nota e os pedidos</h3>
                     <p>Ao concluir, você recebe uma nota de 0 a 10 para a área e para cada item, e um pedido para
-                        cada órgão responsável, pronto para colar no 1746, a central de atendimento da prefeitura do Rio.</p>
+                        cada setor da prefeitura que pode resolver, pronto para colar no 1746, a central de atendimento da prefeitura do Rio.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
@@ -97,7 +97,7 @@
             </h2>
             <ul class="ticks privacy-card reveal">
                 <li>Ninguém precisa criar conta, dar o nome ou mandar foto. O aplicativo guarda só os problemas marcados no caminho: o tipo, a gravidade e onde fica.</li>
-                <li>Os resultados das fiscalizações não aparecem em nenhuma lista. Só vê quem tem o link.</li>
+                <li>Os resultados das fiscalizações não aparecem em nenhuma lista. Só vê quem recebeu o link, o endereço da página.</li>
                 <li>Quem tem o link só vê as marcações depois que a caminhada termina.</li>
                 <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>
             </ul>

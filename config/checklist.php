@@ -47,7 +47,7 @@ return [
             'body' => 'order',
         ],
         'signs' => [
-            'name' => 'Sinalização e orientação',
+            'name' => 'Placas e orientação',
             'question' => 'Dá para saber onde você está e como sair dali?',
             'body' => 'works',
         ],

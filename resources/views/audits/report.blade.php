@@ -93,7 +93,7 @@
     @if (count($requests) > 0)
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
-            <p class="muted no-print">Há um pedido para cada órgão responsável. Copie o texto e envie pelo canal
+            <p class="muted no-print">Há um pedido para cada setor da prefeitura que pode resolver. Copie o texto e envie pelo canal
                 indicado: o aplicativo não manda nada sozinho.</p>
             @foreach ($requests as $i => $r)
                 <article class="card request">

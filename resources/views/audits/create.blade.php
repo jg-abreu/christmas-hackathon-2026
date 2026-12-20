@@ -28,7 +28,7 @@
             <label class="choice">
                 <input type="radio" name="walk_type" value="group" @checked(old('walk_type', 'group') === 'group')>
                 <span><strong>Em grupo</strong>
-                    <small>Uma caminhada combinada, de 3 a 6 pessoas, seguindo o checklist com calma.</small></span>
+                    <small>Uma caminhada combinada, de 3 a 6 pessoas, seguindo a lista com calma.</small></span>
             </label>
             <label class="choice">
                 <input type="radio" name="walk_type" value="route" @checked(old('walk_type') === 'route')>
