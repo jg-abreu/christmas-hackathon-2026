@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('writes', fn (Request $request) => Limit::perMinute(config('app.limits.writes_per_minute'))
             ->by(self::visitor($request))
             ->response(fn () => response()->view('errors.429', [], 429)));
+        RateLimiter::for('streets', fn (Request $request) => Limit::perMinute(config('app.limits.street_searches_per_minute'))
+            ->by(self::visitor($request))
+            ->response(fn () => response()->json(['streets' => []], 429)));
     }
 
     /** A keyed hash of the IP: the limiter can count it, but nobody can read the IP back. */

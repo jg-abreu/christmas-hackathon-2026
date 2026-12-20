@@ -67,6 +67,7 @@ return [
     'limits' => [
         'audits_per_hour' => (int) env('LIMIT_AUDITS_PER_HOUR', 10),
         'writes_per_minute' => (int) env('LIMIT_WRITES_PER_MINUTE', 30),
+        'street_searches_per_minute' => (int) env('LIMIT_STREET_SEARCHES_PER_MINUTE', 60),
     ],
 
     /*

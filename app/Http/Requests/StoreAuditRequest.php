@@ -18,7 +18,7 @@ class StoreAuditRequest extends FormRequest
             'walked_at' => ['required', 'date',
                 'after_or_equal:'.now()->subDays(30)->startOfDay()->toDateTimeString(),
                 'before_or_equal:'.now()->addDay()->endOfDay()->toDateTimeString()],
-            'participants' => ['required', 'integer', 'between:1,50'],
+            'participants' => ['nullable', 'required_if:walk_type,'.Audit::GROUP, 'integer', 'between:1,50'],
             'previous_id' => ['nullable', 'uuid', 'exists:audits,id', function (string $attribute, mixed $value, \Closure $fail) {
                 // Comparing with an audit that's still going on would show its points early.
                 $previous = Audit::find($value);
@@ -41,7 +41,7 @@ class StoreAuditRequest extends FormRequest
             'walked_at.date' => 'Quando é a caminhada?',
             'walked_at.after_or_equal' => 'Registre caminhadas dos últimos 30 dias.',
             'walked_at.before_or_equal' => 'A data não pode passar de amanhã.',
-            'participants.required' => 'Quantas pessoas vão caminhar?',
+            'participants.required_if' => 'Quantas pessoas vão caminhar?',
             'participants.integer' => 'Use um número.',
             'participants.between' => 'De 1 a 50 pessoas.',
             'previous_id.uuid' => 'A auditoria anterior não foi encontrada.',

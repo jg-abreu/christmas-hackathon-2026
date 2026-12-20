@@ -1,13 +1,21 @@
 @extends('layouts.app')
 @section('title', $previous ? 'Refazer auditoria' : 'Nova auditoria')
+@section('main-class', 'form-page')
 @section('content')
-    <h1>{{ $previous ? 'Refazer auditoria' : 'Nova auditoria' }}</h1>
+    <header class="page-head">
+        <p class="eyebrow">{{ $previous ? 'Mesma área, outro dia' : 'Passo 1 de 3' }}</p>
+        <h1 class="display">
+            <span class="line">{{ $previous ? 'Refazer auditoria' : 'Nova auditoria' }}</span>
+            <span class="line accent">{{ $previous ? 'da mesma área' : 'antes de sair' }}</span>
+        </h1>
+        <p class="lead">Leva menos de um minuto. Depois é só caminhar e marcar os pontos.</p>
+    </header>
     @if ($previous)
         <p class="notice">Esta auditoria será comparada com a de
             <strong>{{ $previous->walked_at->format('d/m/Y') }}</strong>.</p>
     @endif
 
-    <form action="{{ route('audits.store') }}" method="post" class="stack">
+    <form action="{{ route('audits.store') }}" method="post" class="stack form-card">
         @csrf
         <x-honeypot/>
         @if ($errors->any())
@@ -15,7 +23,7 @@
         @endif
         <input type="hidden" name="previous_id" value="{{ old('previous_id', $previous?->id) }}">
 
-        <fieldset>
+        <fieldset class="choices">
             <legend>Como vai ser a caminhada?</legend>
             <label class="choice">
                 <input type="radio" name="walk_type" value="group" @checked(old('walk_type', 'group') === 'group')>
@@ -30,28 +38,34 @@
             @error('walk_type')<small class="error">{{ $message }}</small>@enderror
         </fieldset>
 
-        <label>Área
-            <input type="text" name="area_name" maxlength="120" required
-                   value="{{ old('area_name', $previous?->area_name) }}"
-                   placeholder="Rua Bela, da estação até a escola">
-            @error('area_name')<small class="error">{{ $message }}</small>@enderror
-        </label>
+        <div class="street-field" data-streets-url="{{ route('streets.index') }}">
+            <label>Área <small class="hint">Comece pelo nome da rua. Depois diga o trecho, se quiser.</small>
+                <input type="text" name="area_name" id="area_name" maxlength="120" required
+                       value="{{ old('area_name', $previous?->area_name) }}"
+                       placeholder="Rua Bela, da estação até a escola">
+                @error('area_name')<small class="error">{{ $message }}</small>@enderror
+            </label>
+        </div>
 
-        <label>Data e hora da caminhada
-            <input type="datetime-local" name="walked_at" required value="{{ old('walked_at') }}"
+        <label>Data e hora da caminhada <small class="hint">Já vem com agora. Ajuste se for caminhar mais tarde.</small>
+            <input type="datetime-local" name="walked_at" required value="{{ old('walked_at', now()->format('Y-m-d\TH:i')) }}"
                    min="{{ now()->subDays(30)->startOfDay()->format('Y-m-d\TH:i') }}"
                    max="{{ now()->addDay()->endOfDay()->format('Y-m-d\TH:i') }}">
             @error('walked_at')<small class="error">{{ $message }}</small>@enderror
         </label>
 
-        <label>Quantas pessoas vão caminhar (no trajeto, conta só você)
-            <input type="number" name="participants" min="1" max="50" required value="{{ old('participants', 3) }}">
+        <label class="participants-field">Quantas pessoas vão caminhar
+            <input type="number" name="participants" min="1" max="50" value="{{ old('participants', 3) }}">
             @error('participants')<small class="error">{{ $message }}</small>@enderror
         </label>
 
-        <p class="muted">Não pedimos nomes. No trajeto do dia a dia, não pare nem desvie do caminho por causa do app:
+        <p class="safety-note">Não pedimos nomes. No trajeto do dia a dia, não pare nem desvie do caminho por causa do app:
             marque rápido e complete a observação depois, num lugar seguro.</p>
 
-        <button type="submit" class="button primary">Começar</button>
+        <button type="submit" class="button primary pill">Começar <span aria-hidden="true">→</span></button>
     </form>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/streets.js') }}" defer></script>
+@endpush

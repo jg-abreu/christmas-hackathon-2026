@@ -217,4 +217,32 @@ class AuditFlowTest extends TestCase
             ->assertSee('<p class="error" role="alert">', false)
             ->assertSee('Falta corrigir');
     }
+
+    public function test_the_form_starts_with_the_current_date_and_time(): void
+    {
+        // TestCase freezes time at 2026-12-19 12:00 (America/Sao_Paulo).
+        $this->get('/audits/new')->assertOk()->assertSee('value="2026-12-19T12:00"', false);
+    }
+
+    public function test_a_route_walk_needs_no_participant_count(): void
+    {
+        $this->post('/audits', [
+            'walk_type' => 'route',
+            'area_name' => 'Meu trajeto (dados fictícios)',
+            'walked_at' => '2026-12-18T20:00',
+        ])->assertRedirect();
+
+        $this->assertSame(1, Audit::sole()->participants);
+    }
+
+    public function test_a_group_walk_still_needs_the_participant_count(): void
+    {
+        $this->post('/audits', [
+            'walk_type' => 'group',
+            'area_name' => 'Rua de Teste (dados fictícios)',
+            'walked_at' => '2026-12-18T20:00',
+        ])->assertSessionHasErrors(['participants' => 'Quantas pessoas vão caminhar?']);
+
+        $this->assertSame(0, Audit::count());
+    }
 }

@@ -28,6 +28,17 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Street suggestions on the new audit form. Public Photon server by
+    // komoot, OpenStreetMap data (ODbL). No key needed.
+    'photon' => [
+        'url' => env('PHOTON_URL', 'https://photon.komoot.io/api/'),
+        // Rio de Janeiro city: min lon, min lat, max lon, max lat.
+        'bbox' => env('PHOTON_BBOX', '-43.80,-23.09,-43.09,-22.74'),
+        'city' => env('PHOTON_CITY', 'Rio de Janeiro'),
+        'connect_timeout' => (int) env('PHOTON_CONNECT_TIMEOUT', 2),
+        'timeout' => (int) env('PHOTON_TIMEOUT', 3),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
