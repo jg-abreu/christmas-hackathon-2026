@@ -395,8 +395,8 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 .point-cards { list-style: none; padding: 0; display: grid; gap: .6rem; counter-reset: pt; }
 .point-cards > li { counter-increment: pt; position: relative; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--muted); border-radius: .9rem; padding: .9rem 1rem .9rem 3rem; margin: 0; }
 .point-cards > li::before { content: counter(pt); position: absolute; left: .9rem; top: .9rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--bg); color: var(--text); font-size: .8rem; font-weight: 700; display: grid; place-items: center; }
-.point-cards > li.sev-1 { border-left-color: #f5c542; }
-.point-cards > li.sev-2 { border-left-color: #ff9f43; }
+.point-cards > li.sev-1 { border-left-color: var(--muted); }
+.point-cards > li.sev-2 { border-left-color: var(--accent); }
 .point-cards > li.sev-3 { border-left-color: var(--danger); }
 .point-cards p { margin: .35rem 0 0; }
 .point-cards .muted span + span::before { content: " · "; }
