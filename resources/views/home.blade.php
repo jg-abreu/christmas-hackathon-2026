@@ -95,6 +95,12 @@
     </section>
 
     <section class="band-dark closing" aria-labelledby="closing-title">
+        <svg class="closing-lamp" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
+            <path d="M60 0v34" stroke="#a3a8b8" stroke-width="5" stroke-linecap="round"/>
+            <path d="M38 34h44l-6 14H44z" fill="#a3a8b8"/>
+            <ellipse class="closing-bulb" cx="60" cy="50" rx="13" ry="4" fill="#f5c542"/>
+        </svg>
+        <div class="closing-light" aria-hidden="true"></div>
         <div class="wrap center">
             <h2 id="closing-title" class="display reveal">
                 <span class="line">A sua rua pode</span>

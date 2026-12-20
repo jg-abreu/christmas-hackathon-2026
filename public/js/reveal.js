@@ -20,4 +20,13 @@
         if (index > 0) el.style.setProperty('--delay', Math.min(index, 6) * 0.08 + 's');
         observer.observe(el);
     });
+
+    // Touch screens have no hover, so the closing street light turns on when it scrolls into view.
+    var closing = document.querySelector('.closing');
+    if (closing && window.matchMedia('(hover: none)').matches) {
+        var lamp = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) { closing.classList.toggle('is-lit', entry.isIntersecting); });
+        }, { threshold: 0.5 });
+        lamp.observe(closing);
+    }
 })();

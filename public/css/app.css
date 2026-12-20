@@ -213,7 +213,36 @@ main.home { max-width: none; padding: 0; }
 .ticks li { position: relative; padding-left: 2.1rem; color: var(--ink); font-size: 1.05rem; }
 .ticks li::before { content: "✓"; position: absolute; left: 0; top: -.05rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); color: var(--accent); display: grid; place-items: center; font-size: .8rem; font-weight: 800; }
 
-.closing { background: radial-gradient(60rem 30rem at 50% 120%, rgba(245, 197, 66, .18), transparent 70%), var(--bg); }
+/* Closing call: a street light that is out and only turns on while the button is hovered or focused
+   (on touch screens, when the section scrolls into view). */
+.home section.closing { position: relative; overflow: hidden; padding-top: 7.5rem; isolation: isolate; }
+.closing .wrap { position: relative; z-index: 1; }
+.closing-lamp { position: absolute; top: 0; left: 50%; width: 120px; margin-left: -60px; z-index: 1; }
+.closing-bulb { opacity: .12; transition: opacity .5s ease; }
+.closing-light {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+        conic-gradient(from 160deg at 50% 50px, transparent 0deg, rgba(245, 197, 66, .22) 12deg, rgba(245, 197, 66, .22) 28deg, transparent 40deg),
+        radial-gradient(48rem 26rem at 50% 50px, rgba(245, 197, 66, .30), transparent 65%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent);
+    opacity: 0;
+    transform-origin: 50% 0;
+    transform: scaleY(.6);
+    transition: opacity 1.2s ease, transform 1.2s var(--ease-out);
+}
+.closing:has(.button:hover, .button:focus-visible) .closing-bulb,
+.closing.is-lit .closing-bulb { opacity: 1; }
+.closing:has(.button:hover, .button:focus-visible) .closing-light,
+.closing.is-lit .closing-light { opacity: 1; transform: none; }
+.closing .button.primary:hover, .closing .button.primary:focus-visible { box-shadow: 0 0 60px -6px rgba(245, 197, 66, .8); }
+@media (prefers-reduced-motion: no-preference) {
+    .closing:has(.button:hover, .button:focus-visible) .closing-bulb { animation: flicker .6s steps(1) 1; }
+}
+@keyframes flicker { 0% { opacity: .2; } 20% { opacity: 1; } 35% { opacity: .3; } 55%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .closing-light, .closing-bulb { transition-duration: .01s; }
+}
 
 @media (min-width: 48rem) {
     .hero { padding: 4rem 0 5.5rem; }
