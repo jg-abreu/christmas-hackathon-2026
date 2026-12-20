@@ -27,9 +27,7 @@
 <footer class="site-footer">
     <div class="footer-grid">
         <p class="footer-brand"><img src="{{ asset('logo.svg') }}" alt="" width="28" height="28"> Auditoria Noturna</p>
-        <p>Em grupo ou no seu trajeto, não pare nem mude o caminho por causa do aplicativo. Ele guarda só as
-            marcações, sem nomes, contas ou fotos.</p>
-        <p>Método adaptado da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).
+        <p>Método da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).
             <a href="https://github.com/jg-abreu/christmas-hackathon-2026">Código-fonte</a></p>
     </div>
 </footer>

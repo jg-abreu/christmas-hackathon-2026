@@ -5,7 +5,7 @@
     <header class="page-head">
         <p class="eyebrow">Passo 3 de 3 · última etapa</p>
         <h1 class="display"><span class="line">Antes de concluir,</span><span class="line accent">como foi a rua?</span></h1>
-        <p class="lead">Uma pergunta para cada item da lista, mesmo os que não tiveram marcação. Responda pelo que o grupo sentiu no caminho.</p>
+        <p class="lead">Uma pergunta por item, mesmo sem marcação.</p>
     </header>
     <div class="form-card stack">
         <form action="{{ route('audits.finish', $audit) }}" method="post" class="stack mark-form">
@@ -29,11 +29,10 @@
                 </div>
             @endforeach
 
-            <div class="mark-step" data-step="Concluir">
+            <div class="mark-step" data-step="Concluir" data-label="Tudo pronto">
                 <p><strong>{{ $audit->area_name }}</strong> tem
                     <strong>{{ $audit->points_count }} {{ $audit->points_count === 1 ? 'marcação' : 'marcações' }}</strong>.</p>
-                <p>Depois de concluir, não dá mais para fazer nem apagar marcações. O relatório sai na hora, com a nota e os
-                    pedidos à prefeitura, e quem tiver o link da auditoria passa a ver as marcações.</p>
+                <p class="muted">Depois de concluir, as marcações não mudam mais.</p>
                 <button type="submit" class="button primary pill wide">Concluir auditoria <span aria-hidden="true">→</span></button>
             </div>
         </form>
