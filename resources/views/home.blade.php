@@ -1,20 +1,110 @@
 @extends('layouts.app')
 @section('title', 'Início')
+@section('main-class', 'home')
 @section('content')
-    <section class="intro">
-        <h1>Caminhe pela rua à noite e transforme o que encontrar em pedidos à prefeitura.</h1>
-        <p>Rua escura, esquina cega, ponto de ônibus isolado: marque cada problema no celular, numa caminhada em grupo
-            ou no trajeto que você já faz. No fim, o app calcula uma nota para a área e escreve o pedido para cada
-            órgão responsável. Meses depois, refaça a auditoria e veja o que mudou.</p>
-        <a href="{{ route('audits.create') }}" class="button primary">Nova auditoria</a>
-        @if (\App\Support\Demo::enabled() && \App\Support\Demo::entry())
-            <a href="{{ route('demo') }}" class="button">Ver um exemplo (dados fictícios)</a>
-        @endif
+    @php($demo = \App\Support\Demo::enabled() && \App\Support\Demo::entry())
+
+    <section class="hero band-dark" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+            <div class="hero-copy">
+                <h1 id="hero-title" class="display">
+                    <span class="line">Caminhe pela rua à noite.</span>
+                    <span class="line accent">Transforme o medo em pedido.</span>
+                </h1>
+                <p class="lead">Rua escura, esquina cega, ponto de ônibus isolado: marque cada problema no celular, em
+                    grupo ou no trajeto que você já faz. O app dá uma nota para a área e escreve o pedido para cada
+                    órgão da prefeitura.</p>
+                <div class="actions">
+                    <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
+                    @if ($demo)
+                        <a href="{{ route('demo') }}" class="button pill ghost">Ver um exemplo (dados fictícios)</a>
+                    @endif
+                </div>
+                <ul class="badges">
+                    <li>Sem conta e sem nome</li>
+                    <li>Funciona no celular</li>
+                </ul>
+            </div>
+            @include('partials.hero-street')
+        </div>
     </section>
 
-    <section>
-        <h2>Privacidade</h2>
-        <p>As auditorias não ficam listadas em lugar nenhum. Só quem tem o link vê, e só quem tem o link de edição
-            muda alguma coisa. Os pontos aparecem depois que a caminhada é concluída, nunca durante.</p>
+    <section class="band-light" aria-labelledby="how-title">
+        <div class="wrap">
+            <h2 id="how-title" class="display reveal">
+                <span class="line">Três passos,</span>
+                <span class="line accent">da calçada à prefeitura</span>
+            </h2>
+            <ol class="steps">
+                <li class="step reveal">
+                    <span class="step-n" aria-hidden="true">1</span>
+                    <h3>Caminhe e marque</h3>
+                    <p>Em cada ponto que incomoda, escolha o item do checklist, a gravidade e escreva uma nota curta. A
+                        localização vem do celular ou de uma referência digitada.</p>
+                </li>
+                <li class="step reveal">
+                    <span class="step-n" aria-hidden="true">2</span>
+                    <h3>Receba a nota e os pedidos</h3>
+                    <p>Ao concluir, o app calcula uma nota de 0 a 100 por item e para a área, e escreve um pedido para
+                        cada órgão responsável, pronto para colar no 1746.</p>
+                </li>
+                <li class="step reveal">
+                    <span class="step-n" aria-hidden="true">3</span>
+                    <h3>Refaça e compare</h3>
+                    <p>Meses depois, refaça a caminhada na mesma área. O relatório mostra o antes e o depois e o que
+                        apareceu de novo.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="band-dark" aria-labelledby="checklist-title">
+        <div class="wrap">
+            <h2 id="checklist-title" class="display reveal">
+                <span class="line">O que você observa</span>
+                <span class="line accent">no caminho</span>
+            </h2>
+            <p class="lead center reveal">Os itens vêm da auditoria de segurança das mulheres, criada em Toronto e
+                usada pela ONU-Habitat em cidades do mundo todo.</p>
+            <ul class="checklist-grid">
+                @foreach (config('checklist.categories') as $category)
+                    <li class="check-card reveal">
+                        <h3>{{ $category['name'] }}</h3>
+                        <p>{{ $category['question'] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    <section class="band-light" aria-labelledby="privacy-title">
+        <div class="wrap split">
+            <h2 id="privacy-title" class="display reveal">
+                <span class="line">Feito para não</span>
+                <span class="line accent">expor ninguém</span>
+            </h2>
+            <ul class="ticks reveal">
+                <li>Nenhuma conta, nome ou foto. Só os pontos que o grupo decide marcar.</li>
+                <li>As auditorias não ficam listadas em lugar nenhum. Só quem tem o link vê.</li>
+                <li>Os pontos aparecem depois que a caminhada termina, nunca durante.</li>
+                <li>Notas com CPF, telefone, e-mail ou placa são recusadas.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="band-dark closing" aria-labelledby="closing-title">
+        <div class="wrap center">
+            <h2 id="closing-title" class="display reveal">
+                <span class="line">A sua rua pode</span>
+                <span class="line accent">ficar mais clara</span>
+            </h2>
+            <div class="actions center reveal">
+                <a href="{{ route('audits.create') }}" class="button primary pill">Começar uma auditoria <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/reveal.js') }}" defer></script>
+@endpush
