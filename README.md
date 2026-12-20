@@ -65,6 +65,7 @@ The rules allow AI, libraries and templates as long as they're declared, so here
 - **AI:** I built this with Claude Code (Anthropic's Claude Opus model) as a pair programmer. Claude proposed a shortlist of ideas and I picked this one. I wrote the scope rules and made the calls recorded in [docs/decisions.md](docs/decisions.md): what's in and out, the stack change, privacy, the anti-abuse rules. Claude wrote most of the code, the tests and first drafts of the docs. I reviewed and merged every pull request myself, and the commits are under my name.
 - **Template:** the app started from the official Laravel 13 application skeleton.
 - **Libraries:** Laravel and its default packages (see [composer.json](composer.json)), and Leaflet, copied into `public/vendor/leaflet`.
+- **Font:** Inter Tight by The Inter Project Authors, under the SIL Open Font License ([public/fonts/OFL.txt](public/fonts/OFL.txt)), served from `public/fonts`.
 - Nothing here comes from a project of mine started before 16/12. I began on 17/12 in Spring Boot and moved to Laravel on 18/12 (see the decisions log).
 
 ## Running and testing
