@@ -44,18 +44,21 @@ final class Demo
                 ['help', 2, 'Nenhum comércio aberto depois das 20h'],
                 ['transport', 2, 'Ponto de ônibus sem cobertura nem luz'],
                 ['maintenance', 1, 'Calçada quebrada no nº 60 (fictício)'],
-            ]);
+            ], ['lighting' => 3, 'people' => 3, 'help' => 2, 'signs' => 1, 'transport' => 3, 'maintenance' => 2]);
 
             return self::audit('2026-12-17 20:30', 3, $first, [
                 ['lighting', 1, 'Trecho escuro entre os nº 30 e 50 (fictícios)'],
                 ['lighting', 2, 'Muro alto sem janelas no nº 40 (fictício)'],
                 ['help', 2, 'Nenhum comércio aberto depois das 20h'],
-            ]);
+            ], ['lighting' => 2, 'people' => 3, 'help' => 2, 'signs' => 1, 'transport' => 1, 'maintenance' => 1]);
         });
     }
 
-    /** @param  list<array{0: string, 1: int, 2: string}>  $points */
-    private static function audit(string $walkedAt, int $participants, ?Audit $previous, array $points): Audit
+    /**
+     * @param  list<array{0: string, 1: int, 2: string}>  $points
+     * @param  array<string, int>  $ratings
+     */
+    private static function audit(string $walkedAt, int $participants, ?Audit $previous, array $points, array $ratings): Audit
     {
         [$audit] = Audit::start([
             'area_name' => self::AREA,
@@ -69,7 +72,7 @@ final class Demo
         foreach ($points as [$category, $severity, $reference]) {
             $audit->addPoint(['category' => $category, 'severity' => $severity, 'reference' => $reference]);
         }
-        $audit->finish();
+        $audit->finish($ratings);
 
         return $audit;
     }
