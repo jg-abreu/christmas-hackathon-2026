@@ -97,13 +97,27 @@ class AuditController extends Controller
             return redirect()->route('audits.show', $audit);
         }
 
-        return view('audits.finish', ['audit' => $audit->loadCount('points')]);
+        return view('audits.finish', ['audit' => $audit->loadCount('points'), 'checklist' => $this->checklist]);
     }
 
     public function finish(Request $request, Audit $audit): RedirectResponse
     {
         $this->requireKey($request, $audit);
-        $audit->finish();
+        if ($audit->isFinished()) {
+            return redirect()->route('audits.show', $audit);
+        }
+
+        // Every checklist item gets an answer, so an item nobody marked isn't
+        // mistaken for one the group found fine.
+        $rules = [];
+        $messages = [];
+        foreach ($this->checklist->ratings() as $id => $rating) {
+            $rules["ratings.$id"] = ['required', 'integer', 'in:1,2,3'];
+            $messages["ratings.$id.required"] = 'Responda: '.$rating['question'];
+            $messages["ratings.$id.integer"] = $messages["ratings.$id.in"] = 'Escolha uma das três respostas.';
+        }
+        $ratings = $request->validate($rules, $messages)['ratings'] ?? [];
+        $audit->finish(array_map('intval', $ratings) ?: null);
 
         return redirect()->route('audits.show', $audit);
     }

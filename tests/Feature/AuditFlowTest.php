@@ -45,7 +45,8 @@ class AuditFlowTest extends TestCase
             ->assertOk()->assertSee('2 marcações');
         $this->assertFalse($audit->fresh()->isFinished());
 
-        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.finish', $audit))->assertRedirect();
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.finish', $audit), ['ratings' => RatingsTest::all(2)])->assertRedirect();
         $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.publish', $audit))->assertRedirect();
 
         $audit->refresh();

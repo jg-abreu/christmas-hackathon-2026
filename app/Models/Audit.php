@@ -17,6 +17,7 @@ use LogicException;
  *
  * @property string $id
  * @property string $area_name
+ * @property array<string, int>|null $ratings
  * @property \Illuminate\Support\Carbon $walked_at
  * @property string $walk_type
  * @property int $participants
@@ -51,6 +52,7 @@ class Audit extends Model
             'finished_at' => 'datetime',
             'published_at' => 'datetime',
             'participants' => 'integer',
+            'ratings' => 'array',
             'is_demo' => 'boolean',
         ];
     }
@@ -91,6 +93,14 @@ class Audit extends Model
     public function isFinished(): bool
     {
         return $this->finished_at !== null;
+    }
+
+    /** How the group rated a checklist item at the end of the walk, or null if it wasn't asked. */
+    public function rating(string $category): ?int
+    {
+        $value = $this->ratings[$category] ?? null;
+
+        return $value === null ? null : (int) $value;
     }
 
     public function isPublished(): bool
@@ -146,9 +156,11 @@ class Audit extends Model
         $this->points()->whereKey($pointId)->delete();
     }
 
-    public function finish(): void
+    /** @param  array<string, int>|null  $ratings  category id => 1 (fine) to 3 (bad) */
+    public function finish(?array $ratings = null): void
     {
         if (! $this->isFinished()) {
+            $this->ratings = $ratings;
             $this->finished_at = now();
             $this->save();
         }

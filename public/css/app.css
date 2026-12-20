@@ -509,3 +509,18 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 .earlier-audits.notice { display: grid; gap: .6rem; border-radius: .8rem; padding: .9rem 1rem; }
 .earlier-audits p { margin: 0; }
 .earlier-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+
+/* End-of-walk rating, one checklist item per screen */
+.rating-item { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .9rem; font-weight: 600; margin-bottom: .35rem; }
+.rating-item .cat-icon { width: 22px; height: 22px; color: var(--accent); }
+.mark-form legend:has(.rating-item) { display: grid; }
+.segmented.rating { grid-template-columns: 1fr; }
+.segmented.rating .seg { flex-direction: row; justify-content: flex-start; text-align: left; padding: .9rem 1rem; }
+.felt { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--muted); }
+.felt-change { font-size: .85rem; }
+.felt-change.up { color: #7ee0a1; }
+.felt-change.down { color: var(--danger); }
+@media print { .felt-change.up, .felt-change.down { color: inherit; } }
+.felt-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .4rem; }
+.felt-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; border-bottom: 1px solid var(--border); padding: .45rem 0; }
+.felt-list li > span:first-child { font-weight: 600; }

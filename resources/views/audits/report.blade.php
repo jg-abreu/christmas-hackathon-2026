@@ -41,6 +41,7 @@
                 <strong>{{ Score::format($comparison->after->overall) }}</strong>
                 <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ Score::format($comparison->overallChange()) }})</span></p>
             <table class="scores">
+                @php($feltBoth = $comparison->previous->ratings && $audit->ratings)
                 <thead><tr><th scope="col">Critério</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Mudança</th></tr></thead>
                 <tbody>
                 @foreach ($comparison->criteria as $c)
@@ -53,6 +54,17 @@
                 @endforeach
                 </tbody>
             </table>
+            @if ($feltBoth)
+                <h3>O que o grupo achou</h3>
+                <ul class="felt-list">
+                    @foreach ($comparison->criteria as $c)
+                        @php($was = $comparison->previous->rating($c['id']))
+                        @php($now = $audit->rating($c['id']))
+                        <li><span>{{ $c['name'] }}</span>
+                            <span class="felt-change {{ $was && $now ? ($now < $was ? 'up' : ($now > $was ? 'down' : '')) : '' }}">{{ $checklist->ratingLabel($c['id'], $was) ?? '–' }} → {{ $checklist->ratingLabel($c['id'], $now) ?? '–' }}</span></li>
+                    @endforeach
+                </ul>
+            @endif
             @if ($comparison->previous->points->isEmpty())
                 <p class="muted">A auditoria anterior não tinha marcações.</p>
             @else
@@ -83,11 +95,15 @@
                     <span class="criterion-score"><strong>{{ Score::format($c['score']) }}</strong><span class="sr-only"> de 10</span></span>
                     <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] * 10 }}%"></span></span>
                     <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhum problema' : $c['problems'].' '.($c['problems'] === 1 ? 'problema' : 'problemas') }}</span>
+                    @if ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
+                        <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>O grupo achou: <strong>{{ $felt }}</strong></span>
+                    @endif
                 </li>
             @endforeach
         </ul>
         <p class="muted">Cada critério começa em 10 e perde 1, 2 ou 3,5 pontos por problema, conforme a gravidade
-            (1, 2 ou 3). A nota geral é a média dos critérios.</p>
+            (1, 2 ou 3). A nota geral é a média dos critérios.
+            @if ($audit->ratings) "O grupo achou" é a resposta que o grupo deu para cada item ao concluir. Ela não entra na nota. @endif</p>
     </section>
 
     @if (count($requests) > 0)

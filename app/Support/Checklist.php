@@ -38,6 +38,22 @@ final class Checklist
         return $this->categories;
     }
 
+    /**
+     * The end-of-walk question for each category that has one.
+     *
+     * @return array<string, array{question: string, answers: array<int, string>}>
+     */
+    public function ratings(): array
+    {
+        return array_filter(array_map(fn (array $c) => $c['rating'] ?? null, $this->categories));
+    }
+
+    /** The wording of a rating answer for a category, or null if there is none. */
+    public function ratingLabel(string $category, ?int $value): ?string
+    {
+        return $value === null ? null : ($this->categories[$category]['rating']['answers'][$value] ?? null);
+    }
+
     /** @return array<string, array{name: string, channel: string}> */
     public function bodies(): array
     {
