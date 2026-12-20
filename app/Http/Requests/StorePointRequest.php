@@ -36,12 +36,12 @@ class StorePointRequest extends FormRequest
                 $audit = $this->route('audit');
                 if ($audit->points()->count() >= Audit::MAX_POINTS) {
                     $validator->errors()->add('limit', 'Esta auditoria já tem '.Audit::MAX_POINTS
-                        .' pontos, o máximo para uma caminhada. Conclua esta e comece outra para o resto da área.');
+                        .' pontos, o limite por caminhada. Conclua esta e comece outra para o resto da área.');
                 }
                 if ($hasCoordinates && ! $validator->errors()->has('latitude')
                     && ! $audit->isNearOtherPoints((float) $this->input('latitude'), (float) $this->input('longitude'))) {
-                    $validator->errors()->add('latitude', 'Este ponto está a mais de 2 km dos outros pontos da caminhada. '
-                        .'Confira a localização ou escreva uma referência no lugar.');
+                    $validator->errors()->add('latitude', 'Este ponto está a mais de 2 km dos outros da caminhada. '
+                        .'Confira a localização ou escreva uma referência.');
                 }
             },
         ];

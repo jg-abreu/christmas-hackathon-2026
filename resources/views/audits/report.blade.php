@@ -60,8 +60,8 @@
                 @if ($comparison->notFoundAgain->isNotEmpty())
                     <h3>Não encontrados desta vez</h3>
                     <p class="muted">Ninguém marcou de novo estes pontos, no mesmo critério e a até
-                        {{ \App\Reports\Comparison::MATCH_METERS }} metros ou com a mesma referência. Podem ter sido
-                        resolvidos: vale confirmar no local antes de dar o pedido como atendido.</p>
+                        {{ \App\Reports\Comparison::MATCH_METERS }} metros ou com a mesma referência. Talvez tenham sido
+                        resolvidos. Confira no local antes de dar o pedido como atendido.</p>
                     <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
                             <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
@@ -92,8 +92,8 @@
     @if (count($requests) > 0)
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
-            <p class="muted no-print">Um pedido por órgão responsável. Copie e envie pelo canal indicado. O app não
-                envia nada sozinho.</p>
+            <p class="muted no-print">Há um pedido para cada órgão responsável. Copie o texto e envie pelo canal
+                indicado: o app não manda nada sozinho.</p>
             @foreach ($requests as $i => $r)
                 <article class="card request">
                     <header class="request-head">
@@ -132,8 +132,8 @@
             @php($n = $audit->points->count())
             <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'ponto' : 'pontos' }} {{ $confirmation->count() === 1 ? 'confirmado' : 'confirmados' }}.
                 Um ponto é confirmado quando outra auditoria concluída marcou o mesmo problema no mesmo lugar (até
-                {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Só contam a
-                auditoria refeita, as que refazem esta e as publicadas.</p>
+                {{ \App\Reports\Confirmation::CONFIRM_METERS }} metros, ou com a mesma referência numa reauditoria). Valem a
+                auditoria anterior desta área, as que refizeram esta e as auditorias publicadas.</p>
         @endif
         <ol class="points point-cards">
             @foreach ($audit->points as $p)

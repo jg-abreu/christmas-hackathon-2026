@@ -14,15 +14,15 @@
     @if ($canEdit && $editLink)
         <section class="card edit-link">
             <h2>Link de edição</h2>
-            <p>Mande este link só para quem está caminhando com você. Quem abrir consegue marcar e apagar pontos.
-                Guarde: sem ele não dá para mexer na auditoria em outro celular.</p>
+            <p>Mande este link só para quem está caminhando com você: quem abrir pode marcar e apagar pontos.
+                Guarde o link, porque sem ele você não consegue mexer na auditoria em outro celular.</p>
             <input type="text" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
         </section>
     @endif
 
     @if (! $canEdit && ! $audit->isFinished())
         <section class="card">
-            <p>Esta auditoria está em andamento. Os pontos aparecem quando a caminhada for concluída.</p>
+            <p>A caminhada ainda não terminou. Os pontos aparecem aqui quando o grupo concluir a auditoria.</p>
         </section>
     @endif
 
@@ -124,8 +124,8 @@
             @elseif ($canEdit)
                 <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
                     @csrf
-                    <p class="muted">Publicar deixa os pontos desta auditoria disponíveis para sistemas da prefeitura
-                        (padrão Open311), com a localização arredondada em cerca de 100 metros e sem as observações.</p>
+                    <p class="muted">Ao publicar, os pontos desta auditoria ficam disponíveis para sistemas da prefeitura
+                        no padrão Open311, sem as observações e com a localização arredondada em uns 100 metros.</p>
                     <button type="submit" class="button pill ghost">Publicar auditoria</button>
                 </form>
             @endif

@@ -15,7 +15,7 @@
     }
 
     button.addEventListener('click', function () {
-        status.textContent = 'Buscando localização...';
+        status.textContent = 'Buscando a localização…';
         navigator.geolocation.getCurrentPosition(
             function (position) {
                 lat.value = position.coords.latitude.toFixed(6);
@@ -24,7 +24,7 @@
                     + Math.round(position.coords.accuracy) + ' m).';
             },
             function () {
-                status.textContent = 'Não foi possível obter a localização. Escreva uma referência.';
+                status.textContent = 'Não deu para pegar a localização. Escreva uma referência.';
             },
             {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}
         );

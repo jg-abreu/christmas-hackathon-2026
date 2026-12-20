@@ -8,12 +8,12 @@
         <div class="wrap hero-grid">
             <div class="hero-copy">
                 <h1 id="hero-title" class="display">
-                    <span class="line">Caminhe pela rua à noite.</span>
-                    <span class="line accent">Transforme o medo em pedido.</span>
+                    <span class="line">Anote o que dá medo na sua rua.</span>
+                    <span class="line accent">Saia com o pedido pronto.</span>
                 </h1>
-                <p class="lead">Rua escura, esquina cega, ponto de ônibus isolado: marque cada problema no celular, em
-                    grupo ou no trajeto que você já faz. O app transforma os pontos em uma nota para a área e em
-                    pedidos prontos para a prefeitura.</p>
+                <p class="lead">Caminhe em grupo ou no trajeto que você já faz e marque no celular cada lugar que
+                    preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o app dá uma nota para a área
+                    e escreve os pedidos para a prefeitura.</p>
                 <div class="actions">
                     <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
                     @if ($demo)
@@ -32,27 +32,26 @@
     <section class="band-light" aria-labelledby="how-title">
         <div class="wrap">
             <h2 id="how-title" class="display reveal">
-                <span class="line">Três passos,</span>
-                <span class="line accent">da calçada à prefeitura</span>
+                <span class="line">Como funciona,</span>
+                <span class="line accent">em três passos</span>
             </h2>
             <ol class="steps">
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">1</span>
                     <h3>Caminhe e marque</h3>
-                    <p>Em cada ponto que incomoda, escolha o item do checklist e a gravidade. A localização vem do
-                        celular ou de uma referência digitada.</p>
+                    <p>Em cada lugar que incomoda, escolha o item do checklist e a gravidade. A localização vem do
+                        celular, ou você escreve uma referência.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
                     <h3>Receba a nota e os pedidos</h3>
-                    <p>Ao concluir, cada item e a área ganham uma nota de 0 a 100, e cada órgão responsável ganha um
-                        pedido pronto para colar no 1746.</p>
+                    <p>Ao concluir, você recebe uma nota de 0 a 100 para a área e para cada item, e um pedido para
+                        cada órgão responsável, pronto para colar no 1746.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
                     <h3>Refaça e compare</h3>
-                    <p>Meses depois, caminhe de novo pela mesma área. O relatório mostra o antes e o depois de cada
-                        item.</p>
+                    <p>Meses depois, faça a mesma caminhada. O relatório compara as duas, item por item.</p>
                 </li>
             </ol>
         </div>
@@ -64,8 +63,8 @@
                 <span class="line">O que você observa</span>
                 <span class="line accent">no caminho</span>
             </h2>
-            <p class="lead center reveal">Os itens vêm da auditoria de segurança das mulheres, criada em Toronto e
-                usada pela ONU-Habitat em cidades do mundo todo.</p>
+            <p class="lead center reveal">Os itens vêm da auditoria de segurança das mulheres, criada em Toronto em
+                1989 e usada pela ONU-Habitat e pela ONU Mulheres em várias cidades.</p>
             <ul class="checklist-grid">
                 @foreach (config('checklist.categories') as $key => $category)
                     <li class="reveal">
@@ -97,10 +96,10 @@
                 <span class="line accent">expor ninguém</span>
             </h2>
             <ul class="ticks privacy-card reveal">
-                <li>Nenhuma conta, nome ou foto. Só os pontos que o grupo decide marcar.</li>
-                <li>As auditorias não ficam listadas em lugar nenhum. Só quem tem o link vê.</li>
-                <li>Os pontos aparecem depois que a caminhada termina, nunca durante.</li>
-                <li>Notas com CPF, telefone, e-mail ou placa são recusadas.</li>
+                <li>O app não pede conta, nome nem foto. Guarda só os pontos que o grupo marca.</li>
+                <li>As auditorias não aparecem em nenhuma lista. Só vê quem tem o link.</li>
+                <li>Quem tem o link só vê os pontos depois que a caminhada termina.</li>
+                <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>
             </ul>
         </div>
     </section>
