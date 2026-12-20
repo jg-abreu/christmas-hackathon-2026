@@ -1,4 +1,5 @@
-# Deploys to the HostGator shared plan over SSH. Runs only when started by hand
+# Deploys to the HostGator shared plan over SSH. Runs by itself after CI passes
+# on a push to main (a merged PR), and can still be started by hand
 # (Actions > Deploy > Run workflow).
 #
 # Repository secrets:
@@ -19,14 +20,26 @@ name: Deploy
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 
 concurrency: deploy
 
 jobs:
   deploy:
+    # After CI, deploy only a green run from a push to main, never a PR run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit CI tested, not whatever main points to by now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'

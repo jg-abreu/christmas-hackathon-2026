@@ -126,7 +126,7 @@ The limiter keys on a hash of the IP made with `APP_KEY` and no IP is stored wit
 
 ### Deploying to HostGator
 
-The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs only when started by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, and runs [release.sh](.github/scripts/release.sh) on the server: migrations, `optimize`, the demo data and the backup cron job. `.env` and `storage/` stay where they are between deploys.
+The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs by itself after CI passes on main, so every merged PR goes live, and I can still start it by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, and runs [release.sh](.github/scripts/release.sh) on the server: migrations, `optimize`, the demo data and the backup cron job. `.env` and `storage/` stay where they are between deploys.
 
 It needs these repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (the private half of a key made only for deploys, with the public half authorized in cPanel under SSH Access) and `SSH_KNOWN_HOSTS` (the output of `ssh-keyscan -p 2222 <host>`). Plain `php` on the server is 8.3, so the workflow calls cPanel's PHP 8.4 at `/opt/cpanel/ea-php84/root/usr/bin/php`. The repository variable `PHP_BIN` overrides that path.
 
