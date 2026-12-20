@@ -32,7 +32,8 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 ## Features
 
 - Create an audit with no account and no names: the area (with street suggestions for Rio as you type), the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
-- Mark points during the walk with the phone's location or a typed reference, a checklist category, a severity from 1 to 3 and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
+- If the street already has a published audit, the form says so and offers to compare the new walk with it. The street name doesn't have to match exactly: "henrique costa" finds "Rua Professor Henrique Costa".
+- Mark points during the walk, one question per screen so it's quick on a phone at night: the checklist category, a severity from 1 to 3, the phone's location or a typed reference, and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
 - Finish the walk and get a score from 0 to 10 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
 - Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
 - Points marked by more than one audit are tagged "confirmado".
@@ -43,9 +44,9 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 - A fictitious example ("Ver um exemplo") so reviewers can see a finished report without walking anywhere.
 - Daily database backup on the server.
 
-| Home | Marking points | Report |
-| --- | --- | --- |
-| ![Home page](docs/images/01-home.png) | ![An audit in progress](docs/images/03-marking-points.png) | ![Report with before and after, requests and map](docs/images/04-report.png) |
+| Home | New audit | Marking points | Report |
+| --- | --- | --- | --- |
+| ![Home page](docs/images/01-home.png) | ![New audit form with street suggestions](docs/images/02-new-audit.png) | ![An audit in progress, one question per screen](docs/images/03-marking-points.png) | ![Report with the score, the score per criterion and the requests](docs/images/04-report.png) |
 
 All the screenshots use made-up data. More in [docs/images](docs/images).
 
@@ -53,7 +54,7 @@ All the screenshots use made-up data. More in [docs/images](docs/images).
 
 - PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
 - MySQL in production, SQLite in development and tests
-- PHPUnit 12: 97 tests, run by GitHub Actions on SQLite and on MySQL 8
+- PHPUnit 12: 104 tests, run by GitHub Actions on SQLite and on MySQL 8
 - Leaflet 1.9.4 with OpenStreetMap tiles
 - Street suggestions from Photon by komoot (OpenStreetMap data, ODbL), called by the server
 - GitHub Actions for CI and for the deploy over SSH
