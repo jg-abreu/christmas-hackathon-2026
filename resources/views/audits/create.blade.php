@@ -46,6 +46,9 @@
                 @error('area_name')<small class="error">{{ $message }}</small>@enderror
             </label>
         </div>
+        @unless ($previous)
+            <div class="earlier-audits" data-earlier-url="{{ route('audits.earlier') }}" aria-live="polite"></div>
+        @endunless
 
         <label>Data e hora da caminhada <small class="hint">Já vem com agora. Ajuste se for caminhar mais tarde.</small>
             <input type="datetime-local" name="walked_at" required value="{{ old('walked_at', now()->format('Y-m-d\TH:i')) }}"
@@ -68,4 +71,5 @@
 
 @push('scripts')
     <script src="{{ asset('js/streets.js') }}" defer></script>
+    <script src="{{ asset('js/earlier-audits.js') }}" defer></script>
 @endpush

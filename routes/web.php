@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditController;
+use App\Http\Controllers\EarlierAuditController;
 use App\Http\Controllers\Open311Controller;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StreetController;
@@ -10,6 +11,8 @@ Route::get('/', [AuditController::class, 'home'])->name('home');
 Route::get('/demo', [ReportController::class, 'demo'])->name('demo');
 
 Route::get('/audits/new', [AuditController::class, 'create'])->name('audits.create');
+// Published audits of the same street, for the "compare with the last walk" hint.
+Route::get('/audits/earlier', [EarlierAuditController::class, 'index'])->middleware('throttle:streets')->name('audits.earlier');
 Route::get('/streets', [StreetController::class, 'index'])->middleware('throttle:streets')->name('streets.index');
 Route::post('/audits', [AuditController::class, 'store'])->middleware('throttle:audits')->name('audits.store');
 

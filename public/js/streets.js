@@ -73,6 +73,7 @@
     var street = options[index];
     if (!street) return;
     input.value = street.label;
+    input.dispatchEvent(new Event('change'));
     close();
     say(street.label + ' escolhida. Pode completar com o trecho.');
     input.focus();
