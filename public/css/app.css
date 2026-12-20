@@ -26,7 +26,8 @@ main, .site-header, .site-footer {
 }
 
 .site-header { border-bottom: 1px solid var(--border); }
-.brand { color: var(--accent); font-weight: 700; text-decoration: none; }
+.brand { color: var(--accent); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: .5rem; }
+.brand img { display: block; }
 .site-footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); margin-top: 2rem; }
 
 h1 { font-size: 1.5rem; line-height: 1.25; }
