@@ -302,3 +302,39 @@ main.home { max-width: none; padding: 0; }
 @keyframes fix { 0%, 40% { opacity: .08; } 44% { opacity: .7; } 46% { opacity: .15; } 50%, 85% { opacity: 1; } 100% { opacity: .08; } }
 
 .lamp-off .cone, .lamp-off .bulb { opacity: .08; }
+
+/* ---------- Form pages (new audit) ---------- */
+main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
+.page-head { margin-bottom: 1.75rem; }
+.page-head .display { text-align: left; font-size: clamp(2.2rem, 9vw, 3.4rem); margin-bottom: .75rem; }
+.eyebrow { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; margin: 0 0 .6rem; }
+.page-head .lead { margin: 0; }
+.form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.5rem; gap: 1.35rem; box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9); }
+.form-card label { font-weight: 600; gap: .45rem; }
+.form-card input[type=text], .form-card input[type=number], .form-card input[type=datetime-local] {
+    background: var(--bg); border-radius: .8rem; padding: .85rem 1rem; transition: border-color .25s ease, box-shadow .25s ease;
+}
+.form-card input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 197, 66, .25); outline: none; }
+.form-card .notice { border-radius: .8rem; }
+.choices { border: 0; padding: 0; margin: 0; gap: .75rem; }
+.choices legend { font-weight: 600; margin-bottom: .6rem; padding: 0; }
+.choices .choice {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem 1.1rem; cursor: pointer;
+    transition: border-color .5s ease, box-shadow .5s ease, transform .3s var(--ease-out);
+}
+.choices .choice:hover { border-color: rgba(245, 197, 66, .55); }
+.choices .choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 16px 36px -22px rgba(245, 197, 66, .5); }
+.choices .choice input { accent-color: var(--accent); }
+.choices .choice strong { font-size: 1.05rem; }
+.choices .choice small { font-weight: 400; margin-top: .2rem; }
+.safety-note { margin: 0; padding: .9rem 1rem; border-radius: .8rem; background: rgba(245, 197, 66, .08); border: 1px solid rgba(245, 197, 66, .25); color: var(--text); font-size: .95rem; }
+.form-card button[type=submit] { justify-self: start; font-size: 1.05rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .choices .choice:has(input:checked) { transform: scale(1.02); }
+    .form-page .page-head > * { animation: rise .7s var(--ease-out) both; }
+    .form-page .page-head > :nth-child(2) { animation-delay: .08s; }
+    .form-page .page-head > :nth-child(3) { animation-delay: .16s; }
+    .form-page .form-card { animation: rise .8s var(--ease-out) .2s both; }
+}
+.form-card > .error[role=alert] { margin: 0; padding: .85rem 1rem; border-radius: .8rem; background: rgba(255, 122, 107, .1); border: 1px solid rgba(255, 122, 107, .45); font-weight: 600; }
+.form-card label:has(.error) input { border-color: var(--danger); }
