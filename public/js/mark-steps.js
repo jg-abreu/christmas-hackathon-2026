@@ -98,8 +98,8 @@
       step.hidden = n !== i;
     });
     var name = steps[i].getAttribute('data-step');
-    label.textContent = 'Passo ' + (i + 1) + ' de ' + steps.length;
-    label.setAttribute('aria-label', 'Passo ' + (i + 1) + ' de ' + steps.length + ': ' + name);
+    label.textContent = 'Pergunta ' + (i + 1) + ' de ' + steps.length;
+    label.setAttribute('aria-label', 'Pergunta ' + (i + 1) + ' de ' + steps.length + ': ' + name);
     fill.style.width = ((i + 1) / steps.length * 100) + '%';
     if (!quiet) steps[i].focus({ preventScroll: true });
     if (!quiet) progress.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

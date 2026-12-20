@@ -63,6 +63,31 @@ class ScoreTest extends TestCase
         $this->assertSame(5.0, $score->overall);
     }
 
+    public function test_verdict_never_calls_an_avoided_place_a_minor_problem(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'nº 1']);
+
+        $score = Score::of($audit->load('points'), $this->checklist);
+
+        // 6.5 and 10 average to 8.3, which alone would read "Poucos problemas".
+        $this->assertSame(8.3, $score->overall);
+        $this->assertSame('1 lugar marcado como "Evito passar". Comece os pedidos por ele.', $score->verdict());
+        $this->assertSame('lighting', $score->worst()['id']);
+    }
+
+    public function test_verdict_without_problems_or_without_avoided_places(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $empty = Score::of($audit->load('points'), $this->checklist);
+        $this->assertSame('Nenhum problema marcado no caminho.', $empty->verdict());
+        $this->assertNull($empty->worst());
+
+        $audit->addPoint(['category' => 'maintenance', 'severity' => 1, 'reference' => 'nº 2']);
+        $minor = Score::of($audit->load('points'), $this->checklist);
+        $this->assertSame('Poucos problemas no caminho.', $minor->verdict());
+    }
+
     public function test_scores_are_written_the_brazilian_way(): void
     {
         $this->assertSame('9,5', Score::format(9.5));

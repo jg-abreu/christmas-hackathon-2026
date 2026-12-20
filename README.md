@@ -55,7 +55,7 @@ All the screenshots use made-up data. More in [docs/images](docs/images).
 
 - PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
 - MySQL in production, SQLite in development and tests
-- PHPUnit 12: 110 tests, run by GitHub Actions on SQLite and on MySQL 8
+- PHPUnit 12: 112 tests, run by GitHub Actions on SQLite and on MySQL 8
 - Leaflet 1.9.4 with OpenStreetMap tiles
 - Street suggestions from Photon by komoot (OpenStreetMap data, ODbL), called by the server
 - GitHub Actions for CI and for the deploy over SSH

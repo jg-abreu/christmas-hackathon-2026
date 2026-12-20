@@ -15,6 +15,10 @@ use InvalidArgumentException;
  * The overall score is the average of all criteria in the checklist, so a
  * criterion with nothing marked counts as 10. The math runs in tenths so
  * there's no floating point drift.
+ *
+ * Because untouched criteria count as 10, the average alone can look good
+ * next to a place people avoid, so the verdict sentence looks at severity 3
+ * points and the worst criterion too.
  */
 final class Score
 {
@@ -23,8 +27,11 @@ final class Score
     /**
      * @param  list<array{id: string, name: string, problems: int, score: float}>  $criteria
      */
-    public function __construct(public readonly float $overall, public readonly array $criteria)
-    {
+    public function __construct(
+        public readonly float $overall,
+        public readonly array $criteria,
+        public readonly int $avoided = 0,
+    ) {
     }
 
     /** Penalty in tenths of a point. */
@@ -60,7 +67,38 @@ final class Score
             return $c;
         }, $criteria);
 
-        return new self($overall, $criteria);
+        $avoided = $audit->points->where('severity', 3)->count();
+
+        return new self($overall, $criteria, $avoided);
+    }
+
+    /** @return array{id: string, name: string, problems: int, score: float}|null */
+    public function worst(): ?array
+    {
+        $marked = array_filter($this->criteria, fn (array $c) => $c['problems'] > 0);
+        if ($marked === []) {
+            return null;
+        }
+        usort($marked, fn (array $a, array $b) => $a['score'] <=> $b['score']);
+
+        return $marked[0];
+    }
+
+    /** One sentence under the overall score that never contradicts what was marked. */
+    public function verdict(): string
+    {
+        if ($this->worst() === null) {
+            return 'Nenhum problema marcado no caminho.';
+        }
+        if ($this->avoided > 0) {
+            return $this->avoided === 1
+                ? '1 lugar marcado como "Evito passar". Comece os pedidos por ele.'
+                : "{$this->avoided} lugares marcados como \"Evito passar\". Comece os pedidos por eles.";
+        }
+
+        return $this->overall >= 8
+            ? 'Poucos problemas no caminho.'
+            : ($this->overall >= 5 ? 'Problemas que pedem atenção da prefeitura.' : 'Muitos problemas sérios no caminho.');
     }
 
     /** "9,5" or "10", the way people write grades in Brazil. */

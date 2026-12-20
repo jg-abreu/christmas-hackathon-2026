@@ -524,3 +524,4 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 .felt-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .4rem; }
 .felt-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; border-bottom: 1px solid var(--border); padding: .45rem 0; }
 .felt-list li > span:first-child { font-weight: 600; }
+.edit-link .copy { margin-top: .75rem; }

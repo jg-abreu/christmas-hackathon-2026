@@ -12,11 +12,20 @@
     </header>
 
     @if ($canEdit && $editLink)
-        <details class="card edit-link">
-            <summary><strong>Link de edição</strong> <span class="muted">para quem caminha com você</span></summary>
-            <p>Mande este link só para quem está caminhando com você: quem abrir pode fazer e apagar marcações.
-                Guarde o link, porque sem ele você não consegue mexer na auditoria em outro celular.</p>
-            <input type="text" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
+        <details class="card edit-link" @if (session('editLink') || $audit->isFinished()) open @endif>
+            <summary><strong>Guarde o link de edição</strong>
+                <span class="muted">{{ $audit->isFinished() ? 'para publicar e refazer' : ($audit->isRoute() ? 'para voltar a esta auditoria' : 'para quem caminha com você') }}</span></summary>
+            @if ($audit->isFinished())
+                <p>Com este link você publica a auditoria e a refaz no mês que vem, em qualquer celular. Não mande para quem não caminhou com você.</p>
+            @elseif ($audit->isRoute())
+                <p>É com este link que você volta a esta auditoria e refaz o trajeto no mês que vem. Não mande para ninguém:
+                    quem abrir pode fazer e apagar marcações.</p>
+            @else
+                <p>Mande este link só para quem está caminhando com você: quem abrir pode fazer e apagar marcações.
+                    Guarde também, porque é com ele que vocês refazem a caminhada no mês que vem.</p>
+            @endif
+            <input type="text" id="edit-link" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
+            <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link</button>
         </details>
     @endif
 
@@ -28,8 +37,8 @@
 
     @if ($canEdit && ! $audit->isFinished())
         @if ($audit->isRoute())
-            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo. Marque rápido e complete a observação
-                depois, num lugar seguro.</p>
+            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo. Marque rápido: a observação é
+                opcional. Para corrigir uma marcação, remova e marque de novo quando estiver num lugar seguro.</p>
         @endif
 
         <section class="form-card mark-card">
@@ -144,6 +153,7 @@
     @endif
 @endsection
 @push('scripts')
+    <script src="{{ asset('js/copy.js') }}" defer></script>
     <script src="{{ asset('js/locate.js') }}" defer></script>
     <script src="{{ asset('js/mark-steps.js') }}" defer></script>
 @endpush
