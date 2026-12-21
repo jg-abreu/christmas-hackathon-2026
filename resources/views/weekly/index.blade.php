@@ -7,8 +7,7 @@
         <p class="back-row"><a class="nav" href="{{ route('panel.index') }}">← painel por bairro</a></p>
         <p class="eyebrow">Relatórios</p>
         <h1 class="display"><span class="line">Relatórios da semana</span></h1>
-        <p class="lead">Toda segunda-feira o projeto junta as auditorias que os grupos mandaram e manda um relatório para a prefeitura,
-            separado por órgão e por bairro. Estes são os das últimas semanas.</p>
+        <p class="lead">Toda segunda-feira o projeto manda à prefeitura um relatório por órgão e por bairro.</p>
         @include('partials.report-trial')
     </header>
 
@@ -20,7 +19,7 @@
                 <li class="card">
                     <h2 class="panel-name"><a href="{{ route('weekly.show', $week->key()) }}">Semana de {{ $week->period() }}</a></h2>
                     @if ($week->isOpen())<p><span class="tag">em andamento: sai na segunda-feira, {{ $week->end->addDay()->format('d/m') }}</span></p>
-                    @elseif (! $week->isWorthSending())<p class="muted">Sem auditorias novas: não foi enviado por e-mail.</p>@endif
+                    @endif
                     <p class="meta-row">
                         <span>{{ $week->new->count() }} {{ $week->new->count() === 1 ? 'auditoria nova' : 'auditorias novas' }}</span>
                         <span>{{ $week->openCount() }} {{ $week->openCount() === 1 ? 'problema em aberto' : 'problemas em aberto' }}</span>

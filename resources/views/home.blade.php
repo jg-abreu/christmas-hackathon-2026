@@ -11,9 +11,8 @@
                     <span class="line">Caminhe pela rua à noite.</span>
                     <span class="line accent">Transforme o medo em solução.</span>
                 </h1>
-                <p class="lead">Uma auditoria é uma fiscalização a pé: você caminha pela rua e anota o que dá medo.
-                    Faça em grupo ou no trajeto que você já faz e marque no celular cada lugar que preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo mostra o que está crítico
-                    e escreve os pedidos para a prefeitura.</p>
+                <p class="lead">Caminhe pela rua, em grupo ou no seu trajeto, e marque no celular o que dá medo, como um poste apagado.
+                    O aplicativo escreve os pedidos e leva tudo à prefeitura no relatório da semana.</p>
                 <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
                     <strong data-resume-area></strong>. <a href="{{ route('home') }}">Continuar a auditoria <span aria-hidden="true">→</span></a></p>
                 <div class="actions">
@@ -42,19 +41,17 @@
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">1</span>
                     <h3>Caminhe e marque</h3>
-                    <p>Em cada lugar que te incomoda, escolha o item da lista e a gravidade. A localização vem do
-                        celular, ou você escreve uma referência.</p>
+                    <p>Em cada lugar que preocupa, escolha o item, a gravidade e onde fica.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
-                    <h3>Mande para o relatório da semana</h3>
-                    <p>Ao concluir, cada item aparece como bom, em atenção ou crítico, e a auditoria vai para o relatório da semana:
-                        toda segunda-feira o projeto junta as auditorias num relatório por bairro e manda para a prefeitura.</p>
+                    <h3>Conclua</h3>
+                    <p>Cada item fica bom, em atenção ou crítico. Toda segunda-feira o relatório da semana vai à prefeitura, por bairro.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
                     <h3>Refaça e compare</h3>
-                    <p>No mês seguinte, faça a mesma caminhada. O relatório compara as duas, item por item.</p>
+                    <p>No mês seguinte, refaça a caminhada e veja o que mudou.</p>
                 </li>
             </ol>
         </div>
@@ -99,11 +96,9 @@
                 <span class="line accent">expor ninguém</span>
             </h2>
             <ul class="ticks privacy-card reveal">
-                <li>Ninguém precisa criar conta, dar o nome ou mandar foto. O aplicativo guarda só os problemas marcados no caminho: o tipo, a gravidade e onde fica.</li>
-                <li>A auditoria só aparece no painel e no relatório da semana depois que vocês concluem. Se tirarem do painel, o link de leitura também para de funcionar. Antes disso, só vê quem recebeu o link.</li>
-                <li>No painel e no relatório, o local aparece arredondado (uns 100 metros) e só com a data, sem horário.</li>
-                <li>Quem tem o link só vê as marcações depois que a caminhada termina.</li>
-                <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>
+                <li>Sem conta, sem nome e sem foto. O aplicativo guarda só o problema, a gravidade e onde fica.</li>
+                <li>Nada fica público antes de concluir. Depois, o local aparece arredondado (uns 100 metros) e só com a data.</li>
+                <li>Nomes, telefones, CPF e placas são recusados. Dá para tirar a auditoria do ar a qualquer momento.</li>
             </ul>
         </div>
     </section>

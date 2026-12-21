@@ -20,7 +20,8 @@ class WeeklyReportController extends Controller
         // The current week first, as a preview of what goes out next Monday.
         for ($i = 0; $i <= self::WEEKS; $i++) {
             $report = WeeklyReport::build(WeeklyReport::keyOf($monday->subWeeks($i)), $checklist);
-            if (! $report->isEmpty()) {
+            // Weeks with no new audit sent nothing: listing them only repeats the same problems.
+            if (! $report->isEmpty() && ($report->isOpen() || $report->isWorthSending())) {
                 $weeks[] = $report;
             }
         }
