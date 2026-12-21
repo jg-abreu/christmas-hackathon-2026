@@ -25,7 +25,7 @@
   // screen reader reads it and it's on screen even after a jump to a section.
   // The redirect often ends in an anchor (#mark, #points), and the browser moves
   // the focus there right after load, so this waits for that first.
-  var arrived = document.querySelector('.notice[role=status]');
+  var arrived = document.querySelector('.notice[role=status], .sent-status[role=status]');
   if (arrived) {
     arrived.setAttribute('tabindex', '-1');
     var focusNotice = function () { arrived.focus({ preventScroll: !!window.location.hash }); };
@@ -84,8 +84,6 @@
 
   // Buttons with data-confirm ask for a second tap instead of a pop-up.
   document.querySelectorAll('button[data-confirm]').forEach(function (button) {
-    var original = button.innerHTML;
-    var timer = null;
     var armedAt = 0;
     button.addEventListener('click', function (event) {
       // A double tap is one tap: the second has to come a moment later.
@@ -101,12 +99,7 @@
       if (extra) button.appendChild(extra.cloneNode(true));
       // Screen readers hear that a second press is needed; the label change alone is silent.
       announce(button.getAttribute('data-confirm'));
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        delete button.dataset.armed;
-        button.classList.remove('is-armed');
-        button.innerHTML = original;
-      }, 10000);
+      // Stays armed until the page changes: slow readers need the time.
     });
   });
 

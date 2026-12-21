@@ -2,7 +2,7 @@
 @php($sendDay = \App\Reports\WeeklyReport::nextSend()->format('d/m'))
 @if ($audit->isPublished())
     <div class="sent-box stack" id="send">
-        <p class="sent-status"><strong>✓ Mandada para o relatório da semana.</strong>
+        <p class="sent-status" @if (session('published')) role="status" @endif><strong>✓ Mandada para o relatório da semana.</strong>
             Vai no relatório de segunda-feira, {{ $sendDay }}.@if ($audit->neighborhood) Já está no
             <a href="{{ route('panel.show', \App\Support\Neighborhood::key($audit->neighborhood)) }}">painel de {{ $audit->neighborhood }}</a>.@endif</p>
         @if ($canEdit)
