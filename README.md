@@ -1,87 +1,86 @@
 # Auditoria Noturna
 
-**Papo de Dev RJ Christmas Hackathon 2026**  
-**Theme:** Public safety  
-**Participant:** João Abreu  
-**Area:** Back-end  
-**Format:** Web application  
-**Pitch:** video of up to 1min30, link in [docs/perguntas-projeto.md](docs/perguntas-projeto.md#4-pitch)  
-**Profile for the announcement, if I win:** https://joaoabreu.dev
+**Hackathon de Natal — Papo de Dev RJ · 2026**  
+**Tema:** Segurança Pública  
+**Participante:** João Abreu  
+**Área de atuação:** Back-end  
+**Formato da entrega:** Aplicação web  
+**Pitch:** vídeo de até 1min30, com o link em [docs/perguntas-projeto.md](docs/perguntas-projeto.md#4-faça-o-pitch-do-seu-projeto)  
+**Perfil para divulgação em caso de premiação:** https://joaoabreu.dev
 
-## About the project
+## Sobre o projeto
 
-Lots of women change their routine because they're afraid of the street at night: in a 2026 survey, 83% said they avoid going out at night and 69% change their usual routes ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Part of that fear comes from things the city can fix, like a dark stretch of street, a bus stop with nobody around or a wall nobody can see behind.
+Muita mulher muda a rotina por medo da rua à noite. Numa pesquisa de 2026, 83% disseram que evitam sair à noite e 69% mudam o caminho de sempre ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Parte desse medo vem de coisas que a prefeitura consegue consertar: um trecho escuro, um ponto de ônibus sem ninguém por perto, um muro que esconde o que vem depois.
 
-Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a status per checklist item (good, needs attention, critical), a report, and one ready-to-send request for each city body that can fix them. When the group sends the audit to the weekly report, it joins a public panel by neighborhood, and every Monday the project e-mails the city one report with everything still open, split by city body and neighborhood. The next month, the group walks the same area again and the report shows before and after.
+A Auditoria Noturna é um app web, feito para o celular, que aplica a auditoria de segurança das mulheres. O método foi criado pelo METRAC em Toronto, em 1989, e documentado e espalhado pela ONU-Habitat ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). Um grupo caminha por um trecho à noite, ou alguém registra o caminho que já faz para casa, e marca o que dá medo. O app transforma essas marcações num estado para cada item do checklist (Bom, Atenção ou Crítico), num relatório e num pedido pronto para cada órgão da prefeitura que pode resolver. Ao concluir, a auditoria entra no painel público do bairro e, toda segunda-feira, o projeto manda por e-mail um relatório com tudo o que continua aberto, separado por órgão e por bairro. No mês seguinte, o grupo refaz a caminhada e o relatório mostra o antes e o depois.
 
-What I delivered: the whole path, from creating an audit to the re-audit comparison and the weekly report to the city, plus anti-abuse protection, an Open311 GeoReport v2 feed for city systems, a map, a fictitious example for reviewers, daily backups and an SSH deploy to HostGator.
+O que eu entreguei: o percurso inteiro, da criação da auditoria até a comparação com a reauditoria e o relatório semanal, além de proteção contra abuso, um feed Open311 GeoReport v2 para sistemas da prefeitura, mapa, um exemplo fictício para quem avalia, backup diário e deploy por SSH na HostGator.
 
-The four answers (motivation, social impact, how it works, pitch) and the bibliography are in [docs/perguntas-projeto.md](docs/perguntas-projeto.md).
+As quatro respostas (motivação, impacto social, funcionamento e pitch) e a bibliografia estão em [docs/perguntas-projeto.md](docs/perguntas-projeto.md).
 
-## Access
+## Acesso à entrega
 
-**Application on HostGator:** https://auditoria.joaoabreu.dev  
-**Source code:** https://github.com/jg-abreu/christmas-hackathon-2026
+**Aplicação na HostGator:** https://auditoria.joaoabreu.dev  
+**Código-fonte:** https://github.com/jg-abreu/christmas-hackathon-2026
 
-## Submitted version
+## Versão entregue
 
-**Version:** the `submission` tag, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (the same commit is linked in the submission email).
+**Identificação da versão:** a tag `submission`, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (o link do mesmo commit vai no e-mail de submissão).
 
-That commit is what runs on HostGator. I won't change the code, the site or these documents after the email, and the repository stays public from 21 to 25/12/2026.
+Esse commit é o que roda na HostGator. Depois do e-mail, não altero o código, o site nem estes documentos, e o repositório fica público de 21 a 25/12/2026.
 
-## Features
+## Funcionalidades e resultados
 
-- Create an audit with no account and no names: the area (with street suggestions for Rio as you type), the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
-- If the street already has a published audit, the form says so and offers to compare the new walk with it. The street name doesn't have to match exactly: "henrique costa" finds "Rua Professor Henrique Costa".
-- Before starting, a short "Como funciona" says what to do at each step, and the marking page says what to mark and that marking nothing is fine. Mark points during the walk, one question per screen so it's quick on a phone at night: the checklist category, a severity from 1 to 3, the phone's location or a typed reference, and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
-- Before finishing, the group answers one question for each checklist item nobody marked (for lighting: "Bem iluminado", "Escuro em alguns trechos" or "Escuro", or "Não sei dizer"). Marked items aren't asked again: their marks already say how they were. So a street the group found dark shows up as critical even with nothing marked, and a re-audit shows how it changed.
-- Finish the walk and see each item as "Bom", "Atenção" or "Crítico" (or "Não avaliado"), a printable report, and one request per city body (Rio's 1746 services by default).
-- Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
-- Points marked by more than one audit are tagged "confirmado".
-- A map of the GPS points in the report (Leaflet and OpenStreetMap).
-- Each audit has a neighborhood ("Bairro"), filled in from the street suggestion when there is one.
-- An audit stays private while the group walks. Finishing it ("Concluir e mandar") sends it to the weekly report and the panel, and the group can take it off again.
-- A public panel by neighborhood (`/painel`) shows, for each neighborhood, the streets audited, the critical items and the open marks, with how many days each one has been open. A mark stays open until a re-audit of the same street stops marking it.
-- A weekly report for the city (`/relatorios`): every Monday at 9h the server sends one e-mail with last week's new audits and everything still open, split by city body and then by neighborhood. Each sent week is recorded so it never goes out twice. During the hackathon evaluation it only goes to a test address of mine.
-- Published points are available through Open311 GeoReport v2 (read-only JSON), with coordinates rounded to about 100 m.
-- Protection against fake reports: a secret edit link per audit, rate limits per visitor, a honeypot field, and plausibility limits (100 points, a 30-day date window, points within 2 km of each other).
-- No crime reports: the walk screen and the report point to 190, 180 and Disque Denúncia instead ([B9–B11](docs/perguntas-projeto.md#b9--denunciar-e-buscar-ajuda-a-vítimas-de-violência-contra-mulheres-ligue-180)).
-- A fictitious example ("Ver um exemplo") so reviewers can see a finished report without walking anywhere.
-- Daily database backup on the server.
+- **Criar uma auditoria** sem conta e sem nomes: o endereço do trecho (com sugestões de ruas do Rio enquanto você digita, e o número que você escreveu vai junto), o bairro (preenchido sozinho quando você escolhe a rua), o dia e a hora, e se é uma caminhada em grupo ou o seu próprio trajeto.
+- Se a rua já tem uma auditoria publicada, o formulário avisa e oferece comparar a nova caminhada com ela. O nome não precisa ser exato: "henrique costa" encontra "Rua Professor Henrique Costa".
+- **Marcar durante a caminhada**, uma pergunta por tela, porque é usado no celular, à noite, andando: o problema, a gravidade de 1 a 3, onde fica (a localização do celular ou uma referência escrita, basta uma das duas) e uma descrição opcional.
+- O texto livre recusa o que parece dado pessoal: CPF, telefone, e-mail, placa, perfil de rede social, nome de pessoa, ofensas e, na descrição, horários ("às 22h"), que mostram a rotina de quem passa ali. O app explica o motivo.
+- **Concluir**: antes de fechar, o grupo responde uma pergunta para cada item que ninguém marcou (na iluminação: "Bem iluminado", "Escuro em alguns trechos", "Escuro" ou "Não sei dizer"). Assim, uma rua que o grupo achou escura aparece como crítica mesmo sem marcação.
+- **Relatório**: cada item aparece como "Bom", "Atenção", "Crítico" ou "Não avaliado", com mapa dos pontos, versão para imprimir e um pedido por órgão da prefeitura (Rioluz, Conservação, SMTR, Subprefeitura, Ordem Pública). No fim há uma caixa opcional para copiar os pedidos e abrir no 1746.
+- **Reauditoria**: "Refazer esta auditoria" começa uma nova caminhada no mesmo trecho, e o relatório mostra o antes e o depois por item, o que apareceu de novo e o que não foi encontrado desta vez. Marcações vistas por mais de uma auditoria ganham a etiqueta "confirmado".
+- **Painel por bairro** (`/painel`): para cada bairro, as ruas auditadas, os itens críticos e as marcações abertas, com há quantos dias cada uma está aberta. A mesma rua escrita de jeitos diferentes ("R. das Acácias" e "Rua das Acácias") conta como uma só.
+- **Relatório da semana** (`/relatorios`): toda segunda às 9h o servidor manda um e-mail com as auditorias novas da semana e tudo o que continua aberto, por órgão e por bairro. Cada semana enviada fica registrada para não sair duas vezes. Durante a avaliação do hackathon, ele vai só para um e-mail de teste meu, e o app avisa isso nas telas de conclusão e de relatório.
+- Concluir a auditoria ("Concluir e mandar") já a coloca no painel e no relatório da semana. O grupo pode tirar a auditoria do painel depois.
+- Os pontos publicados saem em Open311 GeoReport v2 (JSON, só leitura), com as coordenadas arredondadas em cerca de 100 m.
+- **Proteção contra relatos falsos**: um link secreto de edição por auditoria, limite de uso por visitante, um campo escondido que só robôs preenchem e limites de plausibilidade (100 marcações, data nos últimos 30 dias, pontos a até 2 km um do outro).
+- Sem registro de crime: as telas de marcação e de relatório mostram botões para ligar para o 190, o 180 e o Disque Denúncia ([B9 a B11](docs/perguntas-projeto.md#b9--denunciar-e-buscar-ajuda-a-vítimas-de-violência-contra-mulheres-ligue-180)).
+- Um exemplo fictício ("Exemplo", no topo da página) para quem avalia ver um relatório completo sem caminhar.
+- Backup diário do banco no servidor.
 
-| Home | New audit | Marking points | Report |
+| Início | Nova auditoria | Marcação | Relatório |
 | --- | --- | --- | --- |
-| ![Home page](docs/images/01-home.png) | ![New audit form with street suggestions](docs/images/02-new-audit.png) | ![An audit in progress, one question per screen](docs/images/03-marking-points.png) | ![Report with the status of each item and the requests](docs/images/04-report.png) |
+| ![Página inicial](docs/imagens/01-inicio.png) | ![Formulário de nova auditoria com sugestão de ruas](docs/imagens/02-nova-auditoria.png) | ![Auditoria em andamento, uma pergunta por tela](docs/imagens/03-marcacao.png) | ![Relatório com o estado de cada item e os pedidos](docs/imagens/04-relatorio.png) |
 
-| Panel by neighborhood | One neighborhood | Weekly report | Sending to the report |
+| Painel por bairro | Um bairro | Relatório da semana | Concluir e mandar |
 | --- | --- | --- | --- |
-| ![Panel with one card per neighborhood](docs/images/10-panel.png) | ![A neighborhood's streets and open marks](docs/images/11-panel-neighborhood.png) | ![The weekly report split by city body](docs/images/12-weekly-report.png) | ![The last step, "Concluir e mandar", which sends the audit to the weekly report](docs/images/13-send-to-weekly-report.png) |
+| ![Painel com um cartão por bairro](docs/imagens/10-painel.png) | ![As ruas e as marcações abertas de um bairro](docs/imagens/11-painel-bairro.png) | ![O relatório da semana separado por órgão](docs/imagens/12-relatorio-da-semana.png) | ![A última etapa, que manda a auditoria para o relatório da semana](docs/imagens/13-concluir-e-mandar.png) |
 
-All the screenshots use made-up data. More in [docs/images](docs/images).
+Todos os prints usam dados fictícios. Há mais em [docs/imagens](docs/imagens).
 
-## Technologies
+## Tecnologias utilizadas
 
-- PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
-- MySQL in production, SQLite in development and tests
-- PHPUnit 12: 113 tests, run by GitHub Actions on SQLite and on MySQL 8
-- Leaflet 1.9.4 with OpenStreetMap tiles
-- Street suggestions from Photon by komoot (OpenStreetMap data, ODbL), called by the server
-- GitHub Actions for CI and for the deploy over SSH
-- HostGator shared hosting ("Plano P", cPanel)
+- PHP 8.4 e Laravel 13 (páginas Blade geradas no servidor, sem front-end separado)
+- MySQL em produção, SQLite no desenvolvimento e nos testes
+- PHPUnit 12: 179 testes, rodados pelo GitHub Actions em SQLite e em MySQL 8
+- Leaflet 1.9.4 com mapas do OpenStreetMap
+- Sugestão de ruas pelo Photon, da komoot (dados do OpenStreetMap, licença ODbL), consultado pelo servidor
+- GitHub Actions para o CI e para o deploy por SSH
+- Hospedagem compartilhada da HostGator ("Plano P", cPanel)
 
-### Use of AI, libraries and templates
+### Uso de IA, bibliotecas e templates
 
-The rules allow AI, libraries and templates as long as they're declared, so here it is.
+O regulamento permite IA, bibliotecas e templates desde que declarados. Então:
 
-- **AI:** I built this with Claude Code (Anthropic's Claude Opus model) as a pair programmer. Claude proposed a shortlist of ideas and I picked this one. I wrote the scope rules and made the calls recorded in [docs/decisions.md](docs/decisions.md): what's in and out, the stack change, privacy, the anti-abuse rules. Claude wrote most of the code, the tests and first drafts of the docs. I reviewed and merged every pull request myself, and the commits are under my name.
-- **Template:** the app started from the official Laravel 13 application skeleton.
-- **Libraries:** Laravel and its default packages (see [composer.json](composer.json)), and Leaflet, copied into `public/vendor/leaflet`.
-- **Font:** Inter Tight by The Inter Project Authors, under the SIL Open Font License ([public/fonts/OFL.txt](public/fonts/OFL.txt)), served from `public/fonts`.
-- Nothing here comes from a project of mine started before 16/12. I began on 17/12 in Spring Boot and moved to Laravel on 18/12 (see the decisions log).
+- **IA:** fiz o projeto com o Claude Code (modelo Claude, da Anthropic) como par de programação. O Claude propôs uma lista de ideias e eu escolhi esta. Eu defini o escopo e tomei as decisões registradas em [docs/decisions.md](docs/decisions.md): o que entra e o que fica fora, a troca de stack, a privacidade, as regras contra abuso, cada ajuste depois dos testes com usuários simulados. O Claude escreveu a maior parte do código, dos testes e os primeiros rascunhos dos documentos. Revisei e aprovei cada pull request, e os commits estão no meu nome.
+- **Testes de usabilidade simulados:** usei o Claude para simular 8 rodadas de teste com personas fictícias (idades, profissões e motivações diferentes; a última com 20 personas). Elas usaram o app numa cópia local, e cada rodada virou correções registradas no decisions.md. São simulações, não pessoas reais.
+- **Template:** o app começou do esqueleto oficial de aplicação do Laravel 13.
+- **Bibliotecas:** Laravel e seus pacotes padrão (veja o [composer.json](composer.json)), e o Leaflet, copiado em `public/vendor/leaflet`.
+- **Fonte:** Inter Tight, de The Inter Project Authors, sob a SIL Open Font License ([public/fonts/OFL.txt](public/fonts/OFL.txt)), servida de `public/fonts`.
+- Nada aqui vem de um projeto meu anterior a 16/12. Comecei em 17/12 em Spring Boot e passei para Laravel em 18/12 (está no registro de decisões).
 
-## Running and testing
+## Como executar e testar
 
-You need PHP 8.3 or newer with the `pdo_sqlite`, `mbstring` and `intl` extensions, and Composer.
+Precisa de PHP 8.3 ou mais novo com as extensões `pdo_sqlite`, `mbstring` e `intl`, e do Composer.
 
 ```sh
 composer install
@@ -90,109 +89,117 @@ php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
 
-# optional: the fictitious example behind the "Ver um exemplo" button
-# set APP_DEMO=true in .env first, otherwise this does nothing
+# opcional: o exemplo fictício do botão "Exemplo"
+# antes, coloque APP_DEMO=true no .env, senão o comando não faz nada
 php artisan demo:load
 
 php artisan serve
 ```
 
-Then open http://localhost:8000. Location from the phone only works over HTTPS or on localhost. Without it, a point can use a typed reference instead. The "Ver um exemplo" button only shows up with `APP_DEMO=true` and after `php artisan demo:load` has run. On the server, the deploy runs it.
+Depois abra http://localhost:8000. A localização do celular só funciona em HTTPS ou em localhost; sem ela, a marcação usa a referência escrita. O botão "Exemplo" só aparece com `APP_DEMO=true` e depois de rodar `php artisan demo:load`. No servidor, o deploy roda esse comando.
 
-Tests use an in-memory SQLite database:
+Os testes usam um banco SQLite em memória:
 
 ```sh
 php artisan test
 ```
 
-## Suggested path for reviewers
+## Percurso para avaliação
 
-1. Open the site and tap **"Ver um exemplo (dados fictícios)"**. That's a made-up street with a first audit and a re-audit a month later. The banner at the top says it's fictitious. Scroll the report: the status of each item, before and after, the requests to each city body, and which problems showed up again.
-2. Go back home and tap **"Nova auditoria"**. Choose "no meu trajeto", fill in a made-up area and save. Keep the edit link the app shows.
-3. Add three or four points. If your browser won't share location, type a reference like "em frente ao nº 100". Try a note with a phone number: the app refuses it and says why.
-4. Finish the audit ("Concluir e mandar"). Fill in a made-up neighborhood when you create it. Finishing opens the report and the request texts and already puts the audit in the panel and in this week's report.
-5. Open **Painel por bairro** at the top of the page: your neighborhood and the fictitious one are there. Then **Relatórios da semana** for the report e-mailed to the city each Monday (the example is in the week of 14/12).
-6. Open `/open311/v2/requests.json` to see the published points the way a city system would read them, and `/open311/v2/services.json` for the categories.
-7. From the finished report, tap "Refazer esta auditoria" to start a re-audit of the same area.
+1. Abra o site e toque em **"Exemplo"**, no topo. É uma rua fictícia com uma auditoria e uma reauditoria um mês depois, e a faixa no alto avisa que os dados são inventados. Role o relatório: o estado de cada item, o antes e o depois, os pedidos para cada órgão e os problemas que apareceram de novo.
+2. Volte ao início e toque em **"Começar uma auditoria"**. Escolha "Em grupo" ou "No meu trajeto", escreva um endereço e um bairro inventados e toque em **"Começar"**. O navegador guarda o acesso à auditoria, e o link para outras pessoas marcarem junto fica em "Convidar o grupo para marcar junto".
+3. Faça três ou quatro marcações. Se o navegador não compartilhar a localização, escreva uma referência como "em frente ao nº 100". Tente uma descrição com um telefone ou com "às 22h": o app recusa e diz por quê.
+4. Toque em **"Concluir auditoria"**, responda as perguntas e toque em **"Concluir e mandar"**. Abre o relatório com os pedidos, e a auditoria já entra no painel e no relatório desta semana.
+5. Abra **Painel**, no topo: o seu bairro e o bairro fictício estão lá. Depois abra **Relatórios** para ver o relatório enviado à prefeitura na segunda (o exemplo está na semana de 14/12).
+6. Abra `/open311/v2/requests.json` para ver os pontos publicados como um sistema da prefeitura leria, e `/open311/v2/services.json` para as categorias.
+7. No relatório concluído, toque em "Refazer esta auditoria" para começar uma reauditoria do mesmo trecho.
 
-Everything you create here is test data. The example in step 1 is the only data that ships with the app, and it's fictitious.
+Tudo o que você criar é dado de teste. O exemplo do passo 1 é o único dado que vem com o app, e é fictício.
 
-## Configuration and environment variables
+## Configuração e variáveis de ambiente
 
-Every variable is listed with its purpose in [.env.example](.env.example). No real credentials are in the repository: `.env` lives only on the server.
+Todas as variáveis estão listadas, com a finalidade de cada uma, no [.env.example](.env.example). Não há credenciais reais no repositório: o `.env` existe só no servidor.
 
-| Variable | Required | What it does |
+| Variável | Obrigatória | Para que serve |
 | --- | --- | --- |
-| `APP_KEY` | yes | Encrypts cookies and keys the rate limiter. Generate with `php artisan key:generate`. |
-| `APP_ENV`, `APP_DEBUG`, `APP_URL` | yes | In production: `production`, `false` and the `https://` address. |
-| `DB_*` | in production | The MySQL database and user created in cPanel. Locally, SQLite needs no setup. |
-| `APP_DEMO` | no | `true` turns on the fictitious example. Default `false`. |
-| `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | no | Rate limits per visitor. Defaults 10 and 30. |
-| `LIMIT_STREET_SEARCHES_PER_MINUTE` | no | Street suggestion requests per visitor. Default 60. |
-| `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | no | Where street suggestions come from and the area they're limited to. Defaults: the public Photon server, a box around the city of Rio and `Rio de Janeiro`. |
-| `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | no | Seconds to connect (DNS included) and to get the whole answer. Defaults 2 and 3. After a failure the app leaves Photon alone for a minute. |
-| `WEEKLY_REPORT_TO` | no | Comma-separated addresses that get the weekly report. Empty means nothing is sent. During the hackathon evaluation it's only a test address of mine. |
-| `MAIL_*` | for the weekly report | SMTP of the cPanel mailbox the report is sent from. Locally `MAIL_MAILER=log` writes the e-mail to the log. |
-| `TRUSTED_PROXIES` | no | Proxy ranges allowed to send `X-Forwarded-For`. Empty means trust none. |
+| `APP_KEY` | sim | Criptografa os cookies e é a chave do limite de uso. Gere com `php artisan key:generate`. |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | sim | Em produção: `production`, `false` e o endereço com `https://`. |
+| `DB_*` | em produção | O banco MySQL e o usuário criados no cPanel. Localmente, o SQLite não precisa de configuração. |
+| `APP_DEMO` | não | `true` liga o exemplo fictício. Padrão `false`. |
+| `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | não | Limites de uso por visitante. Padrões 10 e 30. |
+| `LIMIT_STREET_SEARCHES_PER_MINUTE` | não | Buscas de rua por visitante. Padrão 60. |
+| `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | não | De onde vêm as sugestões de rua e a área em que ficam. Padrões: o servidor público do Photon, uma área em volta da cidade do Rio e `Rio de Janeiro`. |
+| `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | não | Segundos para conectar (com DNS) e para receber a resposta. Padrões 2 e 3. Depois de uma falha, o app deixa o Photon de lado por um minuto. |
+| `WEEKLY_REPORT_TO` | não | Endereços, separados por vírgula, que recebem o relatório da semana. Vazio, nada é enviado. Durante a avaliação é só um e-mail de teste meu. |
+| `MAIL_*` | para o relatório da semana | SMTP da caixa do cPanel que envia o relatório. Localmente, `MAIL_MAILER=log` grava o e-mail no log. |
+| `TRUSTED_PROXIES` | não | Faixas de proxy autorizadas a mandar `X-Forwarded-For`. Vazio, não confia em nenhum. |
 
-The limiter keys on a hash of the IP made with `APP_KEY` and no IP is stored with an audit. If the site sits behind a proxy that isn't in `TRUSTED_PROXIES`, every visitor shows up with the proxy's IP and they all share one limit.
+O limite de uso guarda um hash do IP feito com a `APP_KEY`, e nenhum IP fica salvo com a auditoria. Se o site estiver atrás de um proxy que não está em `TRUSTED_PROXIES`, todos os visitantes aparecem com o IP do proxy e dividem o mesmo limite.
 
-### Deploying to HostGator
+### Deploy na HostGator
 
-The account is shared hosting with cPanel, so there's no Docker, but it has SSH on port 2222. The [Deploy workflow](.github/workflows/deploy.yml) runs by itself after CI passes on main, so every merged PR goes live, and I can still start it by hand. It installs the dependencies without dev packages, sends the app to `~/auditoria` and `public/` to `~/public_html` over SSH, and runs [release.sh](.github/scripts/release.sh) on the server: migrations, `optimize`, the demo data and the backup cron job. `.env` and `storage/` stay where they are between deploys.
+A conta é uma hospedagem compartilhada com cPanel, então não tem Docker, mas tem SSH na porta 2222. O [workflow de deploy](.github/workflows/deploy.yml) roda sozinho quando o CI passa na main, então todo PR aprovado vai para o ar, e também dá para rodar à mão. Ele instala as dependências sem os pacotes de desenvolvimento, manda o app para `~/auditoria` e a pasta `public/` para `~/public_html` por SSH, e roda o [release.sh](.github/scripts/release.sh) no servidor: migrations, `optimize`, os dados do exemplo e os cron jobs. O `.env` e o `storage/` ficam onde estão entre um deploy e outro.
 
-It needs these repository secrets: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (the private half of a key made only for deploys, with the public half authorized in cPanel under SSH Access) and `SSH_KNOWN_HOSTS` (the output of `ssh-keyscan -p 2222 <host>`). Plain `php` on the server is 8.3, so the workflow calls cPanel's PHP 8.4 at `/opt/cpanel/ea-php84/root/usr/bin/php`. The repository variable `PHP_BIN` overrides that path.
+Ele precisa destes secrets no repositório: `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_KEY` (a parte privada de uma chave feita só para deploy, com a parte pública autorizada no cPanel em SSH Access) e `SSH_KNOWN_HOSTS` (a saída de `ssh-keyscan -p 2222 <host>`). O `php` do servidor é o 8.3, então o workflow chama o PHP 8.4 do cPanel em `/opt/cpanel/ea-php84/root/usr/bin/php`. A variável `PHP_BIN` do repositório troca esse caminho.
 
-Once, on the server: create the MySQL database and user in cPanel, then create `~/auditoria/.env` from `.env.example` with the MySQL details and an `APP_KEY`. The workflow stops if that file is missing.
+Uma vez só, no servidor: crie o banco e o usuário MySQL no cPanel e depois o `~/auditoria/.env` a partir do `.env.example`, com os dados do MySQL e uma `APP_KEY`. O workflow para se esse arquivo não existir.
 
-### Backups
+### Backup
 
-`php artisan backup:database` writes a gzipped SQL dump to `storage/app/backups/` and keeps the last 7. It's plain PHP, not `mysqldump`, so it works on shared hosting. The deploy installs a cron job that runs it every day at 04:00 server time. To restore, import the file in phpMyAdmin, or run `gunzip -c backup-....sql.gz | mysql <database>`.
+`php artisan backup:database` grava um dump SQL compactado em `storage/app/backups/` e guarda os 7 últimos. É PHP puro, sem `mysqldump`, para funcionar em hospedagem compartilhada. O deploy instala um cron que roda todo dia às 4h, hora do servidor. Para restaurar, importe o arquivo no phpMyAdmin ou rode `gunzip -c backup-....sql.gz | mysql <banco>`.
 
-### Weekly report
+### Relatório da semana
 
-`php artisan reports:weekly` prints the report of the last full week (Monday to Sunday, Brasília time), and `--week=2026-51` picks another one. With `--send` it e-mails it to `WEEKLY_REPORT_TO` and records the week in the `weekly_reports` table, so it never goes out twice. The deploy installs a cron job that runs `--send` every hour: the report goes out on Monday from 9h, and if that run fails the next hour tries again. A week with nothing published and nothing open sends nothing. The same reports are public at `/relatorios`.
+`php artisan reports:weekly` mostra o relatório da última semana completa (segunda a domingo, horário de Brasília), e `--week=2026-51` escolhe outra. Com `--send`, ele manda o e-mail para `WEEKLY_REPORT_TO` e registra a semana na tabela `weekly_reports`, para não sair duas vezes. O deploy instala um cron que roda `--send` de hora em hora: o relatório sai na segunda a partir das 9h, e se der erro a hora seguinte tenta de novo. Uma semana sem auditoria nova não manda e-mail. Os mesmos relatórios ficam públicos em `/relatorios`.
 
 ### Open311
 
-Published audits can be read through [Open311 GeoReport v2](https://wiki.open311.org/GeoReport_v2/), in JSON only:
+As auditorias publicadas podem ser lidas pelo [Open311 GeoReport v2](https://wiki.open311.org/GeoReport_v2/), só em JSON:
 
-- `GET /open311/v2/services.json`: one service per checklist category
-- `GET /open311/v2/requests.json`: points from published audits, filterable by `service_code`, `service_request_id`, `status`, `start_date` and `end_date`
-- `GET /open311/v2/requests/{id}.json`: a single point
+- `GET /open311/v2/services.json`: um serviço por categoria do checklist
+- `GET /open311/v2/requests.json`: os pontos das auditorias publicadas, com filtro por `service_code`, `service_request_id`, `status`, `start_date` e `end_date`
+- `GET /open311/v2/requests/{id}.json`: um ponto
 
-Coordinates are rounded to three decimals, and notes and typed references are left out. Every point has the status `open`, because the app can't know when the city fixed something.
+As coordenadas são arredondadas em três casas decimais, e as descrições e referências escritas ficam de fora. Todo ponto tem o status `open`, porque o app não tem como saber quando a prefeitura consertou.
 
-### Adapting the checklist to another city
+### Adaptar o checklist para outra cidade
 
-The categories, their questions and the city body each one goes to live in [config/checklist.php](config/checklist.php). Edit that file to use the app in another city or with another group. Nothing else needs to change.
+As categorias, as perguntas e o órgão de cada uma ficam em [config/checklist.php](config/checklist.php). Basta editar esse arquivo para usar o app em outra cidade ou com outro grupo.
 
-## Project layout
+## Organização do projeto
 
 ```text
 README.md
 docs/
-  perguntas-projeto.md   the four answers and the bibliography
-  decisions.md           every decision, with date and reason
-  spec.md                the spec I wrote before the code
-  images/                screenshots (fictitious data)
-app/                     controllers, models, report logic (Reports/), helpers (Support/)
-config/checklist.php     the audit checklist and the city bodies
-resources/views/         Blade pages (in Portuguese)
-routes/web.php           pages and the Open311 endpoints
-tests/                   PHPUnit tests
-.github/                 CI, deploy workflow and the release script
+  perguntas-projeto.md   as quatro respostas e a bibliografia
+  decisions.md           cada decisão, com data e motivo
+  spec.md                a especificação que escrevi antes do código
+  imagens/               prints (dados fictícios)
+app/                     controllers, models, lógica dos relatórios (Reports/), utilitários (Support/)
+config/checklist.php     o checklist da auditoria e os órgãos da prefeitura
+resources/views/         páginas Blade
+routes/web.php           páginas e endpoints Open311
+tests/                   testes PHPUnit
+.github/                 CI, workflow de deploy e o script de release
 ```
 
-## Limitations and next steps
+O código e as mensagens de commit estão em inglês. A interface e a documentação estão em português, menos o registro de decisões, que fui escrevendo em inglês durante o desenvolvimento.
 
-- The app can't open requests in the city's 1746 by itself: that needs a gov.br login. So the group can copy each request into 1746, and the project sends the city one weekly e-mail. During the evaluation that e-mail goes to a test address of mine; sending it to a real city address needs the city to agree to receive it.
-- A published audit from before the "Bairro" field has no neighborhood, so it stays out of the panel and the weekly report.
-- The status of each item is my own rule ("Crítico" when the group gave the worst answer or someone marked "Evito passar", "Atenção" for the middle answer or any other mark). There's no overall grade on purpose: a dark street and a broken sidewalk don't cancel each other out, and a number like 6,8 looks more precise than a few people's impressions on one night. It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
-- A re-audit can't tell whether a problem was fixed, only whether the group marked it again.
-- The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
-- No real audit has been run with the app yet. Everything shown is test or fictitious data.
-- Location only works over HTTPS, and the map depends on OpenStreetMap's tile servers.
-- Street suggestions use komoot's public Photon server, which is meant for occasional use and has no uptime promise. Answers are cached for a day. If Photon is slow or down, the app gives up within 3 seconds, skips it for a minute and the field is plain text again. With more traffic I'd run my own Photon instance.
+## Documentação complementar
 
-Next, I'd like to run real audits with a residents' association or a women's collective, write a short guide for running the walk safely, and talk to the city about reading the Open311 feed.
+Consulte o documento de [entendimento do projeto](docs/perguntas-projeto.md), com as respostas às quatro perguntas obrigatórias (motivação, impacto social, funcionamento e pitch), além da bibliografia com as fontes que fundamentam as informações apresentadas.
+
+## Limitações e próximos passos
+
+- O app não consegue abrir chamados no 1746 sozinho, porque isso exige login gov.br. Por isso o grupo pode copiar os pedidos para o 1746, e o projeto manda um e-mail semanal à prefeitura. Durante a avaliação esse e-mail vai para um endereço de teste meu; mandar para um endereço real depende de a prefeitura aceitar receber.
+- Uma auditoria publicada antes do campo "Bairro" existir não tem bairro, então fica fora do painel e do relatório da semana.
+- O estado de cada item é uma regra minha ("Crítico" quando o grupo deu a pior resposta ou alguém marcou "Evito passar", "Atenção" para a resposta do meio ou qualquer outra marcação). Não há nota geral de propósito: uma rua escura e uma calçada quebrada não se compensam, e um número como 6,8 parece mais preciso do que a impressão de poucas pessoas numa noite. A regra serve para comparar o mesmo trecho ao longo do tempo, não bairros diferentes, e ainda não foi validada com grupos reais.
+- O órgão de cada pedido é decidido pela categoria escolhida, não pelo texto. Uma falta de ronda marcada em "Transporte" vai para a SMTR, e a prefeitura precisa repassar.
+- Se dois grupos auditarem o mesmo trecho ao mesmo tempo, o painel mostra só a auditoria mais recente. A outra continua no próprio relatório e no e-mail da semana.
+- A reauditoria não sabe se um problema foi consertado, só se o grupo marcou de novo.
+- Os órgãos e canais padrão são os do Rio. Outra cidade precisa editar `config/checklist.php`.
+- Nenhuma auditoria real foi feita com o app ainda. Tudo o que aparece é dado de teste ou fictício, e os testes de usabilidade foram simulados.
+- A localização só funciona em HTTPS, e o mapa depende dos servidores do OpenStreetMap.
+- A sugestão de ruas usa o servidor público do Photon, feito para uso ocasional e sem garantia de disponibilidade. As respostas ficam em cache por um dia. Se o Photon estiver lento ou fora, o app desiste em até 3 segundos, deixa ele de lado por um minuto e o campo vira texto comum. Com mais uso, eu rodaria uma instância própria.
+
+Depois do hackathon, quero fazer auditorias reais com uma associação de moradores ou um coletivo de mulheres, escrever um guia curto para fazer a caminhada com segurança, juntar no painel os trechos diferentes da mesma rua e conversar com a prefeitura sobre ler o feed Open311.
