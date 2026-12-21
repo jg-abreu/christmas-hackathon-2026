@@ -138,7 +138,7 @@ class AuditController extends Controller
      */
     private function unmarked(Audit $audit): array
     {
-        $marked = $audit->points()->distinct()->pluck('category')->all();
+        $marked = $audit->points->pluck('category')->unique()->all();
 
         return array_diff_key($this->checklist->ratings(), array_flip($marked));
     }
