@@ -80,4 +80,40 @@ class UsabilityFixesTest extends TestCase
     {
         $this->get('/')->assertSee('property="og:title"', false)->assertSee('icon-512.png', false);
     }
+
+    public function test_publishing_shows_a_read_only_link_and_can_be_undone(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 20:00', 'walk_type' => 'route']);
+        $audit->finish();
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
+            ->assertSee('Link para compartilhar')->assertSee(route('audits.report', $audit))
+            ->assertSee('não envia os pedidos', false);
+        $this->withCookie('edit_'.$audit->id, $key)->followingRedirects()->post(route('audits.publish', $audit))
+            ->assertSee('Auditoria publicada');
+        $this->assertTrue($audit->fresh()->isPublished());
+
+        $this->defaultCookies = [];
+        $this->post(route('audits.unpublish', $audit))->assertForbidden();
+        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.unpublish', $audit))->assertRedirect();
+        $this->assertFalse($audit->fresh()->isPublished());
+    }
+
+    public function test_a_walk_dated_ahead_takes_the_finishing_time(): void
+    {
+        [$audit] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-20 20:00', 'walk_type' => 'route']);
+        $audit->finish();
+
+        $this->assertTrue($audit->fresh()->walked_at->equalTo(now()));
+    }
+
+    public function test_names_and_handles_count_as_personal_data(): void
+    {
+        foreach (['casa da Dona Carla Mendes', 'a Carla Mendes que mora no 45', 'perfil @carlinha_rj'] as $text) {
+            $this->assertNotNull(\App\Support\PersonalData::check($text), $text);
+        }
+        foreach (['Em frente ao nº 120, esquina com a Rua Flor', 'Rua Professor Henrique Costa', 'dona da padaria fecha às 20h'] as $text) {
+            $this->assertNull(\App\Support\PersonalData::check($text), $text);
+        }
+    }
 }

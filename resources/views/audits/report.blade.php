@@ -10,6 +10,7 @@
             <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer, volte à
                 <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
         @endif
+        <p class="print-only print-meta">Auditoria Noturna · {{ route('audits.report', $audit) }} · impresso em {{ now()->format('d/m/Y H:i') }}</p>
         <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         @php($pointCount = $audit->points->count())
@@ -87,7 +88,7 @@
                     <p class="muted">Podem ter sido resolvidos, ou o grupo não passou por eles. Confira no local antes de dar por resolvido.</p>
                     <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
-                            <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
+                            <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null, 'coordinates' => $precise ?: 'approx'])</li>
                         @endforeach
                     </ol>
                 @endif
@@ -122,6 +123,10 @@
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
             <p class="muted no-print">Copie e envie pelo canal indicado. O aplicativo não envia nada.</p>
+            @if (count($requests) > 1)
+                <textarea hidden id="request-all" aria-hidden="true" readonly>{{ collect($requests)->pluck('text')->implode("\n\n----------\n\n") }}</textarea>
+                <p class="no-print"><button type="button" class="button pill ghost copy" data-target="request-all" hidden>Copiar todos os pedidos num texto só</button></p>
+            @endif
             @foreach ($requests as $i => $r)
                 <article class="card request">
                     <header class="request-head">
@@ -144,7 +149,8 @@
     @endif
 
     @php($located = $audit->points->values()->map(fn ($p, $i) => $p->hasCoordinates() ? [
-        'number' => $i + 1, 'lat' => $p->latitude, 'lon' => $p->longitude, 'severity' => $p->severity,
+        'number' => $i + 1, 'lat' => $precise ? $p->latitude : round($p->latitude, 3),
+        'lon' => $precise ? $p->longitude : round($p->longitude, 3), 'severity' => $p->severity,
         'label' => $checklist->has($p->category) ? $checklist->category($p->category)['name'] : $p->category,
     ] : null)->filter()->values())
     @if ($located->isNotEmpty())
@@ -165,7 +171,7 @@
         @endif
         <ol class="points point-cards">
             @foreach ($audit->points as $p)
-                <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => $confirmation])</li>
+                <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => $confirmation, 'coordinates' => $precise ?: 'approx'])</li>
             @endforeach
         </ol>
     </section>

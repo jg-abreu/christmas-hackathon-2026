@@ -58,7 +58,7 @@ class Open311Test extends TestCase
         }
     }
 
-    public function test_coordinates_are_rounded_and_notes_and_references_left_out(): void
+    public function test_coordinates_are_rounded_notes_left_out_and_the_reference_is_the_address(): void
     {
         $this->audit(published: true);
 
@@ -67,9 +67,23 @@ class Open311Test extends TestCase
 
         $this->assertSame(-22.907, $r['lat']);
         $this->assertSame(-43.173, $r['long']);
-        $response->assertDontSee('observação que não deve sair')->assertDontSee('em frente ao nº 123');
+        $response->assertDontSee('observação que não deve sair');
+        $this->assertStringStartsWith('em frente ao nº 123, ', $r['address']);
         $this->assertStringContainsString('gravidade 3 de 3', $r['description']);
-        $this->assertSame('Iluminação pública', $r['agency_responsible']);
+        $this->assertStringContainsString('/report', $r['description']);
+        $this->assertSame('Rioluz (iluminação pública)', $r['agency_responsible']);
+    }
+
+    public function test_requests_come_newest_first_in_pages(): void
+    {
+        $this->audit(published: true);
+        $all = $this->getJson('/open311/v2/requests.json')->json();
+        $first = $this->getJson('/open311/v2/requests.json?page_size=1')->json();
+        $second = $this->getJson('/open311/v2/requests.json?page_size=1&page=2')->json();
+
+        $this->assertCount(1, $first);
+        $this->assertSame($all[0]['service_request_id'], $first[0]['service_request_id']);
+        $this->assertSame($all[1]['service_request_id'], $second[0]['service_request_id']);
     }
 
     public function test_point_without_gps_has_no_coordinates(): void

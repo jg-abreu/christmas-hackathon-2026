@@ -481,8 +481,26 @@ fieldset { min-width: 0; }
     .gauge .big { color: #000; }
     .request-number { background: none; border: 1px solid #000; color: #000; }
     .criteria-grid { grid-template-columns: repeat(2, 1fr); }
-    .report-section { break-inside: avoid-page; }
+    .criterion, .point-cards > li, .request-head, .score-hero, .felt-list li, .scores tr { break-inside: avoid; }
+    .comparison.card, .request.card { break-inside: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .site-footer { break-before: avoid; }
+    h2, h3 { break-after: avoid; }
+    .leaflet-control-container, .request-links, .copy { display: none !important; }
+    .report-page .map { height: 240px; }
+    .print-only { font-family: inherit; overflow-wrap: anywhere; }
+    .print-meta { font-size: 9pt; color: #444; margin: 0 0 .5rem; }
+    /* Without color, the severity reads from the line and the weight: dashed, thin, thick. */
+    .tag.sev-1 { color: #444; border: 1px dashed #777; }
+    .tag.sev-2 { color: #000; border: 1px solid #000; }
+    .tag.sev-3 { color: #000; border: 2px solid #000; font-weight: 800; }
+    .point-cards > li.sev-1 { border-left: 2px dashed #888; }
+    .point-cards > li.sev-2 { border-left: 4px solid #555; }
+    .point-cards > li.sev-3 { border-left: 8px solid #000; }
+    .point-cards > li { background: none; }
+    .dot-1 { background: #fff; border: 1px solid #000; } .dot-2 { background: #888; } .dot-3 { background: #000; }
 }
+.share-link input { font: .9rem ui-monospace, monospace; }
 
 /* "Marcar um problema" one question at a time (public/js/mark-steps.js). */
 .step-progress { display: grid; gap: .5rem; }

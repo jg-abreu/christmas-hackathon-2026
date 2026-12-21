@@ -132,7 +132,15 @@ class AuditController extends Controller
         abort_unless($audit->isFinished(), 409);
         $audit->publish();
 
-        return redirect()->route('audits.show', $audit);
+        return redirect(route('audits.show', $audit).'#done')->with('published', true);
+    }
+
+    public function unpublish(Request $request, Audit $audit): RedirectResponse
+    {
+        $this->requireKey($request, $audit);
+        $audit->unpublish();
+
+        return redirect(route('audits.show', $audit).'#done')->with('unpublished', true);
     }
 
     /** A page left open (or reached with "back") after the audit was finished. */

@@ -162,7 +162,7 @@ class AuditFlowTest extends TestCase
         $audit->finish();
 
         $this->get(route('audits.report', $audit))->assertOk()
-            ->assertSee('Nota por critério')->assertSee('Iluminação pública')->assertSee('Em frente ao nº 120');
+            ->assertSee('Nota por critério')->assertSee('Rioluz (iluminação pública)')->assertSee('Em frente ao nº 120');
     }
 
     public function test_unknown_audit_is_404(): void

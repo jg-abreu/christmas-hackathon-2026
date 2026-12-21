@@ -141,16 +141,35 @@
     @endif
 
     @if ($audit->isFinished())
-        <section class="form-card stack done-card">
+        <section class="form-card stack done-card" id="done">
+            @if (session('published'))<p class="notice" role="status">Auditoria publicada. Quem procurar esta rua no aplicativo vai encontrá-la.</p>@endif
+            @if (session('unpublished'))<p class="notice" role="status">Publicação desfeita. O link de leitura continua funcionando para quem já tem.</p>@endif
             <p>Auditoria concluída em {{ $audit->finished_at->format('d/m/Y H:i') }}.</p>
             <a class="button primary pill" href="{{ route('audits.report', $audit) }}">Ver relatório e pedidos à prefeitura <span aria-hidden="true">→</span></a>
+            @if ($canEdit)
+                <div class="share-link stack">
+                    <label for="share-link"><strong>Link para compartilhar</strong>
+                        <small class="hint">Só leitura. Pode mandar no grupo do bairro ou para a prefeitura. Quem abre vê o local de cada marcação arredondado (uns 100 metros).</small></label>
+                    <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
+                    <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
+                </div>
+            @endif
             @if ($audit->isPublished())
-                <p class="tag">publicada</p>
+                <p><span class="tag">publicada</span></p>
+                @if ($canEdit)
+                    <form action="{{ route('audits.unpublish', $audit) }}" method="post">
+                        @csrf
+                        <button type="submit" class="link" data-confirm="Toque de novo para despublicar">Desfazer a publicação</button>
+                    </form>
+                @endif
             @elseif ($canEdit)
                 <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
                     @csrf
-                    <p class="muted">Publicar libera as marcações para sistemas da prefeitura (Open311), sem observações e com local aproximado.</p>
-                    <button type="submit" class="button pill ghost">Publicar auditoria</button>
+                    <p class="muted">Publicar faz esta auditoria aparecer para quem começar uma auditoria na mesma rua, que poderá abrir
+                        o relatório (com as observações e o local arredondado), e libera as marcações para sistemas da prefeitura que
+                        leem o padrão Open311 (sem as observações).
+                        Publicar não envia os pedidos: isso você faz pelo 1746. Dá para desfazer depois.</p>
+                    <button type="submit" class="button pill ghost" data-confirm="Toque de novo para publicar">Publicar auditoria</button>
                 </form>
             @endif
             @unless ($audit->is_demo)

@@ -15,20 +15,20 @@
 return [
     'bodies' => [
         'lighting' => [
-            'name' => 'Iluminação pública',
+            'name' => 'Rioluz (iluminação pública)',
             'channel' => 'Central 1746 (Rio de Janeiro), serviço "iluminação pública"',
         ],
         'works' => [
-            'name' => 'Conservação e obras',
+            'name' => 'Secretaria Municipal de Conservação',
             'channel' => 'Central 1746 (Rio de Janeiro), serviço "conservação de vias e calçadas"',
         ],
         'transport' => [
-            'name' => 'Transportes',
+            'name' => 'Secretaria Municipal de Transportes (SMTR)',
             'channel' => 'Central 1746 (Rio de Janeiro), serviço "ponto de ônibus"',
         ],
         'order' => [
-            'name' => 'Ordem pública',
-            'channel' => 'Central 1746 (Rio de Janeiro), serviço "ordem pública"',
+            'name' => 'Ordem Pública (Seop) e Guarda Municipal',
+            'channel' => 'Central 1746 (Rio de Janeiro), serviço "ordem pública"; para patrulha da Guarda Municipal, peça ronda no local',
         ],
     ],
 
@@ -78,6 +78,24 @@ return [
             'rating' => [
                 'question' => 'Como seria esperar o ônibus ou o trem ali?',
                 'answers' => [1 => 'Tranquilo', 2 => 'Com receio', 3 => 'Com medo'],
+            ],
+        ],
+        'sidewalk' => [
+            'name' => 'Calçada e acessibilidade',
+            'question' => 'Dá para andar na calçada, também de cadeira de rodas, com carrinho ou bengala?',
+            'body' => 'works',
+            'rating' => [
+                'question' => 'Como estava a calçada?',
+                'answers' => [1 => 'Boa para andar', 2 => 'Com buracos ou obstáculos', 3 => 'Não dava para andar nela'],
+            ],
+        ],
+        'harassment' => [
+            'name' => 'Assédio e intimidação',
+            'question' => 'Há um lugar onde costumam mexer, seguir ou intimidar quem passa?',
+            'body' => 'order',
+            'rating' => [
+                'question' => 'Sentiram risco de assédio no caminho?',
+                'answers' => [1 => 'Não', 2 => 'Um pouco', 3 => 'Sim, bastante'],
             ],
         ],
         'maintenance' => [

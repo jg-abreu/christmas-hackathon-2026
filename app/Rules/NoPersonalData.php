@@ -6,7 +6,7 @@ use App\Support\PersonalData;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-/** Rejects text that looks like a CPF, phone number, e-mail or car plate. */
+/** Rejects text that looks like a CPF, phone number, e-mail, car plate, social media handle or someone's name. */
 class NoPersonalData implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
