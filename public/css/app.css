@@ -678,3 +678,14 @@ fieldset { min-width: 0; }
 .status-hero .verdict { font-size: 1.1rem; }
 .mark-form .category-grid strong { hyphens: manual; overflow-wrap: normal; word-break: normal; }
 .meta-row span + span::before { margin-left: 0; }
+
+/* "Onde fica?": location or a written reference, shown as two alternatives. */
+.place-gps { display: grid; gap: .4rem; }
+.place-gps .button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.place-gps:has(#locate[hidden]) + .or-divider { display: none; }
+.or-divider { display: flex; align-items: center; gap: .9rem; color: var(--muted); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.place-ref { position: relative; display: block; }
+.place-ref-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.place-ref input[type=text] { padding-left: 2.9rem; }
+.place-ref:focus-within .place-ref-icon { color: var(--accent); }

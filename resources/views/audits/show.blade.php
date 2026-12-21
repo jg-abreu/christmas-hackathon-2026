@@ -103,10 +103,17 @@
                     <legend>Onde fica?</legend>
                     <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
                     <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
-                    <button type="button" class="button pill ghost" id="locate" hidden>Usar minha localização</button>
-                    <small id="location-status" class="muted" aria-live="polite"></small>
-                    @error('latitude')<small class="error">{{ $message }}</small>@enderror
-                    <label>Referência
+                    {{-- Two ways to say where: the phone's location or a written reference. Either one is enough. --}}
+                    <div class="place-option place-gps">
+                        <button type="button" class="button pill ghost wide" id="locate" hidden>
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                            Usar minha localização</button>
+                        <small id="location-status" class="muted" aria-live="polite"></small>
+                        @error('latitude')<small class="error">{{ $message }}</small>@enderror
+                    </div>
+                    <div class="or-divider" aria-hidden="true"><span>ou</span></div>
+                    <label class="place-option place-ref"><span class="sr-only">Referência</span>
+                        <svg class="place-ref-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
                         <input type="text" name="reference" id="reference" maxlength="200" value="{{ old('reference') }}"
                                placeholder="Em frente ao nº 120, esquina com a Rua Flor">
                     </label>
