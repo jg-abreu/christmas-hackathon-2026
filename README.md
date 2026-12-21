@@ -5,7 +5,7 @@
 **Participante:** João Abreu  
 **Área de atuação:** Back-end  
 **Formato da entrega:** Aplicação web  
-**Pitch:** vídeo de até 1min30, com o link em [docs/perguntas-projeto.md](docs/perguntas-projeto.md#4-faça-o-pitch-do-seu-projeto)  
+**Pitch:** https://youtu.be/HI_fJta46dA (vídeo de até 1min30)  
 **Perfil para divulgação em caso de premiação:** https://joaoabreu.dev
 
 ## Sobre o projeto

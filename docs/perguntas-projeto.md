@@ -72,7 +72,7 @@ Para testar se as pessoas entendiam o app, simulei com IA 8 rodadas de teste de 
 
 ## 4. Faça o pitch do seu projeto
 
-**Vídeo (até 1min30):** LINK PENDENTE
+**Vídeo (até 1min30):** https://youtu.be/HI_fJta46dA
 
 ## Bibliografia
 
