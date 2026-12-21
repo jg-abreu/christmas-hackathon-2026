@@ -129,4 +129,22 @@ class UsabilityFixesTest extends TestCase
         $this->defaultCookies = [];
         $this->get(route('audits.report', $audit))->assertDontSee('Link para compartilhar');
     }
+
+    public function test_a_re_audit_starts_with_the_same_kind_of_walk(): void
+    {
+        [$first] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-10 20:00', 'walk_type' => 'group', 'participants' => 7]);
+        $first->finish();
+
+        $this->get(route('audits.create', ['previous' => $first->id]))
+            ->assertSee('name="participants" min="1" max="50" value="7"', false);
+    }
+
+    public function test_strangers_dont_see_the_hour_of_a_route_walk(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 22:39', 'walk_type' => 'route']);
+        $audit->finish();
+
+        $this->get(route('audits.report', $audit))->assertSee('18/12/2026')->assertDontSee('22:39');
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertSee('18/12/2026 22:39');
+    }
 }

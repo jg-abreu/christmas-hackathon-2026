@@ -30,12 +30,12 @@
         <fieldset class="choices">
             <legend>Como vai ser a caminhada?</legend>
             <label class="choice">
-                <input type="radio" name="walk_type" value="group" @checked(old('walk_type', 'group') === 'group')>
+                <input type="radio" name="walk_type" value="group" @checked(old('walk_type', $previous?->walk_type ?? 'group') === 'group')>
                 <span><strong>Em grupo</strong>
                     <small>O método sugere de 3 a 6 pessoas.</small></span>
             </label>
             <label class="choice">
-                <input type="radio" name="walk_type" value="route" @checked(old('walk_type') === 'route')>
+                <input type="radio" name="walk_type" value="route" @checked(old('walk_type', $previous?->walk_type) === 'route')>
                 <span><strong>No meu trajeto</strong>
                     <small>O caminho que você já faz.</small></span>
             </label>
@@ -43,7 +43,7 @@
         </fieldset>
 
         <div class="street-field" data-streets-url="{{ route('streets.index') }}">
-            <label>Área
+            <label>Rua ou trecho da caminhada
                 <input type="text" name="area_name" id="area_name" maxlength="120" required
                        value="{{ old('area_name', $previous?->area_name) }}"
                        placeholder="Rua Bela, da estação até a escola">
@@ -57,12 +57,12 @@
         <label>Data e hora
             <input type="datetime-local" name="walked_at" required value="{{ old('walked_at', now()->format('Y-m-d\TH:i')) }}"
                    min="{{ now()->subDays(30)->startOfDay()->format('Y-m-d\TH:i') }}"
-                   max="{{ now()->addDay()->endOfDay()->format('Y-m-d\TH:i') }}">
+                   max="{{ now()->addDays(\App\Http\Requests\StoreAuditRequest::DAYS_AHEAD)->endOfDay()->format('Y-m-d\TH:i') }}">
             @error('walked_at')<small class="error">{{ $message }}</small>@enderror
         </label>
 
         <label class="participants-field">Quantas pessoas vão caminhar
-            <input type="number" name="participants" min="1" max="50" value="{{ old('participants', 3) }}">
+            <input type="number" name="participants" min="1" max="50" value="{{ old('participants', $previous && ! $previous->isRoute() ? $previous->participants : 3) }}">
             @error('participants')<small class="error">{{ $message }}</small>@enderror
         </label>
 

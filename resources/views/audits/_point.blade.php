@@ -3,8 +3,6 @@
 @isset($confirmation)
     @if ($confirmation->isConfirmed($p))
         <span class="tag confirmed">confirmada</span>
-    @else
-        <span class="tag unconfirmed">não confirmada</span>
     @endif
 @endisset
 <div class="muted">

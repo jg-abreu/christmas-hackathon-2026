@@ -6,7 +6,8 @@
         <p class="eyebrow">{{ $audit->isFinished() ? 'Auditoria concluída' : 'Passo 2 de 3 · em andamento' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         <p class="meta-row">
-            <span>{{ $audit->walked_at->format('d/m/Y H:i') }}</span>
+            {{-- Someone walking their own route alone: the hour would show their routine to strangers. --}}
+            <span>{{ $audit->walked_at->format($audit->isRoute() && ! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
             <span>{{ $audit->isRoute() ? 'no meu trajeto' : 'em grupo · '.$audit->participants.' pessoas' }}</span>
         </p>
     </header>
@@ -53,7 +54,7 @@
                 @if ($errors->any() && ! $errors->has('limit'))
                     <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta corrigir um campo.' : 'Falta corrigir '.$errors->count().' campos.' }} Veja as mensagens abaixo.</p>
                 @endif
-                <div class="mark-step" data-step="Categoria">
+                <div class="mark-step" role="group" aria-label="Categoria" data-step="Categoria">
                 <fieldset class="choices category-grid">
                     <legend>O que você encontrou?</legend>
                     @foreach ($checklist->categories() as $id => $c)
@@ -67,7 +68,7 @@
                 </fieldset>
                 </div>
 
-                <div class="mark-step" data-step="Gravidade">
+                <div class="mark-step" role="group" aria-label="Gravidade" data-step="Gravidade">
                 <fieldset class="choices">
                     <legend>Qual a gravidade?</legend>
                     <div class="severity segmented">
@@ -80,7 +81,7 @@
                 </fieldset>
                 </div>
 
-                <div class="mark-step" data-step="Onde" data-needs-place>
+                <div class="mark-step" role="group" aria-label="Onde" data-step="Onde" data-needs-place>
                 <fieldset class="choices">
                     <legend>Onde fica?</legend>
                     <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
@@ -96,7 +97,7 @@
                 </fieldset>
                 </div>
 
-                <div class="mark-step" data-step="Observação">
+                <div class="mark-step" role="group" aria-label="Observação" data-step="Observação">
                 <label>Quer descrever? <small class="hint">Opcional. Sem nomes, telefones ou placas.</small>
                     <textarea name="note" id="note" maxlength="500" rows="3"
                               placeholder="Dois postes apagados seguidos, trecho de uns 50 metros">{{ old('note') }}</textarea>
@@ -144,7 +145,7 @@
         <section class="form-card stack done-card" id="done">
             @if (session('published'))<p class="notice" role="status">Auditoria publicada. Quem procurar esta rua no aplicativo vai encontrá-la.</p>@endif
             @if (session('unpublished'))<p class="notice" role="status">Publicação desfeita. O link de leitura continua funcionando para quem já tem.</p>@endif
-            <p>Auditoria concluída em {{ $audit->finished_at->format('d/m/Y H:i') }}.</p>
+            <p>Auditoria concluída em {{ $audit->finished_at->format($audit->isRoute() && ! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}.</p>
             <a class="button primary pill" href="{{ route('audits.report', $audit) }}">Ver relatório e pedidos à prefeitura <span aria-hidden="true">→</span></a>
             @if ($canEdit)
                 <div class="share-link stack">
