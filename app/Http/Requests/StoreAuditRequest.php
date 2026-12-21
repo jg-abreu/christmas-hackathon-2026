@@ -22,6 +22,10 @@ class StoreAuditRequest extends FormRequest
                 'after_or_equal:'.now()->subDays(30)->startOfDay()->toDateTimeString(),
                 'before_or_equal:'.now()->addDays(self::DAYS_AHEAD)->endOfDay()->toDateTimeString()],
             'participants' => ['nullable', 'required_if:walk_type,'.Audit::GROUP, 'integer', 'between:1,50'],
+            // The stretch of the street by house number. A single number would be someone's address, so a
+            // full range needs two different numbers.
+            'number_from' => ['nullable', 'integer', 'between:1,99999'],
+            'number_to' => ['nullable', 'integer', 'between:1,99999', 'gt:number_from'],
             'previous_id' => ['nullable', 'uuid', 'exists:audits,id', function (string $attribute, mixed $value, \Closure $fail) {
                 // Comparing with an audit that's still going on would show its points early.
                 $previous = Audit::find($value);
@@ -31,6 +35,32 @@ class StoreAuditRequest extends FormRequest
                     $fail('O exemplo não pode ser refeito. Comece uma auditoria nova.');
                 }
             }],
+        ];
+    }
+
+    /** "Rua Bela, do nº 100 ao 300", or the area as typed when no number was given. */
+    public function areaName(): string
+    {
+        $area = trim($this->validated('area_name'));
+        $from = $this->validated('number_from');
+        $to = $this->validated('number_to');
+
+        return match (true) {
+            $from !== null && $to !== null => "$area, do nº $from ao $to",
+            $from !== null => "$area, a partir do nº $from",
+            $to !== null => "$area, até o nº $to",
+            default => $area,
+        };
+    }
+
+    public function after(): array
+    {
+        return [
+            function (\Illuminate\Validation\Validator $validator) {
+                if (! $validator->errors()->any() && mb_strlen($this->areaName()) > 120) {
+                    $validator->errors()->add('area_name', 'Com a numeração, o nome fica longo demais. Encurte o nome da rua.');
+                }
+            },
         ];
     }
 
@@ -60,6 +90,10 @@ class StoreAuditRequest extends FormRequest
             'participants.required_if' => 'Quantas pessoas vão caminhar?',
             'participants.integer' => 'Use um número.',
             'participants.between' => 'De 1 a 50 pessoas.',
+            'number_from.*' => 'Use um número de casa, como 100.',
+            'number_to.integer' => 'Use um número de casa, como 300.',
+            'number_to.between' => 'Use um número de casa, como 300.',
+            'number_to.gt' => 'O número final precisa ser maior que o inicial.',
             'previous_id.uuid' => 'A auditoria anterior não foi encontrada.',
             'previous_id.exists' => 'A auditoria anterior não foi encontrada.',
         ];

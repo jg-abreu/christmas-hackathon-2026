@@ -580,3 +580,5 @@ fieldset { min-width: 0; }
 .how-it-works p:last-child { margin-bottom: 0; }
 .finish-cta { margin-top: 1.5rem; }
 .finish-cta p { margin: 0; }
+.number-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.street-numbers legend .hint { display: block; font-weight: 400; }
