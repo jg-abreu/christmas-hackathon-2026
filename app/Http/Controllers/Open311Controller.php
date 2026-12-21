@@ -109,7 +109,8 @@ class Open311Controller extends Controller
                 ." ($walk em {$audit->area_name}). Relatório: ".route('audits.report', $audit),
             'agency_responsible' => $agency,
             'service_notice' => null,
-            'requested_datetime' => $audit->walked_at->toIso8601String(),
+            // A route walk is one person's way home: only the day, not the hour.
+            'requested_datetime' => ($audit->isRoute() ? $audit->walked_at->copy()->startOfDay() : $audit->walked_at)->toIso8601String(),
             'updated_datetime' => $audit->published_at->toIso8601String(),
             'expected_datetime' => null,
             'address' => $point->reference !== null ? "{$point->reference}, {$audit->area_name}" : $audit->area_name,

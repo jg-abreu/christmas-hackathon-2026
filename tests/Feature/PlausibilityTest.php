@@ -22,17 +22,17 @@ class PlausibilityTest extends TestCase
             ->post(route('audits.points.store', $audit), $point + ['category' => 'lighting', 'severity' => 2]);
     }
 
-    public function test_walk_date_must_be_within_the_last_30_days_or_tomorrow(): void
+    public function test_walk_date_must_be_within_the_last_30_days_or_the_next_two_weeks(): void
     {
         // Tests run on 2026-12-19 (see TestCase).
         $form = fn (string $when) => ['walked_at' => $when] + AuditModelTest::attributes();
 
         $this->post('/audits', $form('2026-11-18T20:00'))
             ->assertSessionHasErrors(['walked_at' => 'Registre caminhadas dos últimos 30 dias.']);
-        $this->post('/audits', $form('2026-12-21T20:00'))
-            ->assertSessionHasErrors(['walked_at' => 'A data não pode passar de amanhã.']);
+        $this->post('/audits', $form('2027-01-03T20:00'))
+            ->assertSessionHasErrors(['walked_at' => 'Marque caminhadas para as próximas duas semanas, no máximo.']);
         $this->post('/audits', $form('2026-11-19T08:00'))->assertSessionHasNoErrors();
-        $this->post('/audits', $form('2026-12-20T23:00'))->assertSessionHasNoErrors();
+        $this->post('/audits', $form('2027-01-02T23:00'))->assertSessionHasNoErrors();
         $this->assertSame(2, Audit::count());
     }
 

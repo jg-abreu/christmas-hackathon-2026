@@ -107,7 +107,7 @@ input[type=text], input[type=number], input[type=datetime-local], textarea {
 
 .tag {
     display: inline-block;
-    font-size: .75rem;
+    font-size: .8rem;
     padding: .1rem .5rem;
     border-radius: 1rem;
     border: 1px solid var(--border);
@@ -565,3 +565,19 @@ fieldset { min-width: 0; }
 
 .share-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
 .report-head .share-link { margin-top: 1rem; }
+
+@media (max-width: 24rem) {
+    .scores { font-size: .82rem; }
+    .scores th, .scores td, .comparison .scores th, .comparison .scores td { padding: .45rem .2rem; }
+}
+.form-card > .button.ghost { margin-top: .75rem; }
+/* Small phones: the start button right under the heading, above the explanation. */
+@media (max-width: 30rem) {
+    .hero { padding-top: .5rem; }
+    .hero-copy { display: flex; flex-direction: column; }
+    .hero-copy .display { order: 1; }
+    .hero-copy .resume { order: 2; }
+    .hero-copy .actions { order: 3; margin-bottom: 1rem; }
+    .hero-copy .lead { order: 4; font-size: 1rem; }
+    .hero-copy .badges { order: 5; }
+}

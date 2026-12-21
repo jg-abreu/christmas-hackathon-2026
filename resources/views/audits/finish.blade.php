@@ -14,7 +14,7 @@
                 <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta uma resposta.' : 'Faltam '.$errors->count().' respostas.' }} Veja abaixo.</p>
             @endif
             @foreach ($checklist->ratings() as $id => $rating)
-                <div class="mark-step" data-step="{{ $checklist->category($id)['name'] }}">
+                <div class="mark-step" role="group" aria-label="{{ $checklist->category($id)['name'] }}" data-step="{{ $checklist->category($id)['name'] }}">
                     <fieldset class="choices">
                         <legend><span class="rating-item">@include('partials.category-icon', ['key' => $id]) {{ $checklist->category($id)['name'] }}</span>
                             {{ $rating['question'] }}</legend>

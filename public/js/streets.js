@@ -248,6 +248,11 @@
       .then(function () { inFlight--; refresh(); });
   }
 
+  // On a short phone screen the suggestions open under the keyboard: bring the field up first.
+  input.addEventListener('focus', function () {
+    if (window.innerHeight < 760) setTimeout(function () { input.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 300);
+  });
+
   input.addEventListener('input', function () {
     clearTimeout(timer);
     var query = current();

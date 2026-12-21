@@ -21,6 +21,14 @@
     });
   });
 
+  // A message the page arrived with ("Marcação salva") gets the focus, so a
+  // screen reader reads it and it's on screen even after a jump to a section.
+  var arrived = document.querySelector('.notice[role=status]');
+  if (arrived) {
+    arrived.setAttribute('tabindex', '-1');
+    arrived.focus();
+  }
+
   // The phone's own share sheet (WhatsApp and the rest), where the browser has one.
   if (navigator.share) {
     document.querySelectorAll('button[data-share]').forEach(function (button) {

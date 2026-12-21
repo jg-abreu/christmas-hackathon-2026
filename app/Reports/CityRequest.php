@@ -46,7 +46,8 @@ final class CityRequest
         $count = $points->count();
         $out = "Para: {$body['name']}\n";
         $out .= "Assunto: Problemas de segurança no espaço público em {$audit->area_name}\n\n";
-        $out .= 'Em '.$audit->walked_at->format('d/m/Y').', '.self::who($audit)
+        $when = $audit->walked_at->format('d/m/Y').($audit->isRoute() ? '' : ' às '.$audit->walked_at->format('H\hi'));
+        $out .= 'Em '.$when.', '.self::who($audit)
             .($audit->isRoute() ? ' registrou problemas de segurança noturna em ' : ' fez uma auditoria de segurança noturna em ')
             .$audit->area_name
             .', seguindo o método de auditoria de segurança das mulheres da ONU-Habitat e da ONU Mulheres. '
@@ -54,7 +55,7 @@ final class CityRequest
             ."\n\n";
         foreach ($points->values() as $i => $point) {
             $out .= ($i + 1).'. '.$checklist->category($point->category)['name']
-                ." (gravidade {$point->severity} de 3, ".self::SEVERITY[$point->severity].'): '
+                .' ('.self::SEVERITY[$point->severity].'): '
                 .self::place($point, $precise).'.';
             if ($point->note !== null) {
                 $note = trim($point->note);
@@ -62,7 +63,8 @@ final class CityRequest
             }
             $out .= "\n";
         }
-        $out .= "\nPedimos que esses problemas sejam avaliados e resolvidos. Depois vamos refazer a auditoria na mesma área para ver o que mudou.\n";
+        $out .= "\n".($count === 1 ? 'Pedimos que esse problema seja avaliado e resolvido.' : 'Pedimos que esses problemas sejam avaliados e resolvidos.')
+            ." Depois vamos refazer a auditoria na mesma área para ver o que mudou.\n";
 
         return $out;
     }

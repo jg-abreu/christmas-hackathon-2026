@@ -40,12 +40,13 @@ class CityRequestTest extends TestCase
         $this->assertSame(['lighting', 'parks'], array_map(fn ($r) => $r->bodyId, $requests));
         $text = $requests[0]->text;
         $this->assertStringContainsString('Para: Iluminação pública', $text);
-        $this->assertStringContainsString('Em 18/12/2026, um grupo de 4 pessoas', $text);
+        $this->assertStringContainsString('Em 18/12/2026 às 20h00, um grupo de 4 pessoas', $text);
         $this->assertStringContainsString('Encontramos 2 problemas', $text);
-        $this->assertStringContainsString('1. Iluminação (gravidade 3 de 3, evito passar): nº 120, coordenadas -22.90351, -43.20963. Dois postes apagados.', $text);
-        $this->assertStringContainsString('2. Iluminação (gravidade 1 de 3, incomoda): nº 200.', $text);
+        $this->assertStringContainsString('1. Iluminação (evito passar): nº 120, coordenadas -22.90351, -43.20963. Dois postes apagados.', $text);
+        $this->assertStringContainsString('2. Iluminação (incomoda): nº 200.', $text);
         $this->assertStringNotContainsString('Esquina com a Rua Flor', $text);
         $this->assertStringContainsString('Encontramos 1 problema que', $requests[1]->text);
+        $this->assertStringContainsString('Pedimos que esse problema seja avaliado', $requests[1]->text);
     }
 
     public function test_no_problems_means_no_requests(): void

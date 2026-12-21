@@ -16,7 +16,7 @@ return [
     'bodies' => [
         'lighting' => [
             'name' => 'Rioluz (iluminação pública)',
-            'channel' => 'Central 1746 (Rio de Janeiro), serviço "iluminação pública"',
+            'channel' => 'Central 1746 (Rio de Janeiro), serviço "iluminação pública"; se uma árvore cobre a luz, peça também "poda de árvore"',
         ],
         'works' => [
             'name' => 'Secretaria Municipal de Conservação',
@@ -25,6 +25,12 @@ return [
         'transport' => [
             'name' => 'Secretaria Municipal de Transportes (SMTR)',
             'channel' => 'Central 1746 (Rio de Janeiro), serviço "ponto de ônibus"',
+        ],
+        // Shops closed at night and nowhere to ask for help aren't a repair: the
+        // regional administration is who can talk to businesses and plan the area.
+        'district' => [
+            'name' => 'Subprefeitura da região',
+            'channel' => 'Central 1746 (Rio de Janeiro), pedindo encaminhamento à subprefeitura do bairro, ou a própria subprefeitura',
         ],
         'order' => [
             'name' => 'Ordem Pública (Seop) e Guarda Municipal',
@@ -47,7 +53,7 @@ return [
         'people' => [
             'name' => 'Movimento de pessoas',
             'question' => 'Há pessoas ou comércio aberto por perto à noite?',
-            'body' => 'order',
+            'body' => 'district',
             'rating' => [
                 'question' => 'Tinha gente por perto?',
                 'answers' => [1 => 'Movimentado', 2 => 'Pouca gente', 3 => 'Vazio'],
@@ -56,7 +62,7 @@ return [
         'help' => [
             'name' => 'Pedir ajuda',
             'question' => 'Daria para pedir ajuda e ser ouvida, ou achar um lugar seguro?',
-            'body' => 'order',
+            'body' => 'district',
             'rating' => [
                 'question' => 'Se precisasse, daria para pedir ajuda?',
                 'answers' => [1 => 'Daria, sim', 2 => 'Com dificuldade', 3 => 'Não daria'],

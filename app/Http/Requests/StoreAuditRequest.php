@@ -9,15 +9,18 @@ use Illuminate\Validation\Rule;
 
 class StoreAuditRequest extends FormRequest
 {
+    /** A walk can be set up this many days ahead; finishing it moves the date to the finishing time. */
+    public const DAYS_AHEAD = 14;
+
     public function rules(): array
     {
         return [
             'walk_type' => ['required', Rule::in([Audit::GROUP, Audit::ROUTE])],
             'area_name' => ['required', 'string', 'max:120', new NoPersonalData],
-            // A walk that's happening now, or one written up afterwards, within a month.
+            // A walk planned for the next two weeks, happening now, or written up within a month.
             'walked_at' => ['required', 'date',
                 'after_or_equal:'.now()->subDays(30)->startOfDay()->toDateTimeString(),
-                'before_or_equal:'.now()->addDay()->endOfDay()->toDateTimeString()],
+                'before_or_equal:'.now()->addDays(self::DAYS_AHEAD)->endOfDay()->toDateTimeString()],
             'participants' => ['nullable', 'required_if:walk_type,'.Audit::GROUP, 'integer', 'between:1,50'],
             'previous_id' => ['nullable', 'uuid', 'exists:audits,id', function (string $attribute, mixed $value, \Closure $fail) {
                 // Comparing with an audit that's still going on would show its points early.
@@ -53,7 +56,7 @@ class StoreAuditRequest extends FormRequest
             'walked_at.required' => 'Quando é a caminhada?',
             'walked_at.date' => 'Quando é a caminhada?',
             'walked_at.after_or_equal' => 'Registre caminhadas dos últimos 30 dias.',
-            'walked_at.before_or_equal' => 'A data não pode passar de amanhã.',
+            'walked_at.before_or_equal' => 'Marque caminhadas para as próximas duas semanas, no máximo.',
             'participants.required_if' => 'Quantas pessoas vão caminhar?',
             'participants.integer' => 'Use um número.',
             'participants.between' => 'De 1 a 50 pessoas.',

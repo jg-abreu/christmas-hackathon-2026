@@ -26,7 +26,7 @@
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         @php($pointCount = $audit->points->count())
         <p class="meta-row">
-            <span>{{ $audit->walked_at->format('d/m/Y H:i') }}</span>
+            <span>{{ $audit->walked_at->format($audit->isRoute() && ! $precise ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
             @unless ($audit->isRoute())<span>{{ $audit->participants }} pessoas</span>@endunless
             <span>{{ $pointCount }} {{ $pointCount === 1 ? 'marcação' : 'marcações' }}</span>
             <span>{{ count($requests) }} {{ count($requests) === 1 ? 'pedido' : 'pedidos' }}</span>
@@ -84,7 +84,7 @@
                 </tbody>
             </table></div>
             @if ($feltBoth)
-                <h3>O que o grupo achou</h3>
+                <h3>{{ $audit->isRoute() ? 'O que você achou' : 'O que o grupo achou' }}</h3>
                 <ul class="felt-list">
                     @foreach ($comparison->criteria as $c)
                         @php($was = $comparison->previous->rating($c['id']))
@@ -156,9 +156,9 @@
                                 <a href="tel:1746">Ligar para o 1746</a></p>
                         </div>
                     </header>
-                    <textarea readonly rows="{{ min(40, max(6, substr_count($r->text, "\n") + 2)) }}" id="request-{{ $i }}" aria-label="Texto do pedido">{{ $r->text }}</textarea>
+                    <textarea readonly rows="{{ min(40, max(6, substr_count($r->text, "\n") + 2)) }}" id="request-{{ $i }}" aria-label="Texto do pedido para {{ $r->body['name'] }}">{{ $r->text }}</textarea>
                     <pre class="print-only">{{ $r->text }}</pre>
-                    <button type="button" class="button pill no-print copy" data-target="request-{{ $i }}" hidden>Copiar texto</button>
+                    <button type="button" class="button pill no-print copy" data-target="request-{{ $i }}" hidden>Copiar texto<span class="sr-only"> do pedido para {{ $r->body['name'] }}</span></button>
                 </article>
             @endforeach
         </section>
@@ -194,7 +194,7 @@
         </ol>
     </section>
 
-    @include('partials.emergency')
+    <div class="no-print">@include('partials.emergency')</div>
 
     <p class="no-print report-actions">
         <button type="button" class="button primary pill" onclick="window.print()">Imprimir ou salvar em PDF</button>

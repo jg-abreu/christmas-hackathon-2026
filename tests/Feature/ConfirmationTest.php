@@ -79,6 +79,6 @@ class ConfirmationTest extends TestCase
 
         $this->get(route('audits.report', $first))->assertOk()
             ->assertSee('1 de 2 marcações confirmada.')
-            ->assertSeeInOrder(['confirmada', 'não confirmada']);
+            ->assertSee('class="tag confirmed"', false)->assertDontSee('não confirmada');
     }
 }
