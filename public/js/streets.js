@@ -11,6 +11,11 @@
   var active = -1;
   var timer = null;
   var asked = {};
+  // What comes after the street name ("350", "do nº 100 ao 300"): kept out of the
+  // search and shown in each suggestion, so the pick fills the whole address.
+  var typedNumber = '';
+  // The text of the last pick: no new suggestions while the person keeps typing after it.
+  var picked = null;
 
   var panel = document.createElement('div');
   panel.className = 'street-panel';
@@ -76,7 +81,8 @@
     if (!street) return;
     // The street goes in the address with a comma, ready for the house numbers
     // (the comma also stops new searches); the neighborhood fills itself.
-    input.value = street.name + ', ';
+    input.value = shown(street);
+    picked = input.value;
     var neighborhood = document.getElementById('neighborhood');
     if (neighborhood && street.district) {
       neighborhood.value = street.district;
@@ -84,10 +90,15 @@
     }
     input.dispatchEvent(new Event('change'));
     close();
-    say(street.name + ' escolhida' + (street.district ? ', bairro ' + street.district : '') + '. Escreva agora os números do trecho.');
+    say(input.value + ' escolhida' + (street.district ? ', bairro ' + street.district : '') + '.' + (typedNumber ? '' : ' Escreva agora os números do trecho.'));
     input.focus();
     var end = input.value.length;
     input.setSelectionRange(end, end);
+  }
+
+  // The suggestion exactly as it goes into the field.
+  function shown(street) {
+    return typedNumber ? street.name + ', ' + typedNumber : street.name;
   }
 
   function say(text) {
@@ -113,7 +124,7 @@
       li.setAttribute('aria-selected', 'false');
       var name = document.createElement('span');
       name.className = 'street-name';
-      name.textContent = street.name;
+      name.textContent = shown(street);
       li.appendChild(name);
       if (street.district) {
         var district = document.createElement('span');
@@ -214,9 +225,23 @@
       .map(function (hit) { return hit.street; });
   }
 
+  // "Rua Mirataia, 350" searches "Rua Mirataia" and keeps "350" for the suggestions.
   function current() {
     var query = input.value.trim();
-    return query.length >= MIN && query.indexOf(',') === -1 && document.activeElement === input ? query : null;
+    if (picked !== null && input.value.indexOf(picked) === 0) return null;
+    picked = null;
+    typedNumber = '';
+    var digit = query.search(/\d/);
+    if (digit > 0) {
+      var base = query.slice(0, digit).replace(/[\s,]*(?:(?:do|da|de)\s+)?(?:n[º°o.]?|n[úu]mero)?\s*$/i, '').replace(/[\s,]+$/, '');
+      var words = fold(base).split(/[\s,]+/).filter(function (w) { return w && !OPTIONAL[w]; });
+      // Streets whose name has a number ("Rua 1º de Março") are searched whole.
+      if (words.length) {
+        typedNumber = query.slice(base.length).replace(/^[\s,]+/, '');
+        query = base;
+      }
+    }
+    return query.length >= MIN && document.activeElement === input ? query : null;
   }
 
   function refresh() {
@@ -265,7 +290,6 @@
   input.addEventListener('input', function () {
     clearTimeout(timer);
     var query = current();
-    // Once there's a comma the person is typing the stretch, not the street.
     if (query === null) { scheduled = false; close(); return; }
     scheduled = !asked[fold(query)];
     refresh();
