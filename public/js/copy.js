@@ -5,12 +5,13 @@
     }
     document.querySelectorAll('button.copy').forEach(function (button) {
         button.hidden = false;
-        const label = button.textContent;
+        const label = button.innerHTML;
         button.addEventListener('click', function () {
             const text = document.getElementById(button.dataset.target).value;
             navigator.clipboard.writeText(text).then(function () {
                 button.textContent = 'Copiado';
-                setTimeout(function () { button.textContent = label; }, 2000);
+                button.setAttribute('aria-live', 'polite');
+                setTimeout(function () { button.innerHTML = label; button.removeAttribute('aria-live'); }, 2000);
             });
         });
     });

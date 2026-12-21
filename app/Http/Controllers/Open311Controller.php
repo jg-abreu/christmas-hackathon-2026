@@ -104,14 +104,14 @@ class Open311Controller extends Controller
             'status_notes' => null,
             'service_name' => $name,
             'service_code' => $point->category,
-            'description' => "$name, gravidade {$point->severity} de 3"
+            'description' => "$name, ".mb_strtolower(Point::SEVERITY_LABELS[$point->severity] ?? "gravidade {$point->severity}")
                 .($point->reference !== null ? ", {$point->reference}" : '')
                 ." ($walk em {$audit->area_name}). Relatório: ".route('audits.report', $audit),
             'agency_responsible' => $agency,
             'service_notice' => null,
             // A route walk is one person's way home: only the day, not the hour.
             'requested_datetime' => ($audit->isRoute() ? $audit->walked_at->copy()->startOfDay() : $audit->walked_at)->toIso8601String(),
-            'updated_datetime' => $audit->published_at->toIso8601String(),
+            'updated_datetime' => ($audit->isRoute() ? $audit->published_at->copy()->startOfDay() : $audit->published_at)->toIso8601String(),
             'expected_datetime' => null,
             'address' => $point->reference !== null ? "{$point->reference}, {$audit->area_name}" : $audit->area_name,
             'address_id' => null,

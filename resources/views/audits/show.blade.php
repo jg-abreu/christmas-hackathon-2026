@@ -24,7 +24,7 @@
                 : ($audit->isRoute() ? 'É com ele que você volta aqui e refaz o trajeto. Não compartilhe.'
                 : 'Mande só para quem caminha com você. Serve também para refazer a caminhada.') }}</p>
             <input type="text" id="edit-link" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
-            <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link</button>
+            <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link de edição</button>
         </details>
     @endif
 
@@ -153,7 +153,7 @@
                         <small class="hint">Só leitura. Pode mandar no grupo do bairro ou para a prefeitura. Quem abre vê o local de cada marcação arredondado (uns 100 metros).</small></label>
                     <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
                     <p class="share-actions">
-                        <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link</button>
+                        <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
                         <button type="button" class="button pill ghost" data-share="share-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Compartilhar</button>
                     </p>
                 </div>

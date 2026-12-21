@@ -23,10 +23,14 @@
 
   // A message the page arrived with ("Marcação salva") gets the focus, so a
   // screen reader reads it and it's on screen even after a jump to a section.
+  // The redirect often ends in an anchor (#mark, #points), and the browser moves
+  // the focus there right after load, so this waits for that first.
   var arrived = document.querySelector('.notice[role=status]');
   if (arrived) {
     arrived.setAttribute('tabindex', '-1');
-    arrived.focus();
+    var focusNotice = function () { arrived.focus({ preventScroll: !!window.location.hash }); };
+    focusNotice();
+    window.addEventListener('load', function () { setTimeout(focusNotice, 60); });
   }
 
   // The phone's own share sheet (WhatsApp and the rest), where the browser has one.

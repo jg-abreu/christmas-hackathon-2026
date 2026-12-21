@@ -74,13 +74,41 @@ final class Comparison
             && Geo::meters($a->latitude, $a->longitude, $b->latitude, $b->longitude) <= $meters) {
             return true;
         }
-        $ref = self::normalize($a->reference);
-
-        return $ref !== '' && $ref === self::normalize($b->reference);
+        return self::sameReference($a->reference, $b->reference);
     }
 
-    private static function normalize(?string $text): string
+    /**
+     * Groups write the same place in different words ("Esquina do bar" and
+     * "Esquina do bar, perto do ponto"). Two references match when one holds
+     * the other, or when most words of the shorter one are in the longer one.
+     */
+    public static function sameReference(?string $a, ?string $b): bool
     {
-        return mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $text)));
+        $x = self::words($a);
+        $y = self::words($b);
+        if ($x === [] || $y === []) {
+            return false;
+        }
+        if (count($x) > count($y)) {
+            [$x, $y] = [$y, $x];
+        }
+        $shared = count(array_intersect($x, $y));
+
+        return $shared === count($x) || ($shared >= 2 && $shared / count($x) >= 0.6);
+    }
+
+    private const STOPWORDS = ['a', 'o', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'na', 'no', 'nas', 'nos',
+        'ao', 'à', 'perto', 'frente', 'um', 'uma', 'com', 'para', 'entre', 'n', 'nº'];
+
+    /** @return list<string> the meaningful words, lowercase and without accents */
+    private static function words(?string $text): array
+    {
+        $plain = \Illuminate\Support\Str::of((string) $text)->ascii()->lower()->replaceMatches('/[^a-z0-9]+/', ' ')->squish()->toString();
+        if ($plain === '') {
+            return [];
+        }
+        $stop = array_map(fn ($w) => \Illuminate\Support\Str::ascii($w), self::STOPWORDS);
+
+        return array_values(array_unique(array_diff(explode(' ', $plain), $stop)));
     }
 }
