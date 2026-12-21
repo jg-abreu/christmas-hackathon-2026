@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Reports;
+
+use App\Models\Audit;
+use App\Models\Point;
+use App\Support\Checklist;
+use App\Support\Demo;
+use App\Support\Neighborhood;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
+
+/**
+ * The public panel: what published audits say about each neighborhood.
+ *
+ * A street's current state is its latest published audit (an audit followed
+ * by a published re-audit is history). A mark is "open" while the latest
+ * audit of its street still has it; its age counts from the first audit in
+ * the chain that had it, matched the same way the before-and-after does.
+ * Demo audits count too while the demo is on, so the panel has something to
+ * show; their names say they are fictitious.
+ */
+final class Panel
+{
+    /** @param  Collection<int, Audit>  $current  the latest published audit of each street */
+    private function __construct(
+        public readonly Collection $current,
+        private readonly Checklist $checklist,
+        private readonly CarbonInterface $today,
+    ) {
+    }
+
+    public static function build(Checklist $checklist, ?CarbonInterface $today = null): self
+    {
+        $shown = Audit::query()
+            ->whereNotNull('neighborhood')->whereNotNull('finished_at')
+            ->where(fn ($q) => $q->whereNotNull('published_at')
+                ->when(Demo::enabled(), fn ($q) => $q->orWhere('is_demo', true)))
+            ->with(['points', 'previous.points', 'previous.previous.points'])
+            ->get();
+        $replaced = $shown->pluck('previous_id')->filter()->flip();
+        $current = $shown->reject(fn (Audit $a) => $replaced->has($a->id))->values();
+
+        return new self($current, $checklist, $today ?? now());
+    }
+
+    /**
+     * One row per neighborhood, the ones with the oldest open mark first.
+     *
+     * @return list<array{name: string, key: string, streets: int, critical: int, open: int, oldest: int|null}>
+     */
+    public function neighborhoods(): array
+    {
+        $rows = $this->current->groupBy(fn (Audit $a) => Neighborhood::key($a->neighborhood))
+            ->map(function (Collection $audits, string $key) {
+                $open = $this->openMarks($audits);
+
+                return [
+                    'name' => $audits->first()->neighborhood,
+                    'key' => $key,
+                    'streets' => $audits->count(),
+                    'critical' => $audits->sum(fn (Audit $a) => Assessment::of($a, $this->checklist)->count(Assessment::CRITICAL)),
+                    'open' => $open->count(),
+                    'oldest' => $open->max('days'),
+                ];
+            })->values()->all();
+        usort($rows, fn ($a, $b) => [$b['oldest'] ?? -1, $b['critical']] <=> [$a['oldest'] ?? -1, $a['critical']]);
+
+        return $rows;
+    }
+
+    /** @return Collection<int, Audit> the current audits of one neighborhood, latest walk first */
+    public function streets(string $key): Collection
+    {
+        return $this->current
+            ->filter(fn (Audit $a) => Neighborhood::key($a->neighborhood) === $key)
+            ->sortByDesc('walked_at')->values();
+    }
+
+    /**
+     * The open marks of some audits, oldest first.
+     *
+     * @param  Collection<int, Audit>  $audits
+     * @return Collection<int, array{point: Point, audit: Audit, since: CarbonInterface, days: int}>
+     */
+    public function openMarks(Collection $audits): Collection
+    {
+        return $audits->flatMap(fn (Audit $audit) => $audit->points->map(function (Point $point) use ($audit) {
+            $since = self::firstSeen($point, $audit);
+
+            return [
+                'point' => $point,
+                'audit' => $audit,
+                'since' => $since,
+                'days' => (int) $since->copy()->startOfDay()->diffInDays($this->today->copy()->startOfDay()),
+            ];
+        }))->sortByDesc('days')->values();
+    }
+
+    /** "1 dia", "12 dias". */
+    public static function age(int $days): string
+    {
+        return $days.' '.($days === 1 ? 'dia' : 'dias');
+    }
+
+    /** The walk of the earliest audit in the chain that already had this mark. */
+    public static function firstSeen(Point $point, Audit $audit): CarbonInterface
+    {
+        $since = $audit->walked_at;
+        $earlier = $audit->previous;
+        // Re-audits of re-audits are rare; three levels are loaded, deeper ones are fetched as needed.
+        while ($earlier !== null && $earlier->points->contains(fn (Point $old) => Comparison::samePlace($old, $point))) {
+            $since = $earlier->walked_at;
+            $earlier = $earlier->previous;
+        }
+
+        return $since;
+    }
+}

@@ -584,3 +584,12 @@ fieldset { min-width: 0; }
 .street-numbers legend .hint { display: block; font-weight: 400; }
 .request-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .request-hint { margin: .6rem 0 0; }
+
+/* Public panel by neighborhood */
+.panel-name { margin: 0 0 .3rem; font-size: 1.2rem; }
+.panel-note { margin-top: 1.25rem; }
+.panel-streets { list-style: none; padding: 0; display: grid; gap: .9rem; }
+.panel-streets h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.panel-streets .status-counts { justify-content: flex-start; }
+.site-nav { display: inline-flex; gap: 1rem; margin-left: auto; }
+.site-header { display: flex; align-items: center; }

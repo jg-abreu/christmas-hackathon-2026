@@ -21,6 +21,7 @@
                     @if ($demo)
                         <a href="{{ route('demo') }}" class="button pill ghost">Ver um exemplo (dados fictícios)</a>
                     @endif
+                    <a href="{{ route('panel.index') }}" class="button pill ghost">Ver o painel por bairro</a>
                 </div>
                 <ul class="badges">
                     <li>Sem cadastro e sem nome</li>
