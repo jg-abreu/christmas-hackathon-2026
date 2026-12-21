@@ -68,7 +68,7 @@ class AuditModelTest extends TestCase
 
     public static function attributes(): array
     {
-        return ['area_name' => 'Rua de Teste (fictícia)', 'walked_at' => '2026-12-18 20:00',
+        return ['area_name' => 'Rua de Teste (fictícia)', 'neighborhood' => 'Bairro de Teste (fictício)', 'walked_at' => '2026-12-18 20:00',
             'walk_type' => Audit::GROUP, 'participants' => 3];
     }
 }

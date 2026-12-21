@@ -17,6 +17,8 @@ final class Demo
 {
     public const AREA = 'Rua Exemplo (fictícia), do ponto de ônibus até a praça';
 
+    public const NEIGHBORHOOD = 'Bairro Exemplo (fictício)';
+
     public static function enabled(): bool
     {
         return (bool) config('app.demo');
@@ -62,6 +64,7 @@ final class Demo
     {
         [$audit] = Audit::start([
             'area_name' => self::AREA,
+            'neighborhood' => self::NEIGHBORHOOD,
             'walked_at' => $walkedAt,
             'walk_type' => Audit::GROUP,
             'participants' => $participants,

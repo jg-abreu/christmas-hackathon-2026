@@ -38,7 +38,12 @@ class AuditController extends Controller
             return redirect()->route('audits.show', $previous);
         }
 
-        return view('audits.create', ['previous' => $previous]);
+        return view('audits.create', [
+            'previous' => $previous,
+            // Suggestions for the neighborhood field: the ones already on the panel.
+            'neighborhoods' => Audit::whereNotNull('published_at')->whereNotNull('neighborhood')
+                ->distinct()->orderBy('neighborhood')->pluck('neighborhood'),
+        ]);
     }
 
     public function store(StoreAuditRequest $request): RedirectResponse

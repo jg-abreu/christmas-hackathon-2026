@@ -17,6 +17,7 @@ use LogicException;
  *
  * @property string $id
  * @property string $area_name
+ * @property string|null $neighborhood
  * @property array<string, int>|null $ratings
  * @property \Illuminate\Support\Carbon $walked_at
  * @property string $walk_type
@@ -41,7 +42,7 @@ class Audit extends Model
     /** GPS points of one walk are never further apart than this. */
     public const MAX_SPREAD_METERS = 2000;
 
-    protected $fillable = ['area_name', 'walked_at', 'walk_type', 'participants', 'previous_id'];
+    protected $fillable = ['area_name', 'neighborhood', 'walked_at', 'walk_type', 'participants', 'previous_id'];
 
     protected $hidden = ['edit_key_hash'];
 
