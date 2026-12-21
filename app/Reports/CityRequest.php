@@ -119,7 +119,7 @@ final class CityRequest
         return $audit->participants === 1 ? 'uma pessoa' : "um grupo de {$audit->participants} pessoas";
     }
 
-    private static function place(Point $point, bool $precise = true): string
+    public static function place(Point $point, bool $precise = true): string
     {
         $parts = [];
         if ($point->reference !== null) {

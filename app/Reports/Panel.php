@@ -30,12 +30,18 @@ final class Panel
     ) {
     }
 
-    public static function build(Checklist $checklist, ?CarbonInterface $today = null): self
+    /**
+     * @param  CarbonInterface|null  $today  the day ages count to (now by default)
+     * @param  CarbonInterface|null  $until  leave out audits published, or demo audits walked, after this moment
+     */
+    public static function build(Checklist $checklist, ?CarbonInterface $today = null, ?CarbonInterface $until = null): self
     {
         $shown = Audit::query()
             ->whereNotNull('neighborhood')->whereNotNull('finished_at')
-            ->where(fn ($q) => $q->whereNotNull('published_at')
-                ->when(Demo::enabled(), fn ($q) => $q->orWhere('is_demo', true)))
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->whereNotNull('published_at')->when($until, fn ($q) => $q->where('published_at', '<=', $until)))
+                ->when(Demo::enabled(), fn ($q) => $q->orWhere(fn ($q) => $q->where('is_demo', true)
+                    ->when($until, fn ($q) => $q->where('walked_at', '<=', $until)))))
             ->with(['points', 'previous.points', 'previous.previous.points'])
             ->get();
         $replaced = $shown->pluck('previous_id')->filter()->flip();
