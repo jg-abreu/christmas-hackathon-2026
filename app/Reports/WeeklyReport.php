@@ -6,6 +6,7 @@ use App\Models\Audit;
 use App\Models\Point;
 use App\Support\Checklist;
 use App\Support\Demo;
+use App\Support\Neighborhood;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -78,6 +79,13 @@ final class WeeklyReport
             ->filter(fn (Audit $a) => self::shownAt($a)?->between($start, $end) ?? false)
             ->unique('id')->sortBy('walked_at')->values();
 
+        // One spelling per neighborhood, the panel's: "(ficticio)" and "(fictício)" are one place.
+        $names = [];
+        foreach ($panel->neighborhoods() as $row) {
+            $names[$row['key']] = $row['name'];
+        }
+        $place = fn (Audit $a) => $names[Neighborhood::key((string) $a->neighborhood)] ?? $a->neighborhood;
+
         $bodies = [];
         foreach ($checklist->bodies() as $bodyId => $body) {
             $bodies[$bodyId] = ['body' => $body, 'items' => []];
@@ -90,7 +98,7 @@ final class WeeklyReport
                 continue;
             }
             $bodies[$checklist->bodyIdOf($point->category)]['items'][] = [
-                'neighborhood' => $mark['audit']->neighborhood,
+                'neighborhood' => $place($mark['audit']),
                 'audit' => $mark['audit'],
                 'category' => $checklist->category($point->category)['name'],
                 'severity' => $point->severity,
@@ -109,7 +117,7 @@ final class WeeklyReport
             foreach (CityRequest::of($audit, $checklist, false) as $request) {
                 foreach ($request->rated as $id) {
                     $bodies[$request->bodyId]['items'][] = [
-                        'neighborhood' => $audit->neighborhood,
+                        'neighborhood' => $place($audit),
                         'audit' => $audit,
                         'category' => $checklist->category($id)['name'],
                         'severity' => $audit->rating($id) === 3 ? 3 : 2,
@@ -141,7 +149,7 @@ final class WeeklyReport
             foreach ($previous->points as $old) {
                 if (! $audit->points->contains(fn (Point $p) => Comparison::samePlace($old, $p)) && $checklist->has($old->category)) {
                     $cleared[] = [
-                        'neighborhood' => $audit->neighborhood,
+                        'neighborhood' => $place($audit),
                         'audit' => $audit,
                         'category' => $checklist->category($old->category)['name'],
                         'place' => CityRequest::place($old, false),
