@@ -53,6 +53,10 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 | --- | --- | --- | --- |
 | ![Home page](docs/images/01-home.png) | ![New audit form with street suggestions](docs/images/02-new-audit.png) | ![An audit in progress, one question per screen](docs/images/03-marking-points.png) | ![Report with the status of each item and the requests](docs/images/04-report.png) |
 
+| Panel by neighborhood | One neighborhood | Weekly report | Sending to the report |
+| --- | --- | --- | --- |
+| ![Panel with one card per neighborhood](docs/images/10-panel.png) | ![A neighborhood's streets and open marks](docs/images/11-panel-neighborhood.png) | ![The weekly report split by city body](docs/images/12-weekly-report.png) | ![The "Mandar para o relatório da semana" box](docs/images/13-send-to-weekly-report.png) |
+
 All the screenshots use made-up data. More in [docs/images](docs/images).
 
 ## Technologies
