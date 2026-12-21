@@ -22,6 +22,10 @@
                 lon.value = position.coords.longitude.toFixed(6);
                 status.textContent = 'Localização capturada (precisão de ~'
                     + Math.round(position.coords.accuracy) + ' m).';
+                if (lat.form) {
+                    lat.form.dispatchEvent(new Event('change', {bubbles: true}));
+                    lat.form.dispatchEvent(new CustomEvent('located', {bubbles: true}));
+                }
             },
             function () {
                 status.textContent = 'Não deu para pegar a localização. Escreva uma referência.';

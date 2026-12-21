@@ -6,6 +6,14 @@
     <meta name="referrer" content="no-referrer">
     <script>document.documentElement.classList.add('js')</script>
     <title>@yield('title') · Auditoria Noturna</title>
+    <meta name="description" content="@yield('description', 'Caminhe pela rua à noite, marque o que dá medo e receba uma nota e os pedidos prontos para a prefeitura.')">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Auditoria Noturna">
+    <meta property="og:title" content="@yield('title') · Auditoria Noturna">
+    <meta property="og:description" content="@yield('description', 'Caminhe pela rua à noite, marque o que dá medo e receba uma nota e os pedidos prontos para a prefeitura.')">
+    <meta property="og:image" content="{{ asset('icon-512.png') }}">
+    <meta property="og:locale" content="pt_BR">
+    <meta name="twitter:card" content="summary">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
     <link rel="icon" href="{{ asset('logo.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -31,6 +39,7 @@
             <a href="https://github.com/jg-abreu/christmas-hackathon-2026">Código-fonte</a></p>
     </div>
 </footer>
+<script src="{{ asset('js/forms.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

@@ -1,7 +1,8 @@
 // Turns the "mark a problem" form into one question per screen:
 // category, then severity, then where, then the note. Tapping a choice moves
-// on by itself; keyboard users get a "Continuar" button. Without JavaScript the
-// whole form shows at once, as before.
+// on by itself; every step also has a "Continuar" button, for keyboards and
+// screen readers. The phone's back button goes back one question, and the
+// answers survive a reload. Without JavaScript the whole form shows at once.
 (function () {
   var form = document.querySelector('.mark-form');
   if (!form) return;
@@ -40,7 +41,7 @@
     if (i < steps.length - 1) {
       var next = document.createElement('button');
       next.type = 'button';
-      next.className = 'button pill primary step-next' + (step.querySelector('input[type=radio]') ? ' only-keyboard' : '');
+      next.className = 'button pill primary step-next';
       next.innerHTML = 'Continuar <span aria-hidden="true">→</span>';
       next.addEventListener('click', function () { advance(i); });
       nav.appendChild(next);
@@ -57,6 +58,22 @@
         });
       });
     }
+  });
+
+  // Enter in a text field answers the step instead of sending the whole form early.
+  form.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.target.tagName !== 'INPUT' || event.target.type === 'radio') return;
+    var i = steps.indexOf(event.target.closest('.mark-step'));
+    if (i > -1 && i < steps.length - 1) {
+      event.preventDefault();
+      advance(i);
+    }
+  });
+
+  // The phone's location fills the "where" step: move on once it arrives.
+  form.addEventListener('located', function () {
+    var i = steps.indexOf(form.querySelector('[data-needs-place]'));
+    if (i === current && i < steps.length - 1) setTimeout(function () { advance(i); }, 600);
   });
 
   var hint = document.createElement('small');
@@ -90,9 +107,13 @@
     show(i + 1);
   }
 
-  function show(i, quiet) {
+  function show(i, quiet, fromHistory) {
     if (hint.parentNode) hint.remove();
+    if (!fromHistory && i !== current && window.history.pushState) {
+      history.pushState({ markStep: i }, '');
+    }
     current = i;
+    save();
     steps.forEach(function (step, n) {
       step.classList.toggle('is-current', n === i);
       step.hidden = n !== i;
@@ -109,11 +130,61 @@
     if (!quiet) progress.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  // After a failed save, open the first step that has an error.
-  var start = 0;
+  window.addEventListener('popstate', function (event) {
+    var i = event.state && typeof event.state.markStep === 'number' ? event.state.markStep : 0;
+    show(Math.min(i, steps.length - 1), false, true);
+  });
+
+  // Answers are kept on this phone until the form is sent, so a reload or a
+  // phone call doesn't throw them away.
+  var storeKey = 'draft:' + form.getAttribute('action');
+  var restoring = false;
+  function fields() {
+    return Array.prototype.filter.call(form.elements, function (el) {
+      return el.name && el.name !== '_token' && el.name !== 'website' && el.type !== 'submit' && el.type !== 'button';
+    });
+  }
+  function save() {
+    if (restoring) return;
+    try {
+      var data = { step: current, values: {} };
+      fields().forEach(function (el) {
+        if (el.type === 'radio') { if (el.checked) data.values[el.name] = el.value; }
+        else data.values[el.name] = el.value;
+      });
+      sessionStorage.setItem(storeKey, JSON.stringify(data));
+    } catch (e) { /* storage off */ }
+  }
+  function restore() {
+    try {
+      var data = JSON.parse(sessionStorage.getItem(storeKey) || 'null');
+      if (!data) return 0;
+      restoring = true;
+      fields().forEach(function (el) {
+        if (!(el.name in data.values)) return;
+        if (el.type === 'radio') el.checked = el.value === data.values[el.name];
+        else el.value = data.values[el.name];
+      });
+      restoring = false;
+      return Math.min(data.step || 0, steps.length - 1);
+    } catch (e) { restoring = false; return 0; }
+  }
+  form.addEventListener('input', save);
+  form.addEventListener('change', save);
+  form.addEventListener('submit', function () {
+    try { sessionStorage.removeItem(storeKey); } catch (e) { /* storage off */ }
+  });
+
+  // After a failed save, open the first step that has an error; after a
+  // reload, the step the person was on.
+  var start = -1;
   for (var n = 0; n < steps.length; n++) {
     if (steps[n].querySelector('.error')) { start = n; break; }
   }
+  if (start === -1) start = form.hasAttribute('data-fresh') ? 0 : restore();
+  if (form.hasAttribute('data-fresh')) { try { sessionStorage.removeItem(storeKey); } catch (e) { /* storage off */ } }
   form.classList.add('is-stepped');
-  show(start, start === 0);
+  current = start;
+  if (history.replaceState) history.replaceState({ markStep: start }, '');
+  show(start, start === 0, true);
 })();

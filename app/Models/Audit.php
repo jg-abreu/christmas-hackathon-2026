@@ -132,15 +132,31 @@ class Audit extends Model
             throw new LogicException('A point is too far from the other points of this audit');
         }
         $note = trim((string) ($attributes['note'] ?? ''));
-
-        return $this->points()->create([
+        $values = [
             'category' => $attributes['category'],
             'severity' => $severity,
-            'latitude' => $hasCoordinates ? $attributes['latitude'] : null,
-            'longitude' => $hasCoordinates ? $attributes['longitude'] : null,
+            'latitude' => $hasCoordinates ? (float) $attributes['latitude'] : null,
+            'longitude' => $hasCoordinates ? (float) $attributes['longitude'] : null,
             'reference' => $reference === '' ? null : $reference,
             'note' => $note === '' ? null : $note,
-        ]);
+        ];
+
+        return $this->sameRecentPoint($values) ?? $this->points()->create($values);
+    }
+
+    /** Seconds in which the same point sent twice counts as one (a double tap on "Salvar"). */
+    public const DUPLICATE_SECONDS = 30;
+
+    /** A point with exactly the same answers saved a moment ago, if there is one. */
+    private function sameRecentPoint(array $values): ?Point
+    {
+        return $this->points()->where('created_at', '>=', now()->subSeconds(self::DUPLICATE_SECONDS))->get()
+            ->first(fn (Point $p) => $p->category === $values['category']
+                && (int) $p->severity === $values['severity']
+                && $p->reference === $values['reference']
+                && $p->note === $values['note']
+                && ($p->latitude === null ? null : (float) $p->latitude) === $values['latitude']
+                && ($p->longitude === null ? null : (float) $p->longitude) === $values['longitude']);
     }
 
     /** Whether a GPS point is within MAX_SPREAD_METERS of every other GPS point of this audit. */

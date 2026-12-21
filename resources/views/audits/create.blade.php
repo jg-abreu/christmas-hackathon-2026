@@ -14,6 +14,11 @@
             <strong>{{ $previous->walked_at->format('d/m/Y') }}</strong>.</p>
     @endif
 
+    @unless ($previous)
+        <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
+            <strong data-resume-area></strong>. <a href="{{ route('home') }}">Continuar a auditoria <span aria-hidden="true">→</span></a></p>
+    @endunless
+
     <form action="{{ route('audits.store') }}" method="post" class="stack form-card">
         @csrf
         <x-honeypot/>
@@ -27,7 +32,7 @@
             <label class="choice">
                 <input type="radio" name="walk_type" value="group" @checked(old('walk_type', 'group') === 'group')>
                 <span><strong>Em grupo</strong>
-                    <small>De 3 a 6 pessoas.</small></span>
+                    <small>O método sugere de 3 a 6 pessoas.</small></span>
             </label>
             <label class="choice">
                 <input type="radio" name="walk_type" value="route" @checked(old('walk_type') === 'route')>

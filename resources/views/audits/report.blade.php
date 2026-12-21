@@ -2,12 +2,13 @@
 @use('App\Reports\Score')
 @section('title', 'Relatório · '.$audit->area_name)
 @section('main-class', 'report report-page')
+@section('description', 'Relatório da caminhada noturna em '.$audit->area_name.': nota '.\App\Reports\Score::format($score->overall).' de 10 e os pedidos à prefeitura.')
 @section('content')
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer, use o
-                <a href="{{ route('audits.show', $audit) }}">link de edição</a>.</p>
+            <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer, volte à
+                <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
         @endif
         <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
@@ -26,7 +27,7 @@
                 <circle class="gauge-track" cx="60" cy="60" r="52"/>
                 <circle class="gauge-fill" cx="60" cy="60" r="52"/>
             </svg>
-            <p class="big">{{ Score::format($score->overall) }}</p>
+            <p class="big"><span class="sr-only">Nota geral: </span>{{ Score::format($score->overall) }}<span class="sr-only"> de 10</span></p>
         </div>
         <div class="score-text">
             <h2 id="overall-title">Nota geral</h2>
@@ -46,7 +47,7 @@
             <p class="change">Nota geral: <strong>{{ Score::format($comparison->before->overall) }}</strong> →
                 <strong>{{ Score::format($comparison->after->overall) }}</strong>
                 <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ Score::format($comparison->overallChange()) }})</span></p>
-            <table class="scores">
+            <div class="table-scroll"><table class="scores">
                 @php($feltBoth = $comparison->previous->ratings && $audit->ratings)
                 <thead><tr><th scope="col">Critério</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Mudança</th></tr></thead>
                 <tbody>
@@ -59,7 +60,7 @@
                     </tr>
                 @endforeach
                 </tbody>
-            </table>
+            </table></div>
             @if ($feltBoth)
                 <h3>O que o grupo achou</h3>
                 <ul class="felt-list">
@@ -120,9 +121,11 @@
                         <div>
                             <h3>{{ $r->body['name'] }}</h3>
                             <p class="muted">Enviar por: {{ $r->body['channel'] }}</p>
+                            <p class="request-links no-print"><a href="https://www.1746.rio/" target="_blank" rel="noopener">Abrir o site do 1746</a>
+                                <a href="tel:1746">Ligar para o 1746</a></p>
                         </div>
                     </header>
-                    <textarea readonly rows="10" id="request-{{ $i }}" aria-label="Texto do pedido">{{ $r->text }}</textarea>
+                    <textarea readonly rows="{{ min(40, max(6, substr_count($r->text, "\n") + 2)) }}" id="request-{{ $i }}" aria-label="Texto do pedido">{{ $r->text }}</textarea>
                     <pre class="print-only">{{ $r->text }}</pre>
                     <button type="button" class="button pill no-print copy" data-target="request-{{ $i }}" hidden>Copiar texto</button>
                 </article>
@@ -139,9 +142,9 @@
     @if ($located->isNotEmpty())
         <section class="report-section">
             <h2>Mapa</h2>
-            <div id="map" class="map" hidden role="img" data-points='@json($located)'
+            <div id="map" class="map" hidden role="region" data-points='@json($located)'
                  aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'marcação' : 'marcações' }} por GPS. A lista abaixo tem as mesmas marcações."></div>
-            <p class="muted map-legend">Cinza, amarelo e vermelho: gravidade 1, 2 e 3.</p>
+            <p class="muted map-legend">Cinza: incomoda. Amarelo: preocupa. Vermelho: evito passar.</p>
         </section>
     @endif
 

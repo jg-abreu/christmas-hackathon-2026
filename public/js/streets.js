@@ -239,7 +239,7 @@
     // Never leave the field waiting: give up after 4 s and stay with free text.
     if (ctrl) setTimeout(function () { ctrl.abort(); }, 4000);
     fetch(url + '?q=' + encodeURIComponent(query), {
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
       signal: ctrl ? ctrl.signal : undefined
     })
       .then(function (r) { return r.ok ? r.json() : { streets: [] }; })

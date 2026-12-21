@@ -1,0 +1,83 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Audit;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Problems found when people of different ages tried the whole flow. */
+class UsabilityFixesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_form_error_goes_back_to_the_form_even_after_the_street_lookup(): void
+    {
+        $this->get('/audits/new')->assertOk();
+        // The form asks this while the street is typed; it used to become the "previous URL".
+        $this->getJson('/audits/earlier?area=Rua%20Fict%C3%ADcia')->assertOk();
+
+        $this->post('/audits', [
+            'walk_type' => 'group', 'area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18T20:00', 'participants' => 0,
+        ])->assertRedirect(route('audits.create'))->assertSessionHasErrors('participants');
+    }
+
+    public function test_a_form_error_on_a_re_audit_keeps_the_comparison(): void
+    {
+        [$first] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-10 20:00', 'walk_type' => 'group', 'participants' => 3]);
+        $first->finish();
+
+        $this->post('/audits', [
+            'walk_type' => 'group', 'area_name' => '', 'walked_at' => '2026-12-18T20:00', 'participants' => 3,
+            'previous_id' => $first->id,
+        ])->assertRedirect(route('audits.create', ['previous' => $first->id]));
+    }
+
+    public function test_the_same_point_sent_twice_in_a_row_is_saved_once(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 20:00', 'walk_type' => 'route']);
+        $point = ['category' => 'lighting', 'severity' => 2, 'reference' => 'Em frente ao nº 10', 'note' => 'Poste apagado'];
+
+        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.points.store', $audit), $point)->assertRedirect();
+        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.points.store', $audit), $point)->assertRedirect();
+        $this->assertCount(1, $audit->fresh()->points);
+
+        // A minute later the same answers are a new point (two dark posts in a row).
+        $this->travel(2)->minutes();
+        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.points.store', $audit), $point)->assertRedirect();
+        $this->assertCount(2, $audit->fresh()->points);
+    }
+
+    public function test_marking_after_the_audit_is_finished_explains_instead_of_failing(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 20:00', 'walk_type' => 'route']);
+        $point = $audit->addPoint(['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 10']);
+        $audit->finish();
+
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.points.store', $audit), ['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 12'])
+            ->assertRedirect(route('audits.show', $audit))->assertSessionHas('closed');
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.points.destroy', [$audit, $point->id]))
+            ->assertRedirect(route('audits.show', $audit));
+        $this->assertCount(1, $audit->fresh()->points);
+        $this->withCookie('edit_'.$audit->id, $key)->followingRedirects()
+            ->post(route('audits.points.store', $audit), ['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 12'])
+            ->assertSee('já foi concluída');
+    }
+
+    public function test_points_show_the_severity_in_words(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 20:00', 'walk_type' => 'route']);
+        $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'latitude' => -22.9, 'longitude' => -43.2]);
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
+            ->assertSee('Evito passar')->assertDontSee('gravidade 3')
+            ->assertSee('localização do celular')->assertDontSee('-22.90000');
+    }
+
+    public function test_pages_have_a_preview_for_messaging_apps(): void
+    {
+        $this->get('/')->assertSee('property="og:title"', false)->assertSee('icon-512.png', false);
+    }
+}
