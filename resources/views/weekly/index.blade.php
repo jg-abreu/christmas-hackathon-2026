@@ -4,7 +4,7 @@
 @section('description', 'Os relatórios semanais que a Auditoria Noturna manda para a prefeitura, com os problemas em aberto em cada bairro.')
 @section('content')
     <header class="page-head">
-        <p class="back-row"><a class="nav" href="{{ route('panel.index') }}">← painel por bairro</a></p>
+        <p class="back-row"><a class="button pill ghost nav-button" href="{{ route('panel.index') }}"><span aria-hidden="true">←</span> Painel por bairro</a></p>
         <p class="eyebrow">Relatórios</p>
         <h1 class="display"><span class="line">Relatórios da semana</span></h1>
         <p class="lead">Toda segunda-feira o projeto manda à prefeitura um relatório por órgão e por bairro.</p>

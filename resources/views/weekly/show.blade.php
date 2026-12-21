@@ -6,7 +6,7 @@
 @section('description', 'Relatório semanal da Auditoria Noturna para a prefeitura, semana de '.$report->period().'.')
 @section('content')
     <header class="page-head report-head">
-        <p class="no-print back-row"><a class="nav" href="{{ route('weekly.index') }}">← todos os relatórios</a></p>
+        <p class="no-print back-row"><a class="button pill ghost nav-button" href="{{ route('weekly.index') }}"><span aria-hidden="true">←</span> Todos os relatórios</a></p>
         <p class="print-only print-meta">Auditoria Noturna · {{ route('weekly.show', $report->key()) }}</p>
         <p class="eyebrow">Relatório semanal para a prefeitura</p>
         <h1 class="display"><span class="line">Semana de {{ $report->period() }}</span></h1>

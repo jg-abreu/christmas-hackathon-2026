@@ -689,3 +689,4 @@ fieldset { min-width: 0; }
 .place-ref-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .place-ref input[type=text] { padding-left: 2.9rem; }
 .place-ref:focus-within .place-ref-icon { color: var(--accent); }
+p:has(> .nav-button + .nav-button) { display: flex; flex-wrap: wrap; gap: .5rem; }
