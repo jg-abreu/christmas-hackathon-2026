@@ -14,22 +14,23 @@ There's already a good method for finding these problems. The women's safety aud
 
 ## 2. What is the social impact?
 
-**Who it's for.** The people who run the walk: women's collectives, residents' associations, school communities, and also anyone who walks the same route home every night and wants to record it ("no meu trajeto"). On the other side are the city services that get the requests: street lighting, maintenance, tree pruning, transport, public order.
+**Who it's for.** The people who run the walk: women's collectives, residents' associations, school communities, and also anyone who walks the same route home every night and wants to record it ("no meu trajeto"). On the other side are the city services that get the requests: street lighting, upkeep and sidewalks, transport, the regional administration, public order.
 
 **What changes for them.** Today a group that does a safety walk ends with notes on paper. With the app, the same walk ends with:
 
 - a status for each item (good, needs attention, critical), which makes "this street is bad" concrete;
 - one request text per responsible body, ready to paste into the city's channel (in Rio, the 1746 service, which already has specific requests such as repairing a broken streetlight, B6);
 - points tagged "confirmado" when another audit found the same problem, which makes a request harder to dismiss;
-- a re-audit that shows, criterion by criterion, whether things got better.
+- a re-audit that shows, criterion by criterion, whether things got better;
+- a place in the public panel of its neighborhood and in the report the project e-mails the city every Monday, so the group doesn't have to file anything itself.
 
-All of it without accounts, names or photos. Audits are private until the group publishes them, because a public list of dark, empty streets would help exactly the people the audit is about ([decisions.md](decisions.md), 2026-12-18).
+All of it without accounts, names or photos. Audits are private until the group sends them to the weekly report, because a public list of dark, empty streets would help exactly the people the audit is about ([decisions.md](decisions.md), 2026-12-18).
 
 **How it can grow.** I see four steps, and the app already handles the first three without changes:
 
 - *More streets in the same neighborhood.* Anyone opens the site and starts an audit, with no account and no install. When someone types a street that already has a published audit, the form offers to compare with it, so walks by different groups on the same street add up instead of starting over. Problems found by more than one audit get the "confirmado" tag.
 - *More neighborhoods in Rio.* Street suggestions cover the whole city, and every request already names the right 1746 service. A residents' association or a school can run its own walks and share only the link.
-- *The city itself.* Published points come out through Open311 GeoReport v2, an open standard for non-emergency city service requests (B5). A city system that reads it gets the points without anyone building an integration. The locations are rounded to about 100 m and the notes are left out.
+- *The city itself.* Every Monday the server e-mails one report with what's still open, split by city body and neighborhood, with how many days each problem has been open. I think a line like "Rioluz: 12 lights out in Tijuca, the oldest open for 39 days" (a made-up example) is harder to set aside than forty separate requests. During the evaluation it goes only to a test address of mine. Published points also come out through Open311 GeoReport v2, an open standard for non-emergency city service requests (B5). A city system that reads it gets the points without anyone building an integration. The locations are rounded to about 100 m and the notes are left out.
 - *Other cities and institutions.* Another city edits one file, [config/checklist.php](../config/checklist.php), with its own categories, questions and city bodies, and points the street search at its own area in `.env`. The code is open and runs on the cheapest shared hosting plan, so a collective or a university extension project can host its own copy.
 
 **How to check the impact.** These are the numbers a group would follow after the event, and the app produces most of them:
@@ -45,12 +46,12 @@ I'm not claiming anyone has used it for real yet. During the hackathon I only te
 **Main path.**
 
 1. **Create an audit.** Area, date and time, number of people, and whether it's a group walk or your own route. No account and no names. The app gives the group a secret edit link. If someone already published an audit of that street, the form offers to compare the new walk with it, so a group that lost the old link doesn't start from zero.
-2. **Walk and mark points.** The form asks one thing per screen (what, how bad, where, a note), because it's used on a phone, at night, while walking. Each point has the phone's location or a typed reference ("em frente ao nº 120"), one of six checklist categories (lighting and visibility, people around, getting help, signs, transport, maintenance), a severity from 1 ("incomoda") to 3 ("evito passar") and a short note. I wrote the checklist questions myself from the audit criteria in B3.
+2. **Walk and mark points.** The form asks one thing per screen (what, how bad, where, a note), because it's used on a phone, at night, while walking. Each point has the phone's location or a typed reference ("em frente ao nº 120"), one of eight checklist categories (lighting and visibility, people around, getting help, signs, transport, sidewalk and accessibility, harassment, upkeep), a severity from 1 ("incomoda") to 3 ("evito passar") and a short note. I wrote the checklist questions myself from the audit criteria in B3.
 3. **Finish.** Before closing the audit, the group answers one question for each item nobody marked, with three answers worded for that item (for people around: "Movimentado", "Pouca gente" or "Vazio"), or "Não sei dizer". Without it, an item nobody marked would look perfect, when it might just be empty and scary. Marked items aren't asked again. Each item then gets a status. A marked item is "Crítico" when one of its marks is "Evito passar" and "Atenção" otherwise. An item nobody marked takes the answer: "Crítico" for the worst, "Atenção" for the middle one, "Bom" for the good one and "Não avaliado" for "Não sei dizer". There's no overall grade: problems of different kinds don't cancel each other out. The report can be printed and shows a map of the points.
-4. **Requests.** The report groups the points by the city body responsible and writes one request for each.
+4. **Requests and the weekly report.** The report groups the points by the city body responsible and writes one request for each, with a button that copies it and opens the right 1746 service. Tapping "Mandar para o relatório da semana" puts the audit in the public panel of its neighborhood (`/painel`) and in the report the server e-mails the city every Monday at 9h (`/relatorios` shows each week).
 5. **Re-audit.** "Refazer esta auditoria" starts a new walk of the same area. The new report compares the two: a point counts as seen again when it's in the same category within 30 m, or has the same reference.
 
-**Technologies and why.** PHP 8.4 with Laravel 13, Blade pages rendered on the server, and MySQL. I'm a Java and Spring developer and started there, but my HostGator plan turned out to be shared hosting with no Java, and the rules require HostGator. So on 18/12 I moved to Laravel, which runs on that plan and keeps the same structure: controllers, validation, migrations and tests ([decisions.md](decisions.md), 2026-12-18). The map uses Leaflet and OpenStreetMap tiles, following OSM's tile usage policy (B7). Street suggestions in the area field come from Photon, a search engine for OpenStreetMap data, through the app's own server, so the visitor's IP never goes to a third party (B8). GitHub Actions runs 110 tests on SQLite and MySQL and, when they pass on main, deploys to HostGator over SSH.
+**Technologies and why.** PHP 8.4 with Laravel 13, Blade pages rendered on the server, and MySQL. I'm a Java and Spring developer and started there, but my HostGator plan turned out to be shared hosting with no Java, and the rules require HostGator. So on 18/12 I moved to Laravel, which runs on that plan and keeps the same structure: controllers, validation, migrations and tests ([decisions.md](decisions.md), 2026-12-18). The map uses Leaflet and OpenStreetMap tiles, following OSM's tile usage policy (B7). Street suggestions in the area field come from Photon, a search engine for OpenStreetMap data, through the app's own server, so the visitor's IP never goes to a third party (B8). GitHub Actions runs 157 tests on SQLite and MySQL and, when they pass on main, deploys to HostGator over SSH.
 
 **Data.** The app has no external data source. Everything comes from what a group records on the walk. No personal data is stored: no accounts, names, photos, routes or IPs, and notes that look like a CPF, phone number, e-mail or car plate are rejected. The example the reviewers see ("Ver um exemplo") is a made-up street, generated by `php artisan demo:load`, with no coordinates and a banner on every page saying it's fictitious. The screenshots also use made-up data.
 
@@ -58,7 +59,7 @@ I'm not claiming anyone has used it for real yet. During the hackathon I only te
 
 **What works and what doesn't yet.** The whole path above works and is covered by tests. The limits I know about:
 
-- the app doesn't send requests to the city by itself;
+- the app can't open 1746 requests by itself (that needs a gov.br login), and during the evaluation the weekly e-mail goes to a test address, not to the city;
 - the status rule is my own and hasn't been validated with real groups;
 - a re-audit can't say a problem was fixed, only that it wasn't marked again;
 - the city bodies in the checklist are Rio's;

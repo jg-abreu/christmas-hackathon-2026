@@ -168,8 +168,8 @@
 
     @if ($audit->isFinished())
         <section class="form-card stack done-card" id="done">
-            @if (session('published'))<p class="notice" role="status">Auditoria publicada. Quem procurar esta rua no aplicativo vai encontrá-la.</p>@endif
-            @if (session('unpublished'))<p class="notice" role="status">Publicação desfeita. O link de leitura continua funcionando para quem já tem.</p>@endif
+            @if (session('published'))<p class="notice" role="status">Pronto, a auditoria vai no relatório da semana.@if ($audit->neighborhood) Ela já aparece no <a href="{{ route('panel.show', \App\Support\Neighborhood::key($audit->neighborhood)) }}">painel do bairro</a>.@endif</p>@endif
+            @if (session('unpublished'))<p class="notice" role="status">A auditoria saiu do painel e dos próximos relatórios. O link de leitura continua funcionando para quem já tem.</p>@endif
             <p>Auditoria concluída em {{ $audit->finished_at->format($audit->isRoute() && ! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}.</p>
             <a class="button primary pill" href="{{ route('audits.report', $audit) }}">Ver relatório e pedidos à prefeitura <span aria-hidden="true">→</span></a>
             @if ($canEdit)
@@ -184,20 +184,25 @@
                 </div>
             @endif
             @if ($audit->isPublished())
-                <p><span class="tag">publicada</span></p>
+                <p><span class="tag">no relatório da semana</span></p>
+                <p class="muted">Está no painel do bairro e vai no próximo relatório que o projeto manda à prefeitura, na segunda-feira.</p>
                 @if ($canEdit)
                     <form action="{{ route('audits.unpublish', $audit) }}" method="post">
                         @csrf
-                        <button type="submit" class="link" data-confirm="Confirmar: desfazer a publicação">Desfazer a publicação</button>
+                        <button type="submit" class="link" data-confirm="Confirmar: tirar do relatório">Tirar do painel e dos próximos relatórios</button>
                     </form>
                 @endif
             @elseif ($canEdit)
                 <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
                     @csrf
-                    <p class="muted"><strong>Opcional.</strong> Para mandar às vizinhas ou à prefeitura, não precisa publicar: use o link para compartilhar, acima.
-                        Publicar faz esta auditoria aparecer para quem for auditar a mesma rua e entrega as marcações, com o link do relatório,
-                        a sistemas da prefeitura que leem o padrão Open311. Não envia os pedidos. Dá para desfazer depois.</p>
-                    <button type="submit" class="button pill ghost" data-confirm="Confirmar: publicar">Publicar auditoria</button>
+                    <h2>Mandar para a prefeitura</h2>
+                    <p>Toque no botão abaixo e pronto. Toda segunda-feira o projeto junta as auditorias da semana num relatório,
+                        separado por órgão e por bairro, e manda por e-mail para a prefeitura.</p>
+                    @include('partials.report-trial')
+                    <p class="muted">A auditoria entra no <a href="{{ route('panel.index') }}">painel por bairro</a>, com o local arredondado e sem horário,
+                        e aparece para quem for auditar a mesma rua. As observações vão no relatório; nomes e contatos já são recusados.
+                        Dá para desfazer depois.</p>
+                    <button type="submit" class="button primary pill" data-confirm="Confirmar: mandar para o relatório">Mandar para o relatório da semana</button>
                 </form>
             @endif
             @unless ($audit->is_demo)

@@ -596,3 +596,4 @@ fieldset { min-width: 0; }
 .weekly-audits { padding-left: 1.1rem; }
 .weekly-audits li { margin: .3rem 0; }
 .weekly-body h3 { margin: 1.2rem 0 .5rem; font-size: 1.05rem; color: var(--muted); }
+.done-card h2 { font-size: 1.15rem; margin: .5rem 0 0; }

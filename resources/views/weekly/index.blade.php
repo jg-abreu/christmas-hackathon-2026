@@ -9,6 +9,7 @@
         <h1 class="display"><span class="line">Relatórios da semana</span></h1>
         <p class="lead">Toda segunda-feira o projeto junta as auditorias publicadas e manda um relatório para a prefeitura,
             separado por órgão e por bairro. Estes são os das últimas semanas.</p>
+        @include('partials.report-trial')
     </header>
 
     @if ($weeks === [])
