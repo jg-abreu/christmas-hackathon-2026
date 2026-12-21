@@ -54,9 +54,4 @@
         <g class="pin pin-2"><path d="M180 330s-11-10-11-19a11 11 0 0 1 22 0c0 9-11 19-11 19z" fill="#f5c542"/><circle cx="180" cy="311" r="4" fill="#161a26"/></g>
         <g class="pin pin-3"><path d="M330 330s-11-10-11-19a11 11 0 0 1 22 0c0 9-11 19-11 19z" fill="#f5c542"/><circle cx="330" cy="311" r="4" fill="#161a26"/></g>
     </svg>
-    <div class="request-chip">
-        <span class="chip-label">Pedido pronto</span>
-        <strong>Iluminação pública</strong>
-        <span>1 poste apagado · 3 marcações</span>
-    </div>
 </div>

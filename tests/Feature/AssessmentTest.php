@@ -49,7 +49,7 @@ class AssessmentTest extends TestCase
 
         $this->assertSame([Assessment::CRITICAL, Assessment::ATTENTION], array_column($assessment->criteria, 'status'));
         $this->assertSame([2, 1], array_column($assessment->criteria, 'problems'));
-        $this->assertSame('1 lugar marcado como "Evito passar". Comece os pedidos por ele.', $assessment->verdict());
+        $this->assertSame('1 lugar marcado como "Evito passar". Ele já está nos pedidos à prefeitura.', $assessment->verdict());
     }
 
     public function test_the_groups_answer_sets_the_status_even_without_marks(): void
@@ -59,7 +59,7 @@ class AssessmentTest extends TestCase
         $assessment = Assessment::of($audit->load('points'), $this->checklist);
 
         $this->assertSame([Assessment::CRITICAL, Assessment::ATTENTION], array_column($assessment->criteria, 'status'));
-        $this->assertSame('1 item crítico. Comece os pedidos por ele.', $assessment->verdict());
+        $this->assertSame('1 item crítico. Ele já está nos pedidos à prefeitura.', $assessment->verdict());
     }
 
     public function test_marks_set_the_status_of_a_marked_item_whatever_the_answer(): void

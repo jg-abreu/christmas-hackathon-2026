@@ -3,7 +3,7 @@
 @section('main-class', 'form-page')
 @section('content')
     <header class="page-head">
-        <p class="eyebrow">Passo 3 de 3 · última etapa</p>
+        <p class="eyebrow">Última etapa</p>
         @if ($unmarked)
             <h1 class="display"><span class="line">Antes de concluir,</span><span class="line accent">o que ninguém marcou</span></h1>
             <p class="lead">{{ count($unmarked) === 1 ? 'Falta 1 item' : 'Faltam '.count($unmarked).' itens' }} sem marcação.
@@ -14,7 +14,7 @@
         @endif
     </header>
     <div class="form-card stack">
-        <form action="{{ route('audits.finish', $audit) }}" method="post" class="stack mark-form">
+        <form action="{{ route('audits.finish', $audit) }}" method="post" class="stack mark-form" data-auto-advance>
             @csrf
             @if ($errors->any())
                 <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta uma resposta.' : 'Faltam '.$errors->count().' respostas.' }} Veja abaixo.</p>
@@ -41,7 +41,7 @@
                 <p><strong>{{ $audit->area_name }}</strong> tem
                     <strong>{{ $audit->points_count }} {{ $audit->points_count === 1 ? 'marcação' : 'marcações' }}</strong>.</p>
                 <p>Ao concluir, as marcações não mudam mais{{ $audit->isRoute() ? '' : ' para ninguém do grupo' }}, e a auditoria vai para o painel do bairro e para o relatório de segunda-feira à prefeitura.
-                    O local aparece arredondado e só com a data. Dá para tirar do ar depois.</p>
+                    O lugar aparece de forma aproximada e só com o dia. Dá para tirar do ar depois.</p>
                 <button type="submit" class="button primary pill wide">Concluir e mandar <span aria-hidden="true">→</span></button>
             </div>
         </form>

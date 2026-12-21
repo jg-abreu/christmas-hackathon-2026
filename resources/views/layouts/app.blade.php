@@ -24,8 +24,13 @@
 <body>
 <header class="site-header">
     <a href="{{ route('home') }}" class="brand nav"><img src="{{ asset('logo.svg') }}" alt="" width="32" height="32">Auditoria Noturna</a>
-    <nav class="site-nav" aria-label="Principal"><a class="nav" href="{{ route('panel.index') }}">Painel</a>
-        <a class="nav" href="{{ route('weekly.index') }}">Relatórios</a></nav>
+    <nav class="site-nav" aria-label="Principal">
+        <a class="button pill ghost nav-button" href="{{ route('panel.index') }}" @if (request()->routeIs('panel.*')) aria-current="page" @endif>Painel</a>
+        <a class="button pill ghost nav-button" href="{{ route('weekly.index') }}" @if (request()->routeIs('weekly.*')) aria-current="page" @endif>Relatórios</a>
+        @if (\App\Support\Demo::enabled())
+            <a class="button pill ghost nav-button" href="{{ route('demo') }}" title="Exemplo com dados fictícios">Exemplo</a>
+        @endif
+    </nav>
 </header>
 @if (isset($audit) && $audit instanceof \App\Models\Audit && $audit->is_demo)
     <aside class="demo-banner" aria-label="Aviso">Exemplo com dados fictícios. A rua e as marcações foram inventadas
@@ -35,10 +40,17 @@
     @yield('content')
 </main>
 <footer class="site-footer">
-    <div class="footer-grid">
+    <div class="footer-inner">
         <p class="footer-brand"><img src="{{ asset('logo.svg') }}" alt="" width="28" height="28"> Auditoria Noturna</p>
-        <p>Método da auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).
-            <a href="https://github.com/jg-abreu/christmas-hackathon-2026">Código-fonte</a></p>
+        <nav class="footer-links" aria-label="Rodapé">
+            <a href="{{ route('audits.create') }}">Nova auditoria</a>
+            <a href="{{ route('panel.index') }}">Painel por bairro</a>
+            <a href="{{ route('weekly.index') }}">Relatórios da semana</a>
+            <a href="https://github.com/jg-abreu/christmas-hackathon-2026">Código-fonte</a>
+        </nav>
+        <p>Baseado na auditoria de segurança das mulheres (METRAC, ONU-Habitat, ONU Mulheres).</p>
+        <p>Não registra crimes. Em emergência, ligue <a href="tel:190">190</a>. Violência contra a mulher: <a href="tel:180">180</a>.</p>
+        <p>Feito para o Hackathon de Natal 2026 da Papo de Dev RJ.</p>
     </div>
 </footer>
 <script src="{{ asset('js/forms.js') }}" defer></script>

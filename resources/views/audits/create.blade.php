@@ -3,10 +3,10 @@
 @section('main-class', 'form-page')
 @section('content')
     <header class="page-head">
-        <p class="eyebrow">{{ $previous ? 'Mesma área, outro dia' : 'Passo 1 de 3' }}</p>
+        <p class="eyebrow">{{ $previous ? 'Mesma área, outro dia' : 'Nova auditoria' }}</p>
         <h1 class="display">
-            <span class="line">{{ $previous ? 'Refazer auditoria' : 'Nova auditoria' }}</span>
-            <span class="line accent">{{ $previous ? 'da mesma área' : 'antes de sair' }}</span>
+            <span class="line">{{ $previous ? 'Refazer auditoria' : 'Onde e quando' }}</span>
+            <span class="line accent">{{ $previous ? 'da mesma área' : 'você vai caminhar?' }}</span>
         </h1>
     </header>
     @if ($previous)
@@ -18,9 +18,9 @@
         <section class="card how-it-works" aria-labelledby="how-title">
             <h2 id="how-title">Como funciona</h2>
             <ol>
-                <li><strong>Agora:</strong> diga onde e quando.</li>
-                <li><strong>Na rua:</strong> marque o que der medo. Se não vir nada, siga andando.</li>
-                <li><strong>No fim:</strong> responda sobre o que ninguém marcou e toque em "Concluir e mandar".</li>
+                <li><strong>Agora:</strong> escreva a rua e os números do trecho que você vai percorrer, o bairro, o dia e a hora da caminhada.</li>
+                <li><strong>Na rua:</strong> em cada lugar que der medo, como um poste apagado, toque em "Marcar um problema". Se estiver tudo bem, siga andando.</li>
+                <li><strong>No fim:</strong> responda a algumas perguntas e toque em "Concluir e mandar". O projeto leva os pedidos à prefeitura no relatório da semana.</li>
             </ol>
         </section>
         <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
@@ -51,30 +51,18 @@
         </fieldset>
 
         <div class="street-field" data-streets-url="{{ route('streets.index') }}">
-            <label>Rua ou trecho da caminhada
+            <label>Endereço do trecho
+                <small class="hint">A rua e os números das casas onde a caminhada começa e termina.</small>
                 <input type="text" name="area_name" id="area_name" maxlength="120" required
                        value="{{ old('area_name', $previous?->area_name) }}"
-                       placeholder="Rua Bela, da estação até a escola">
+                       placeholder="Rua Bela, do nº 100 ao 300">
                 @error('area_name')<small class="error">{{ $message }}</small>@enderror
             </label>
         </div>
-        <fieldset class="choices street-numbers">
-            <legend>Numeração do trecho <small class="hint">Opcional. Os números das casas onde a caminhada começa e termina.</small></legend>
-            <div class="number-pair">
-                <label>Do nº
-                    <input type="number" name="number_from" inputmode="numeric" min="1" max="99999" value="{{ old('number_from') }}" placeholder="100">
-                </label>
-                <label>Até o nº
-                    <input type="number" name="number_to" inputmode="numeric" min="1" max="99999" value="{{ old('number_to') }}" placeholder="300">
-                </label>
-            </div>
-            @error('number_from')<small class="error">{{ $message }}</small>@enderror
-            @error('number_to')<small class="error">{{ $message }}</small>@enderror
-        </fieldset>
         <label>Bairro
             <input type="text" name="neighborhood" id="neighborhood" maxlength="80" required list="neighborhood-list" autocomplete="off"
                    value="{{ old('neighborhood', $previous?->neighborhood) }}" placeholder="Tijuca">
-            <small class="hint">É por bairro que as auditorias aparecem no painel e no relatório da semana.</small>
+            <small class="hint">Preenchido sozinho quando você escolhe a rua na lista. É por bairro que as auditorias aparecem no painel e no relatório da semana.</small>
             @error('neighborhood')<small class="error">{{ $message }}</small>@enderror
         </label>
         <datalist id="neighborhood-list">
@@ -84,7 +72,7 @@
             <div class="earlier-audits" data-earlier-url="{{ route('audits.earlier') }}" aria-live="polite"></div>
         @endunless
 
-        <label>Data e hora
+        <label>Dia e hora da caminhada
             <input type="datetime-local" name="walked_at" required value="{{ old('walked_at', now()->format('Y-m-d\TH:i')) }}"
                    min="{{ now()->subDays(30)->startOfDay()->format('Y-m-d\TH:i') }}"
                    max="{{ now()->addDays(\App\Http\Requests\StoreAuditRequest::DAYS_AHEAD)->endOfDay()->format('Y-m-d\TH:i') }}">
@@ -95,8 +83,6 @@
             <input type="number" name="participants" min="1" max="50" value="{{ old('participants', $previous && ! $previous->isRoute() ? $previous->participants : 3) }}">
             @error('participants')<small class="error">{{ $message }}</small>@enderror
         </label>
-
-        <p class="safety-note">Não pedimos nomes. No trajeto, não pare nem desvie do caminho por causa do aplicativo.</p>
 
         <button type="submit" class="button primary pill">Começar <span aria-hidden="true">→</span></button>
     </form>

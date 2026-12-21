@@ -8,7 +8,7 @@
  * shown to the groups, so they are in Portuguese.
  *
  * "service" is the page of the 1746 service for the category, opened by the
- * report's "Copiar e abrir no 1746" button. Categories without one open the
+ * report's optional 1746 part. Categories without one open the
  * 1746 home page.
  *
  * "rating" is asked once per category when the walk ends, so every item gets an
@@ -47,7 +47,8 @@ return [
         // "visibility" points were moved here by a migration.
         'lighting' => [
             'name' => 'Iluminação e visibilidade',
-            'question' => 'Dá para reconhecer o rosto de quem vem a 25 metros?',
+            'problem' => 'Pouca luz ou pouca visibilidade',
+            'question' => 'Dá para ver o caminho e reconhecer o rosto de quem vem a 25 metros, sem cantos escondidos?',
             'body' => 'lighting',
             // The service page in the city's catalog (carioca.rio, the 1746 site).
             'service' => ['name' => 'Reparo de luminária', 'url' => 'https://carioca.rio/servicos/reparo-de-lampada-apagada/'],
@@ -58,6 +59,7 @@ return [
         ],
         'people' => [
             'name' => 'Movimento de pessoas',
+            'problem' => 'Pouco movimento de pessoas',
             'question' => 'Há pessoas ou comércio aberto por perto à noite?',
             'body' => 'district',
             'rating' => [
@@ -67,6 +69,7 @@ return [
         ],
         'help' => [
             'name' => 'Pedir ajuda',
+            'problem' => 'Difícil pedir ajuda',
             'question' => 'Daria para pedir ajuda e ser ouvida, ou achar um lugar seguro?',
             'body' => 'district',
             'rating' => [
@@ -76,6 +79,7 @@ return [
         ],
         'signs' => [
             'name' => 'Placas e orientação',
+            'problem' => 'Sem placa ou orientação',
             'question' => 'Dá para saber onde você está e como sair dali?',
             'body' => 'works',
             // The service page in the city's catalog (carioca.rio, the 1746 site).
@@ -87,6 +91,7 @@ return [
         ],
         'transport' => [
             'name' => 'Transporte',
+            'problem' => 'Ponto ou estação com medo de esperar',
             'question' => 'Dá para chegar ao ponto ou à estação e esperar ali sem medo?',
             'body' => 'transport',
             // The service page in the city's catalog (carioca.rio, the 1746 site).
@@ -98,6 +103,7 @@ return [
         ],
         'sidewalk' => [
             'name' => 'Calçada e acessibilidade',
+            'problem' => 'Calçada ruim ou sem acessibilidade',
             'question' => 'Dá para andar na calçada, também de cadeira de rodas, com carrinho ou bengala?',
             'body' => 'works',
             // The service page in the city's catalog (carioca.rio, the 1746 site).
@@ -109,6 +115,7 @@ return [
         ],
         'harassment' => [
             'name' => 'Assédio e intimidação',
+            'problem' => 'Assédio ou intimidação',
             'question' => 'Há um lugar onde costumam mexer, seguir ou intimidar quem passa?',
             'body' => 'order',
             // The service page in the city's catalog (carioca.rio, the 1746 site).
@@ -120,6 +127,7 @@ return [
         ],
         'maintenance' => [
             'name' => 'Conservação',
+            'problem' => 'Lugar abandonado ou sujo',
             'question' => 'O lugar parece cuidado?',
             'body' => 'works',
             // The service page in the city's catalog (carioca.rio, the 1746 site).

@@ -95,7 +95,7 @@ class AuditFlowTest extends TestCase
         $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'Trecho escuro perto do nº 999']);
 
         $this->get(route('audits.show', $audit))->assertOk()
-            ->assertSee('em andamento')->assertDontSee('nº 999');
+            ->assertSee('A caminhada ainda não terminou')->assertDontSee('nº 999');
 
         $audit->finish();
 
@@ -152,7 +152,7 @@ class AuditFlowTest extends TestCase
         $this->assertTrue($audit->isRoute());
         $this->assertSame(1, $audit->participants);
         $this->withCookie('edit_'.$audit->id, $response->getCookie('edit_'.$audit->id)->getValue())
-            ->get(route('audits.show', $audit))->assertSee('Não pare nem desvie');
+            ->get(route('audits.show', $audit))->assertSee('no meu trajeto')->assertDontSee('Não pare nem desvie');
     }
 
     public function test_report_shows_statuses_and_requests_only_once_finished(): void

@@ -5,32 +5,13 @@
 @section('description', 'Relatório da caminhada noturna em '.$audit->area_name.': o que o grupo encontrou em cada item e os pedidos à prefeitura.')
 @section('content')
     <header class="page-head report-head">
-        <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
-        @if (session('finished'))
-            @unless ($audit->isPublished())
-                <p class="notice no-print" role="status">Auditoria concluída. Falta um passo para ela chegar à prefeitura: <a href="#send">mandar para o relatório da semana</a>, logo abaixo.</p>
-            @endunless
-        @endif
+        <p class="no-print back-row"><a class="button pill ghost nav-button" href="{{ route('audits.show', $audit) }}"><span aria-hidden="true">←</span> Voltar à auditoria</a></p>
         @if ($precise && session('unpublished'))
             <p class="notice no-print" role="status">Pronto, a auditoria saiu do painel e dos próximos relatórios. O link de leitura parou de funcionar para quem não tem o link de edição.</p>
-        @endif
-        @if ($precise && ! $audit->is_demo)
-            <div class="card no-print">@include('partials.send-to-report', ['canEdit' => true])</div>
         @endif
         @if ($precise)
             {{-- The audit is finished: the home page no longer offers to continue it. --}}
             <span hidden data-resume-url="{{ route('audits.show', $audit) }}" data-resume-done="1"></span>
-        @endif
-        @if ($precise && ! $audit->is_demo && ! $audit->isWithdrawn())
-            <div class="card share-link stack no-print">
-                <label for="share-link"><strong>Link para compartilhar</strong>
-                    <small class="hint">Só leitura, com o local arredondado e só a data.</small></label>
-                <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
-                <p class="share-actions">
-                    <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
-                    <button type="button" class="button pill ghost" data-share="share-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Compartilhar</button>
-                </p>
-            </div>
         @endif
         <p class="print-only print-meta">Auditoria Noturna · {{ route('audits.report', $audit) }} · impresso em {{ now()->format('d/m/Y H:i') }}</p>
         {{-- A stranger never learns that one person walks this way alone. --}}
@@ -38,13 +19,9 @@
         @php($hidden = $audit->isRoute() && ! $precise)
         <p class="eyebrow">Relatório · {{ $solo ? 'relato de trajeto' : ($hidden ? 'auditoria' : 'auditoria em grupo') }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
-        @php($pointCount = $audit->points->count())
         <p class="meta-row">
             @if ($audit->neighborhood)<span>{{ $audit->neighborhood }}</span>@endif
-            <span>{{ $audit->walked_at->format(! $precise ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
-            @unless ($audit->isRoute())<span>{{ $audit->participants }} pessoas</span>@endunless
-            <span>{{ $pointCount }} {{ $pointCount === 1 ? 'marcação' : 'marcações' }}</span>
-            <span>{{ count($requests) }} {{ count($requests) === 1 ? 'pedido' : 'pedidos' }}</span>
+            <span>{{ $audit->walked_at->format('d/m/Y') }}</span>
         </p>
     </header>
 
@@ -64,9 +41,9 @@
     @if ($comparison)
         <section class="card comparison report-section">
             <h2>Antes e depois</h2>
-            <p>Esta é uma nova auditoria da mesma área. A
-                <a href="{{ route('audits.report', $comparison->previous) }}">anterior</a> foi feita em
+            <p>Esta é uma nova auditoria da mesma área. A anterior foi feita em
                 {{ $comparison->previous->walked_at->format('d/m/Y') }}.</p>
+            <p class="no-print"><a class="button pill ghost" href="{{ route('audits.report', $comparison->previous) }}">Ver a auditoria anterior</a></p>
             @if (! $audit->isRoute() && ! $comparison->previous->isRoute() && $audit->participants !== $comparison->previous->participants)
                 <p class="muted">Desta vez {{ $audit->participants < $comparison->previous->participants ? 'caminharam menos' : 'caminharam mais' }}
                     pessoas ({{ $audit->participants }}, antes {{ $comparison->previous->participants }}). Com menos gente, é normal marcar menos,
@@ -147,38 +124,23 @@
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Crítico: uma marcação "Evito passar" ou a pior resposta. Atenção: outra marcação ou a resposta do meio.</p>
     </section>
 
     @if (count($requests) > 0)
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
-            <p class="muted no-print">Estes pedidos já vão no relatório da semana. Se quiser, abra também no 1746.</p>
-            @if (count($requests) > 1)
-                <textarea hidden id="request-all" aria-hidden="true" readonly>{{ collect($requests)->pluck('text')->implode("\n\n----------\n\n") }}</textarea>
-                <p class="no-print"><button type="button" class="button pill ghost copy" data-target="request-all" hidden>Copiar todos os pedidos num texto só</button></p>
-            @endif
+            <p class="muted">O projeto manda estes pedidos à prefeitura no relatório da semana.</p>
             @foreach ($requests as $i => $r)
                 <article class="card request">
                     <header class="request-head">
                         <span class="request-number" aria-hidden="true">{{ $i + 1 }}</span>
                         <div>
                             <h3>{{ $r->body['name'] }}</h3>
-                            <p class="muted">Enviar por: {{ $r->body['channel'] }}</p>
+                            <p class="muted">Canal: {{ $r->body['channel'] }}</p>
                         </div>
                     </header>
                     <textarea readonly rows="{{ min(40, max(6, substr_count($r->text, "\n") + 2)) }}" id="request-{{ $i }}" aria-label="Texto do pedido para {{ $r->body['name'] }}">{{ $r->text }}</textarea>
                     <pre class="print-only">{{ $r->text }}</pre>
-                    <div class="request-actions no-print">
-                        @foreach ($r->services($checklist) as $service)
-                            {{-- Without JS (or clipboard) it's a plain link; with it, the text is copied first. --}}
-                            <a class="button pill {{ $loop->first ? 'primary' : 'ghost' }}" href="{{ $service['url'] }}" target="_blank" rel="noopener"
-                               data-copy-open="request-{{ $i }}">Abrir no 1746{{ $service['name'] ? ': '.$service['name'] : '' }}</a>
-                        @endforeach
-                        <button type="button" class="button pill ghost copy" data-target="request-{{ $i }}" hidden>Só copiar o texto<span class="sr-only"> do pedido para {{ $r->body['name'] }}</span></button>
-                        <a class="button pill ghost" href="tel:1746">Ligar para o 1746</a>
-                    </div>
-                    <p class="muted no-print request-hint" data-copy-open-hint hidden>O texto foi copiado. No site do 1746, entre com a sua conta, escolha o local e cole o texto na descrição.</p>
                 </article>
             @endforeach
         </section>
@@ -214,6 +176,38 @@
             @endforeach
         </ol>
     </section>
+
+    @if ($precise && ! $audit->is_demo)
+        <section class="report-owner no-print" aria-labelledby="owner-title">
+            <h2 id="owner-title">A sua auditoria</h2>
+            <div class="card">@include('partials.send-to-report', ['canEdit' => true])</div>
+            @unless ($audit->isWithdrawn())
+                <div class="card share-link stack">
+                    <label for="share-link"><strong>Link para compartilhar</strong></label>
+                    <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
+                    <p class="share-actions">
+                        <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
+                        <button type="button" class="button pill ghost" data-share="share-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Compartilhar</button>
+                    </p>
+                </div>
+            @endunless
+        </section>
+    @endif
+
+    @if (count($requests) > 0)
+        {{-- Optional: the project already sends the requests; this is for whoever wants a 1746 protocol of their own. --}}
+        <section class="card optional-1746 no-print" aria-labelledby="optional-1746-title">
+            <h2 id="optional-1746-title">Quer abrir também no 1746?</h2>
+            <p class="muted">É opcional. O projeto já manda estes pedidos à prefeitura. Se quiser um número de protocolo seu,
+                copie os pedidos, entre no 1746 com a sua conta e cole o texto na descrição.</p>
+            <textarea hidden id="request-all" aria-hidden="true" readonly>{{ collect($requests)->pluck('text')->implode("\n\n----------\n\n") }}</textarea>
+            <p class="share-actions">
+                <button type="button" class="button pill ghost copy" data-target="request-all" hidden>Copiar os pedidos</button>
+                <a class="button pill ghost" href="{{ \App\Reports\CityRequest::HOME_1746 }}" target="_blank" rel="noopener">Abrir o 1746</a>
+                <a class="button pill ghost" href="tel:1746">Ligar para o 1746</a>
+            </p>
+        </section>
+    @endif
 
     <div class="no-print">@include('partials.emergency')</div>
 
