@@ -123,6 +123,8 @@ Every variable is listed with its purpose in [.env.example](.env.example). No re
 | `LIMIT_STREET_SEARCHES_PER_MINUTE` | no | Street suggestion requests per visitor. Default 60. |
 | `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | no | Where street suggestions come from and the area they're limited to. Defaults: the public Photon server, a box around the city of Rio and `Rio de Janeiro`. |
 | `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | no | Seconds to connect (DNS included) and to get the whole answer. Defaults 2 and 3. After a failure the app leaves Photon alone for a minute. |
+| `WEEKLY_REPORT_TO` | no | Comma-separated addresses that get the weekly report. Empty means nothing is sent. During the hackathon evaluation it's only a test address of mine. |
+| `MAIL_*` | for the weekly report | SMTP of the cPanel mailbox the report is sent from. Locally `MAIL_MAILER=log` writes the e-mail to the log. |
 | `TRUSTED_PROXIES` | no | Proxy ranges allowed to send `X-Forwarded-For`. Empty means trust none. |
 
 The limiter keys on a hash of the IP made with `APP_KEY` and no IP is stored with an audit. If the site sits behind a proxy that isn't in `TRUSTED_PROXIES`, every visitor shows up with the proxy's IP and they all share one limit.
@@ -138,6 +140,10 @@ Once, on the server: create the MySQL database and user in cPanel, then create `
 ### Backups
 
 `php artisan backup:database` writes a gzipped SQL dump to `storage/app/backups/` and keeps the last 7. It's plain PHP, not `mysqldump`, so it works on shared hosting. The deploy installs a cron job that runs it every day at 04:00 server time. To restore, import the file in phpMyAdmin, or run `gunzip -c backup-....sql.gz | mysql <database>`.
+
+### Weekly report
+
+`php artisan reports:weekly` prints the report of the last full week (Monday to Sunday, Brasília time), and `--week=2026-51` picks another one. With `--send` it e-mails it to `WEEKLY_REPORT_TO` and records the week in the `weekly_reports` table, so it never goes out twice. The deploy installs a cron job that runs `--send` every hour: the report goes out on Monday from 9h, and if that run fails the next hour tries again. A week with nothing published and nothing open sends nothing. The same reports are public at `/relatorios`.
 
 ### Open311
 

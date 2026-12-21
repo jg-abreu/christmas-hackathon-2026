@@ -64,3 +64,12 @@ else
   echo "Warning: no crontab here, add the backup job in cPanel > Cron Jobs" >&2
 fi
 
+# Weekly report for the city: tried every hour, sent once per week from
+# Monday 9h (Brasília). Does nothing until WEEKLY_REPORT_TO is set in .env.
+REPORT_LINE="15 * * * * cd \$HOME/auditoria && $PHP_BIN artisan reports:weekly --send >>\$HOME/auditoria/storage/logs/weekly-report.log 2>&1 # auditoria-weekly"
+if command -v crontab >/dev/null 2>&1; then
+  { crontab -l 2>/dev/null | grep -v '# auditoria-weekly' || true; echo "$REPORT_LINE"; } | crontab - \
+    && echo "Weekly report cron job installed" \
+    || echo "Warning: couldn't install the weekly report cron job, add it in cPanel > Cron Jobs" >&2
+fi
+
