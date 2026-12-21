@@ -106,7 +106,7 @@
                     <button type="button" class="button pill ghost" id="locate" hidden>Usar minha localização</button>
                     <small id="location-status" class="muted" aria-live="polite"></small>
                     @error('latitude')<small class="error">{{ $message }}</small>@enderror
-                    <label>Referência <small class="hint">Mesmo com a localização, ajuda escrever o número ou a esquina. Aparece como você escrever no relatório público e no e-mail à prefeitura.</small>
+                    <label>Referência
                         <input type="text" name="reference" id="reference" maxlength="200" value="{{ old('reference') }}"
                                placeholder="Em frente ao nº 120, esquina com a Rua Flor">
                     </label>
