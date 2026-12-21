@@ -3,12 +3,18 @@
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\EarlierAuditController;
 use App\Http\Controllers\Open311Controller;
+use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StreetController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuditController::class, 'home'])->name('home');
 Route::get('/demo', [ReportController::class, 'demo'])->name('demo');
+
+// The public panel: published audits grouped by neighborhood.
+Route::get('/painel', [PanelController::class, 'index'])->name('panel.index');
+Route::get('/painel/{neighborhood}', [PanelController::class, 'show'])
+    ->where('neighborhood', '[a-z0-9-]+')->name('panel.show');
 
 Route::get('/audits/new', [AuditController::class, 'create'])->name('audits.create');
 // Published audits of the same street, for the "compare with the last walk" hint.
