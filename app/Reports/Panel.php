@@ -112,8 +112,13 @@ final class Panel
     public static function streetKey(string $area): string
     {
         $plain = \Illuminate\Support\Str::ascii(mb_strtolower($area));
+        // "Rua das Acácias, do nº 100 ao 300", "R. das Acacias 100 a 300": the same stretch.
+        // Street-type words, connectors and the words around the numbers don't count.
+        $skip = ['r', 'rua', 'av', 'avenida', 'tv', 'travessa', 'estr', 'estrada', 'pca', 'praca',
+            'a', 'ao', 'ate', 'da', 'das', 'de', 'do', 'dos', 'e', 'n', 'no', 'num', 'numero', 'o'];
+        $words = preg_split('/[^a-z0-9]+/', $plain, -1, PREG_SPLIT_NO_EMPTY);
 
-        return trim(preg_replace('/[^a-z0-9]+/', ' ', $plain));
+        return implode(' ', array_values(array_filter($words, fn ($w) => ! in_array($w, $skip, true))));
     }
 
     /** "1 dia", "12 dias". */

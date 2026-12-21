@@ -4,6 +4,7 @@
     <div class="sent-box stack" id="send">
         <p class="sent-status" @if (session('published') || session('finished')) role="status" @endif><strong>✓ Mandada para o relatório da semana.</strong>
             Vai no relatório de segunda-feira, {{ $sendDay }}.@if ($audit->neighborhood) Já está no painel de {{ $audit->neighborhood }}.@endif</p>
+        @include('partials.report-trial')
         @if ($audit->neighborhood)
             <p class="share-actions"><a class="button pill ghost" href="{{ route('panel.show', \App\Support\Neighborhood::key($audit->neighborhood)) }}">Ver o painel de {{ $audit->neighborhood }}</a></p>
         @endif

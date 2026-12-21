@@ -130,6 +130,7 @@
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
             <p class="muted">O projeto manda estes pedidos à prefeitura no relatório da semana.</p>
+            <div class="no-print">@include('partials.report-trial')</div>
             @foreach ($requests as $i => $r)
                 <article class="card request">
                     <header class="request-head">

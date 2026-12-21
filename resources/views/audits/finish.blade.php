@@ -42,6 +42,7 @@
                     <strong>{{ $audit->points_count }} {{ $audit->points_count === 1 ? 'marcação' : 'marcações' }}</strong>.</p>
                 <p>Ao concluir, as marcações não mudam mais{{ $audit->isRoute() ? '' : ' para ninguém do grupo' }}, e a auditoria vai para o painel do bairro e para o relatório de segunda-feira à prefeitura.
                     O lugar aparece de forma aproximada e só com o dia. Dá para tirar do ar depois.</p>
+                @include('partials.report-trial')
                 <button type="submit" class="button primary pill wide">Concluir e mandar <span aria-hidden="true">→</span></button>
             </div>
         </form>
