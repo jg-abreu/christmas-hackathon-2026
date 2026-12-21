@@ -566,7 +566,7 @@ fieldset { min-width: 0; }
 .share-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
 .report-head .share-link { margin-top: 1rem; }
 
-@media (max-width: 24rem) {
+@media (max-width: 26rem) {
     .scores { font-size: .82rem; }
     .scores th, .scores td, .comparison .scores th, .comparison .scores td { padding: .45rem .2rem; }
 }

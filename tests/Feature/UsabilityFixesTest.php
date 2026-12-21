@@ -147,4 +147,14 @@ class UsabilityFixesTest extends TestCase
         $this->get(route('audits.report', $audit))->assertSee('18/12/2026')->assertDontSee('22:39');
         $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertSee('18/12/2026 22:39');
     }
+
+    public function test_a_re_audit_recognizes_the_same_place_written_differently(): void
+    {
+        $same = \App\Reports\Comparison::class;
+        $this->assertTrue($same::sameReference('Esquina do bar, perto do ponto de ônibus', 'Esquina do bar'));
+        $this->assertTrue($same::sameReference('Em frente ao nº 120', 'em frente ao 120'));
+        $this->assertTrue($same::sameReference('Poste apagado na esquina com a Rua Flor', 'esquina da rua Flor, poste'));
+        $this->assertFalse($same::sameReference('Em frente ao nº 120', 'Em frente ao nº 300'));
+        $this->assertFalse($same::sameReference('Esquina do bar', 'Ponto de ônibus da escola'));
+    }
 }

@@ -10,13 +10,17 @@
             <p class="notice no-print" role="status">Auditoria concluída. Abaixo está o link para compartilhar. Para publicar ou
                 refazer, volte à <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
         @endif
+        @if ($precise)
+            {{-- The audit is finished: the home page no longer offers to continue it. --}}
+            <span hidden data-resume-url="{{ route('audits.show', $audit) }}" data-resume-done="1"></span>
+        @endif
         @if ($precise && ! $audit->is_demo)
             <div class="card share-link stack no-print">
                 <label for="share-link"><strong>Link para compartilhar</strong>
                     <small class="hint">Só leitura, para o grupo do bairro ou a prefeitura. Quem abre vê o local arredondado (uns 100 metros).</small></label>
                 <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
                 <p class="share-actions">
-                    <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link</button>
+                    <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
                     <button type="button" class="button pill ghost" data-share="share-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Compartilhar</button>
                 </p>
             </div>

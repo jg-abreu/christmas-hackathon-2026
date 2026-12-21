@@ -69,7 +69,7 @@ class Open311Test extends TestCase
         $this->assertSame(-43.173, $r['long']);
         $response->assertDontSee('observação que não deve sair');
         $this->assertStringStartsWith('em frente ao nº 123, ', $r['address']);
-        $this->assertStringContainsString('gravidade 3 de 3', $r['description']);
+        $this->assertStringContainsString('evito passar', $r['description']);
         $this->assertStringContainsString('/report', $r['description']);
         $this->assertSame('Rioluz (iluminação pública)', $r['agency_responsible']);
     }
