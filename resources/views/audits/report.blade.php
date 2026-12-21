@@ -7,7 +7,11 @@
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            <p class="notice no-print" role="status">Auditoria concluída. Falta um passo para ela chegar à prefeitura: <a href="#send">mandar para o relatório da semana</a>, logo abaixo.</p>
+            @if ($audit->isPublished())
+                <p class="notice no-print" role="status">Auditoria concluída e mandada para o relatório da semana. Ela vai para a prefeitura na segunda-feira, {{ \App\Reports\WeeklyReport::nextSend()->format('d/m') }}.</p>
+            @else
+                <p class="notice no-print" role="status">Auditoria concluída. Falta um passo para ela chegar à prefeitura: <a href="#send">mandar para o relatório da semana</a>, logo abaixo.</p>
+            @endif
         @endif
         @if ($precise && ! $audit->is_demo)
             <div class="card no-print">@include('partials.send-to-report', ['canEdit' => true])</div>

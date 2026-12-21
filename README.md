@@ -40,7 +40,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 - Points marked by more than one audit are tagged "confirmado".
 - A map of the GPS points in the report (Leaflet and OpenStreetMap).
 - Each audit has a neighborhood ("Bairro"), filled in from the street suggestion when there is one.
-- Audits are private by default. The group decides whether to send one to the weekly report ("Mandar para o relatório da semana").
+- An audit stays private while the group walks. Finishing it ("Concluir e mandar") sends it to the weekly report and the panel, and the group can take it off again.
 - A public panel by neighborhood (`/painel`) shows, for each neighborhood, the streets audited, the critical items and the open marks, with how many days each one has been open. A mark stays open until a re-audit of the same street stops marking it.
 - A weekly report for the city (`/relatorios`): every Monday at 9h the server sends one e-mail with last week's new audits and everything still open, split by city body and then by neighborhood. Each sent week is recorded so it never goes out twice. During the hackathon evaluation it only goes to a test address of mine.
 - Published points are available through Open311 GeoReport v2 (read-only JSON), with coordinates rounded to about 100 m.
@@ -110,7 +110,7 @@ php artisan test
 1. Open the site and tap **"Ver um exemplo (dados fictícios)"**. That's a made-up street with a first audit and a re-audit a month later. The banner at the top says it's fictitious. Scroll the report: the status of each item, before and after, the requests to each city body, and which problems showed up again.
 2. Go back home and tap **"Nova auditoria"**. Choose "no meu trajeto", fill in a made-up area and save. Keep the edit link the app shows.
 3. Add three or four points. If your browser won't share location, type a reference like "em frente ao nº 100". Try a note with a phone number: the app refuses it and says why.
-4. Finish the audit and open the report and the request texts. Fill in a made-up neighborhood when you create it, then tap "Mandar para o relatório da semana" on the audit page (tap twice to confirm).
+4. Finish the audit ("Concluir e mandar"). Fill in a made-up neighborhood when you create it. Finishing opens the report and the request texts and already puts the audit in the panel and in this week's report.
 5. Open **Painel por bairro** at the top of the page: your neighborhood and the fictitious one are there. Then **Relatórios da semana** for the report e-mailed to the city each Monday (the example is in the week of 14/12).
 6. Open `/open311/v2/requests.json` to see the published points the way a city system would read them, and `/open311/v2/services.json` for the categories.
 7. From the finished report, tap "Refazer esta auditoria" to start a re-audit of the same area.
