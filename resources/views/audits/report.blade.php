@@ -7,8 +7,10 @@
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            <p class="notice no-print" role="status">Auditoria concluída. Para mandar {{ $audit->isRoute() ? 'a alguém' : 'ao grupo' }} ou à prefeitura, use o link para compartilhar, logo abaixo.
-                Para que ela vá no relatório que o projeto manda à prefeitura toda segunda, toque em "Mandar para o relatório da semana" na <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+            <p class="notice no-print" role="status">Auditoria concluída. Falta um passo para ela chegar à prefeitura: <a href="#send">mandar para o relatório da semana</a>, logo abaixo.</p>
+        @endif
+        @if ($precise && ! $audit->is_demo)
+            <div class="card no-print">@include('partials.send-to-report', ['canEdit' => true])</div>
         @endif
         @if ($precise)
             {{-- The audit is finished: the home page no longer offers to continue it. --}}
@@ -17,7 +19,7 @@
         @if ($precise && ! $audit->is_demo)
             <div class="card share-link stack no-print">
                 <label for="share-link"><strong>Link para compartilhar</strong>
-                    <small class="hint">Só leitura, para o grupo do bairro ou a prefeitura. Quem abre vê o local arredondado (uns 100 metros).</small></label>
+                    <small class="hint">Só leitura, para mostrar {{ $audit->isRoute() ? 'a alguém' : 'ao grupo' }}. Quem abre vê o local arredondado (uns 100 metros) e só a data.</small></label>
                 <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
                 <p class="share-actions">
                     <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
@@ -30,7 +32,8 @@
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         @php($pointCount = $audit->points->count())
         <p class="meta-row">
-            <span>{{ $audit->walked_at->format($audit->isRoute() && ! $precise ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
+            @if ($audit->neighborhood)<span>{{ $audit->neighborhood }}</span>@endif
+            <span>{{ $audit->walked_at->format(! $precise ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
             @unless ($audit->isRoute())<span>{{ $audit->participants }} pessoas</span>@endunless
             <span>{{ $pointCount }} {{ $pointCount === 1 ? 'marcação' : 'marcações' }}</span>
             <span>{{ count($requests) }} {{ count($requests) === 1 ? 'pedido' : 'pedidos' }}</span>
@@ -144,7 +147,7 @@
     @if (count($requests) > 0)
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
-            <p class="muted no-print">Copie e envie pelo canal indicado. O aplicativo não envia nada.</p>
+            <p class="muted no-print">Estes pedidos vão juntos no relatório da semana, se a auditoria for mandada para ele. Se quiser abrir um pedido você mesma no 1746, copie o texto pelo botão.</p>
             @if (count($requests) > 1)
                 <textarea hidden id="request-all" aria-hidden="true" readonly>{{ collect($requests)->pluck('text')->implode("\n\n----------\n\n") }}</textarea>
                 <p class="no-print"><button type="button" class="button pill ghost copy" data-target="request-all" hidden>Copiar todos os pedidos num texto só</button></p>
@@ -169,7 +172,7 @@
                         <button type="button" class="button pill ghost copy" data-target="request-{{ $i }}" hidden>Só copiar o texto<span class="sr-only"> do pedido para {{ $r->body['name'] }}</span></button>
                         <a class="button pill ghost" href="tel:1746">Ligar para o 1746</a>
                     </div>
-                    <p class="muted no-print request-hint" data-copy-open-hint hidden>O texto foi copiado. No site do 1746, entre com a sua conta, escolha o local e cole o texto na descrição. O aplicativo não envia nada sozinho.</p>
+                    <p class="muted no-print request-hint" data-copy-open-hint hidden>O texto foi copiado. No site do 1746, entre com a sua conta, escolha o local e cole o texto na descrição.</p>
                 </article>
             @endforeach
         </section>
@@ -186,7 +189,7 @@
         <section class="report-section">
             <h2>Mapa</h2>
             <div id="map" class="map" hidden role="region" data-points='@json($located)'
-                 aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'marcação' : 'marcações' }} por GPS. A lista abaixo tem as mesmas marcações."></div>
+                 aria-label="Mapa com {{ $located->count() }} de {{ $audit->points->count() }} marcações, as que têm GPS. A lista abaixo tem todas, com os mesmos números."></div>
             <p class="muted map-legend">Cinza: incomoda. Amarelo: preocupa. Vermelho: evito passar.</p>
         </section>
     @endif

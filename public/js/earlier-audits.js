@@ -3,6 +3,7 @@
 (function () {
   var box = document.querySelector('.earlier-audits[data-earlier-url]');
   var input = document.getElementById('area_name');
+  var place = document.getElementById('neighborhood');
   if (!box || !input || !window.fetch) return;
 
   var url = box.getAttribute('data-earlier-url');
@@ -31,7 +32,8 @@
     var strong = document.createElement('strong');
     strong.textContent = latest.area;
     p.appendChild(strong);
-    p.appendChild(document.createTextNode(', em ' + latest.date + '. Quer comparar a sua caminhada com ela?'));
+    if (latest.neighborhood) p.appendChild(document.createTextNode(', em ' + latest.neighborhood));
+    p.appendChild(document.createTextNode(', feita em ' + latest.date + '. Quer comparar a sua caminhada com ela?'));
     box.appendChild(p);
 
     var actions = document.createElement('p');
@@ -58,19 +60,21 @@
     }
   }
 
+  function placeValue() { return place ? place.value.trim() : ''; }
+
   function check() {
-    var key = streetKey(input.value);
+    var key = streetKey(input.value) + '|' + streetKey(placeValue());
     if (key === lastKey) return;
     lastKey = key;
     if (controller) controller.abort();
-    if (key.length < 3) { clear(); return; }
+    if (streetKey(input.value).length < 3) { clear(); return; }
     controller = window.AbortController ? new AbortController() : null;
-    fetch(url + '?area=' + encodeURIComponent(input.value), {
+    fetch(url + '?area=' + encodeURIComponent(input.value) + '&neighborhood=' + encodeURIComponent(placeValue()), {
       headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
       signal: controller ? controller.signal : undefined
     })
       .then(function (r) { return r.ok ? r.json() : { audits: [] }; })
-      .then(function (data) { if (streetKey(input.value) === key) render(data.audits || []); })
+      .then(function (data) { if (streetKey(input.value) + '|' + streetKey(placeValue()) === key) render(data.audits || []); })
       .catch(function () { /* no hint is fine */ });
   }
 
@@ -82,5 +86,6 @@
   input.addEventListener('input', later);
   input.addEventListener('change', check);
   input.addEventListener('blur', check);
+  if (place) { place.addEventListener('input', later); place.addEventListener('change', check); }
   if (input.value) check();
 })();

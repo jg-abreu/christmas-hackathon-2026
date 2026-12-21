@@ -19,7 +19,7 @@ class MapTest extends TestCase
 
         $html = $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertOk()
             ->assertSee('vendor/leaflet/leaflet.js')
-            ->assertSee('Mapa com 1 marcação por GPS', false)
+            ->assertSee('Mapa com 1 de 2 marcações, as que têm GPS', false)
             ->getContent();
 
         preg_match("/data-points='([^']*)'/", $html, $m);

@@ -64,7 +64,7 @@ class PanelTest extends TestCase
             ->assertSee($audit->area_name)
             ->assertSee('-22.912')->assertDontSee('-22.91234')
             ->assertSee('10/12/2026')->assertDontSee('21:15')
-            ->assertSee('aberta há 9 dias', false);
+            ->assertSee('aberta há 9 dias', false)->assertSee('marcada em 10/12/2026');
     }
 
     public function test_neighborhoods_with_older_open_marks_come_first(): void
@@ -79,7 +79,17 @@ class PanelTest extends TestCase
 
     public function test_empty_panel_says_so_and_header_links_to_it(): void
     {
-        $this->get('/painel')->assertOk()->assertSee('Ainda não há auditorias publicadas');
+        $this->get('/painel')->assertOk()->assertSee('Ainda não há auditorias no painel');
         $this->get('/')->assertSee(route('panel.index'));
+    }
+
+    public function test_visitors_never_see_the_hour_and_street_hints_respect_the_neighborhood(): void
+    {
+        $audit = $this->audit([], ['area_name' => 'Rua Bela (fictícia)', 'neighborhood' => 'Tijuca', 'walked_at' => '2026-12-10 21:15']);
+
+        $this->get(route('audits.report', $audit))->assertOk()->assertSee('10/12/2026')->assertDontSee('21:15')->assertDontSee('21h15');
+        $this->getJson('/audits/earlier?area=Rua+Bela&neighborhood=Tijuca')->assertJsonCount(1, 'audits');
+        $this->getJson('/audits/earlier?area=Rua+Bela&neighborhood=M%C3%A9ier')->assertJsonCount(0, 'audits');
+        $this->assertSame('Vila Exemplo (fictícia)', \App\Support\Neighborhood::normalize('vila exemplo (fictícia)'));
     }
 }

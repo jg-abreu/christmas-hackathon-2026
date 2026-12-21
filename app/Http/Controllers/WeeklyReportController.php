@@ -17,7 +17,8 @@ class WeeklyReportController extends Controller
     {
         $weeks = [];
         $monday = CarbonImmutable::now()->startOfWeek(CarbonImmutable::MONDAY);
-        for ($i = 1; $i <= self::WEEKS; $i++) {
+        // The current week first, as a preview of what goes out next Monday.
+        for ($i = 0; $i <= self::WEEKS; $i++) {
             $report = WeeklyReport::build(WeeklyReport::keyOf($monday->subWeeks($i)), $checklist);
             if (! $report->isEmpty()) {
                 $weeks[] = $report;
@@ -30,8 +31,8 @@ class WeeklyReportController extends Controller
     public function show(string $week, Checklist $checklist): View
     {
         $start = WeeklyReport::startOf($week);
-        // Only weeks that are over: the report of a week is what it was on Sunday night.
-        abort_if($start === null || $start->endOfWeek(CarbonImmutable::SUNDAY)->endOfDay()->isFuture(), 404);
+        // Weeks that are over, and the current one as a preview of next Monday's report.
+        abort_if($start === null || $start->isFuture(), 404);
 
         return view('weekly.show', ['report' => WeeklyReport::build($week, $checklist)]);
     }

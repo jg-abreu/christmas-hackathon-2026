@@ -65,10 +65,10 @@ class EarlierAuditsTest extends TestCase
             ->assertOk();
 
         $this->assertSame([
-            ['area' => $new->area_name, 'date' => '10/12/2026',
+            ['area' => $new->area_name, 'neighborhood' => $new->neighborhood, 'date' => '10/12/2026',
                 'compare_url' => route('audits.create', ['previous' => $new->id]),
                 'report_url' => route('audits.report', $new)],
-            ['area' => $old->area_name, 'date' => '10/11/2026',
+            ['area' => $old->area_name, 'neighborhood' => $old->neighborhood, 'date' => '10/11/2026',
                 'compare_url' => route('audits.create', ['previous' => $old->id]),
                 'report_url' => route('audits.report', $old)],
         ], $response->json('audits'));

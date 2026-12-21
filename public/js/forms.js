@@ -70,6 +70,18 @@
     }
   } catch (e) { /* storage off */ }
 
+  var live = null;
+  function announce(text) {
+    if (!live) {
+      live = document.createElement('p');
+      live.className = 'sr-only';
+      live.setAttribute('role', 'status');
+      document.body.appendChild(live);
+    }
+    live.textContent = '';
+    setTimeout(function () { live.textContent = text; }, 50);
+  }
+
   // Buttons with data-confirm ask for a second tap instead of a pop-up.
   document.querySelectorAll('button[data-confirm]').forEach(function (button) {
     var original = button.innerHTML;
@@ -87,12 +99,14 @@
       var extra = button.querySelector('.sr-only');
       button.textContent = button.getAttribute('data-confirm');
       if (extra) button.appendChild(extra.cloneNode(true));
+      // Screen readers hear that a second press is needed; the label change alone is silent.
+      announce(button.getAttribute('data-confirm'));
       clearTimeout(timer);
       timer = setTimeout(function () {
         delete button.dataset.armed;
         button.classList.remove('is-armed');
         button.innerHTML = original;
-      }, 5000);
+      }, 10000);
     });
   });
 

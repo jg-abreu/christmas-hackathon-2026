@@ -42,7 +42,7 @@
         <section class="report-section">
             <h2>Mapa</h2>
             <div id="map" class="map" hidden role="region" data-points='@json($located)'
-                 aria-label="Mapa com {{ $located->count() }} {{ $located->count() === 1 ? 'marcação aberta' : 'marcações abertas' }}, local arredondado. A lista abaixo tem as mesmas marcações."></div>
+                 aria-label="Mapa com {{ $located->count() }} de {{ $open->count() }} marcações abertas, as que têm GPS, local arredondado. A lista abaixo tem todas, com os mesmos números."></div>
             <p class="muted map-legend">Cinza: incomoda. Amarelo: preocupa. Vermelho: evito passar. Local arredondado (uns 100 metros).</p>
         </section>
     @endif
@@ -58,7 +58,7 @@
                     @php($p = $m['point'])
                     <li class="sev-{{ $p->severity }}">
                         @include('audits._point', ['p' => $p, 'coordinates' => 'approx'])
-                        <p class="muted">{{ $m['audit']->area_name }} · aberta {{ $m['days'] === 0 ? 'desde hoje' : 'há '.Panel::age($m['days']) }}, desde {{ $m['since']->format('d/m/Y') }}</p>
+                        <p class="muted">{{ $m['audit']->area_name }} · marcada em {{ $m['since']->format('d/m/Y') }}{{ $m['days'] > 0 ? ', '.Panel::openFor($m['days']) : '' }}</p>
                     </li>
                 @endforeach
             </ol>
