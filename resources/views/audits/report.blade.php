@@ -72,7 +72,6 @@
                 @endif
             </p>
             <div class="table-scroll"><table class="scores">
-                @php($feltBoth = $comparison->previous->ratings && $audit->ratings)
                 <thead><tr><th scope="col">Item</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Marcações</th></tr></thead>
                 <tbody>
                 @foreach ($comparison->criteria as $c)
@@ -86,10 +85,12 @@
                 @endforeach
                 </tbody>
             </table></div>
-            @if ($feltBoth)
+            @php($answered = fn ($a, $id) => $a->rating($id) !== null || $a->answeredDontKnow($id))
+            @php($feltRows = array_filter($comparison->criteria, fn ($c) => $answered($comparison->previous, $c['id']) && $answered($audit, $c['id'])))
+            @if ($feltRows)
                 <h3>{{ $audit->isRoute() ? 'O que você achou' : 'O que o grupo achou' }}</h3>
                 <ul class="felt-list">
-                    @foreach ($comparison->criteria as $c)
+                    @foreach ($feltRows as $c)
                         @php($was = $comparison->previous->rating($c['id']))
                         @php($now = $audit->rating($c['id']))
                         <li><span>{{ $c['name'] }}</span>
@@ -124,7 +125,9 @@
                     <span class="criterion-name">{{ $c['name'] }}</span>
                     <span class="criterion-status"><span class="status is-{{ $c['status'] }}">{{ Assessment::label($c['status']) }}</span></span>
                     <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhuma marcação' : $c['problems'].' '.($c['problems'] === 1 ? 'marcação' : 'marcações') }}</span>
-                    @if ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
+                    @if ($c['problems'] > 0)
+                        {{-- The marks set this item's status; an answer from older audits would only muddle it. --}}
+                    @elseif ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
                         <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Achei' : 'O grupo achou' }}: <strong>{{ $felt }}</strong></span>
                     @elseif ($audit->answeredDontKnow($c['id']))
                         <span class="felt"><span class="dot dot-0" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Não soube dizer' : 'O grupo não soube dizer' }}.</span>
@@ -132,9 +135,9 @@
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Crítico: {{ $audit->isRoute() ? 'você achou' : 'o grupo achou' }} o item ruim ou alguém marcou "Evito passar".
-            Atenção: a resposta do meio ou alguma outra marcação. Bom: resposta boa e nada marcado.
-            Não avaliado: "Não sei dizer" e nada marcado.</p>
+        <p class="muted">Item com marcação: fica crítico se alguma for "Evito passar" e em atenção nos outros casos.
+            Item sem marcação: vale o que {{ $audit->isRoute() ? 'você respondeu' : 'o grupo respondeu' }} no fim (a resposta ruim é crítico,
+            a do meio é atenção, a boa é bom, e "Não sei dizer" fica não avaliado).</p>
     </section>
 
     @if (count($requests) > 0)

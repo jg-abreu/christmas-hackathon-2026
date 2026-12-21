@@ -573,3 +573,10 @@ fieldset { min-width: 0; }
     .hero-copy .lead { order: 4; font-size: 1rem; }
     .hero-copy .badges { order: 5; }
 }
+.how-it-works { border-radius: 1.1rem; padding: 1.1rem 1.25rem; margin: 1rem 0; border-left: 3px solid var(--accent); }
+.how-it-works h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.how-it-works ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .45rem; }
+.how-it-works p { margin: 0 0 .5rem; }
+.how-it-works p:last-child { margin-bottom: 0; }
+.finish-cta { margin-top: 1.5rem; }
+.finish-cta p { margin: 0; }

@@ -43,9 +43,16 @@
             <p class="notice">Não pare nem desvie do caminho por causa do aplicativo.</p>
         @endif
 
+        <section class="card how-it-works now-what" aria-labelledby="now-title">
+            <h2 id="now-title">O que fazer agora</h2>
+            <p>Caminhe pela área. Viu algo que dá medo ou atrapalha? Marque abaixo, no lugar onde está. Não viu nada? Siga andando.
+                Não precisa marcar nada.</p>
+            <p>Quando terminar o caminho, toque em <strong>Concluir auditoria</strong>, no fim da página.</p>
+        </section>
+
         <section class="form-card mark-card" id="mark">
             <h2>Marcar um problema</h2>
-            @if (session('saved'))<p class="notice" role="status">Marcação salva ({{ $audit->points->count() }} no total). Marque a próxima ou conclua a auditoria no fim da página.</p>@endif
+            @if (session('saved'))<p class="notice" role="status">Marcação salva ({{ $audit->points->count() }} no total). Siga andando e marque o próximo problema. Terminou o caminho? Toque em Concluir auditoria, no fim da página.</p>@endif
             @error('limit')<p class="error" role="alert">{{ $message }}</p>@enderror
 
             <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack mark-form" @if (session('saved')) data-fresh @endif>
@@ -137,7 +144,10 @@
     @endif
 
     @if ($canEdit && ! $audit->isFinished())
-        <a href="{{ route('audits.finish.confirm', $audit) }}" class="button pill ghost wide">Concluir auditoria</a>
+        <div class="finish-cta stack">
+            <p class="muted">Terminou o caminho? Conclua para ver o relatório e os pedidos à prefeitura.</p>
+            <a href="{{ route('audits.finish.confirm', $audit) }}" class="button primary pill wide">Concluir auditoria <span aria-hidden="true">→</span></a>
+        </div>
         @include('partials.emergency')
     @endif
 

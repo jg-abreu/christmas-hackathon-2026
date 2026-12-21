@@ -62,6 +62,16 @@ class AssessmentTest extends TestCase
         $this->assertSame('1 item crítico. Comece os pedidos por ele.', $assessment->verdict());
     }
 
+    public function test_marks_set_the_status_of_a_marked_item_whatever_the_answer(): void
+    {
+        // Older audits asked about every item, so a marked one can carry an answer too.
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 1, 'reference' => 'nº 1']);
+        $audit->finish(['lighting' => 3, 'maintenance' => 1]);
+
+        $this->assertSame([Assessment::ATTENTION, Assessment::GOOD], $this->statuses($audit));
+    }
+
     public function test_a_good_answer_does_not_hide_a_mark(): void
     {
         [$audit] = Audit::start(AuditModelTest::attributes());

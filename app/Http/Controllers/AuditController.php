@@ -101,7 +101,11 @@ class AuditController extends Controller
             return redirect()->route('audits.show', $audit);
         }
 
-        return view('audits.finish', ['audit' => $audit->loadCount('points'), 'checklist' => $this->checklist]);
+        return view('audits.finish', [
+            'audit' => $audit->loadCount('points'),
+            'checklist' => $this->checklist,
+            'unmarked' => $this->unmarked($audit),
+        ]);
     }
 
     public function finish(Request $request, Audit $audit): RedirectResponse
@@ -111,19 +115,32 @@ class AuditController extends Controller
             return redirect()->route('audits.show', $audit);
         }
 
-        // Every checklist item gets an answer, so an item nobody marked isn't
+        // Items with a mark already have their status from the marks. The ones
+        // nobody marked get a question, so an item nobody looked at isn't
         // mistaken for one the group found fine.
         $rules = [];
         $messages = [];
-        foreach ($this->checklist->ratings() as $id => $rating) {
+        foreach ($this->unmarked($audit) as $id => $rating) {
             $rules["ratings.$id"] = ['required', 'integer', 'in:0,1,2,3'];
             $messages["ratings.$id.required"] = 'Responda: '.$rating['question'];
             $messages["ratings.$id.integer"] = $messages["ratings.$id.in"] = 'Escolha uma das respostas.';
         }
-        $ratings = $request->validate($rules, $messages)['ratings'] ?? [];
+        $ratings = $rules ? ($request->validate($rules, $messages)['ratings'] ?? []) : [];
         $audit->finish(array_map('intval', $ratings) ?: null);
 
         return redirect()->route('audits.report', $audit)->with('finished', true);
+    }
+
+    /**
+     * The end-of-walk questions for the checklist items with no mark yet.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function unmarked(Audit $audit): array
+    {
+        $marked = $audit->points->pluck('category')->unique()->all();
+
+        return array_diff_key($this->checklist->ratings(), array_flip($marked));
     }
 
     public function publish(Request $request, Audit $audit): RedirectResponse

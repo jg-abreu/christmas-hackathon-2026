@@ -40,6 +40,45 @@ class RatingsTest extends TestCase
         }
     }
 
+    public function test_the_finish_page_skips_items_already_marked(): void
+    {
+        [$audit, $key] = $this->audit();
+        $audit->addPoint(['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 1']);
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.finish.confirm', $audit))->assertOk()
+            ->assertDontSee('name="ratings[lighting]"', false)
+            ->assertSee('name="ratings[people]"', false)
+            ->assertSee('Os itens que você marcou já estão avaliados.');
+
+        $answers = self::all(1);
+        unset($answers['lighting']);
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.finish', $audit), ['ratings' => $answers + ['lighting' => 3]])
+            ->assertRedirect(route('audits.report', $audit));
+
+        $audit->refresh();
+        $this->assertTrue($audit->isFinished());
+        // An answer sent for a marked item is ignored: the marks already say how it was.
+        $this->assertNull($audit->rating('lighting'));
+        $this->assertSame(1, $audit->rating('people'));
+    }
+
+    public function test_with_every_item_marked_there_is_nothing_to_ask(): void
+    {
+        [$audit, $key] = $this->audit();
+        foreach (array_keys(config('checklist.categories')) as $i => $id) {
+            $audit->addPoint(['category' => $id, 'severity' => 1, 'reference' => "nº $i"]);
+        }
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.finish.confirm', $audit))->assertOk()
+            ->assertDontSee('name="ratings[', false)
+            ->assertSee('não há nada a perguntar');
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.finish', $audit))
+            ->assertRedirect(route('audits.report', $audit));
+        $this->assertTrue($audit->fresh()->isFinished());
+    }
+
     public function test_finishing_needs_an_answer_for_every_item(): void
     {
         [$audit, $key] = $this->audit();

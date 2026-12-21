@@ -8,16 +8,13 @@ use App\Support\Checklist;
 /**
  * What the walk found, item by item, without a single overall grade.
  *
- * Each checklist item gets one status from the group's answer at the end of
- * the walk and from the points marked in it:
- *
- * - critical: the group gave the bad answer (e.g. "Escuro") or someone marked
- *   a place as "Evito passar";
- * - attention: the middle answer (e.g. "Escuro em alguns trechos") or any
- *   other point marked;
- * - good: the good answer and nothing marked. An audit finished before the
- *   question existed counts as good when nothing was marked;
- * - unknown: "Não sei dizer" and nothing marked. Nobody evaluated it.
+ * An item with points marked gets its status from them: critical when one of
+ * them is "Evito passar", attention otherwise. The group is asked about the
+ * other items at the end of the walk, and the answer sets their status:
+ * critical for the bad answer (e.g. "Escuro"), attention for the middle one
+ * (e.g. "Escuro em alguns trechos"), good for the good one, and unknown for
+ * "Não sei dizer". An item with no mark and no answer (audits finished before
+ * the question existed) counts as good.
  *
  * A number from 0 to 10 used to sum all of this up. It mixed things that don't
  * offset each other (a dark street and a broken sidewalk) and looked more
@@ -65,8 +62,11 @@ final class Assessment
                 'problems' => $points->count(),
                 'rating' => $rating,
                 'status' => match (true) {
-                    $rating === 3 || $points->contains('severity', 3) => self::CRITICAL,
-                    $rating === 2 || $points->isNotEmpty() => self::ATTENTION,
+                    // A marked item gets its status from the marks alone.
+                    $points->contains('severity', 3) => self::CRITICAL,
+                    $points->isNotEmpty() => self::ATTENTION,
+                    $rating === 3 => self::CRITICAL,
+                    $rating === 2 => self::ATTENTION,
                     $audit->answeredDontKnow($id) => self::UNKNOWN,
                     default => self::GOOD,
                 },
