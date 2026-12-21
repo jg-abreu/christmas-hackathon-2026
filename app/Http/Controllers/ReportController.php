@@ -27,7 +27,7 @@ class ReportController extends Controller
         // The group sees its exact GPS points; anyone else with the link sees them rounded to about 100 m.
         $precise = $audit->acceptsKey($request->cookie('edit_'.$audit->id));
         // Taken off the panel means taken off the web: only the group's own key still opens it.
-        abort_if(! $precise && $audit->isWithdrawn(), 404);
+        abort_if(! $precise && $audit->isWithdrawn(), 410);
 
         return view('audits.report', [
             'audit' => $audit,

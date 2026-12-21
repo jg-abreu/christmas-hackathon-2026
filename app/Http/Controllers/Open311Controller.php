@@ -87,7 +87,10 @@ class Open311Controller extends Controller
 
     private function published(): Builder
     {
-        return Point::query()->whereHas('audit', fn (Builder $a) => $a->whereNotNull('published_at'));
+        // Same rule as the panel: each street by its latest audit, so a re-audit doesn't repeat open requests.
+        $current = \App\Reports\Panel::build(app(\App\Support\Checklist::class))->current->pluck('id');
+
+        return Point::query()->whereIn('audit_id', $current)->whereHas('audit', fn (Builder $a) => $a->whereNotNull('published_at'));
     }
 
     private function toRequest(Point $point, Checklist $checklist): array

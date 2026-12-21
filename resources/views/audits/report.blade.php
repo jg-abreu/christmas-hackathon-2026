@@ -13,6 +13,9 @@
                 <p class="notice no-print" role="status">Auditoria concluída. Falta um passo para ela chegar à prefeitura: <a href="#send">mandar para o relatório da semana</a>, logo abaixo.</p>
             @endif
         @endif
+        @if ($precise && session('unpublished'))
+            <p class="notice no-print" role="status">Pronto, a auditoria saiu do painel e dos próximos relatórios. O link de leitura parou de funcionar para quem não tem o link de edição.</p>
+        @endif
         @if ($precise && ! $audit->is_demo)
             <div class="card no-print">@include('partials.send-to-report', ['canEdit' => true])</div>
         @endif
@@ -20,7 +23,7 @@
             {{-- The audit is finished: the home page no longer offers to continue it. --}}
             <span hidden data-resume-url="{{ route('audits.show', $audit) }}" data-resume-done="1"></span>
         @endif
-        @if ($precise && ! $audit->is_demo)
+        @if ($precise && ! $audit->is_demo && ! $audit->isWithdrawn())
             <div class="card share-link stack no-print">
                 <label for="share-link"><strong>Link para compartilhar</strong>
                     <small class="hint">Só leitura, para mostrar {{ $audit->isRoute() ? 'a alguém' : 'ao grupo' }}. Quem abre vê o local arredondado (uns 100 metros) e só a data.</small></label>

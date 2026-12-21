@@ -42,6 +42,8 @@ class AuditController extends Controller
 
         return view('audits.create', [
             'previous' => $previous,
+            // Only the owner gets the walk type back: for a stranger it would say whether one person walks there alone.
+            'ownsPrevious' => $previous !== null && $previous->acceptsKey($this->key($request, $previous)),
             // Suggestions for the neighborhood field: the ones already on the panel.
             'neighborhoods' => Audit::whereNotNull('published_at')->whereNotNull('neighborhood')
                 ->distinct()->orderBy('neighborhood')->pluck('neighborhood'),
@@ -51,11 +53,26 @@ class AuditController extends Controller
     public function store(StoreAuditRequest $request): RedirectResponse
     {
         $data = ['area_name' => $request->areaName()] + $request->safe()->except(['number_from', 'number_to']);
+        // A new audit of a street already on the panel continues it, as "Refazer" would:
+        // the panel keeps one row, marks keep their age and the report shows before and after.
+        if (empty($data['previous_id']) && ! empty($data['neighborhood'])) {
+            $data['previous_id'] = $this->latestOfStreet($data['area_name'], $data['neighborhood'])?->id;
+        }
         [$audit, $key] = Audit::start($data);
 
         return redirect()->route('audits.show', $audit)
             ->with('editLink', $this->editLink($audit, $key))
             ->withCookie($this->keyCookie($request, $audit, $key));
+    }
+
+    private function latestOfStreet(string $area, string $neighborhood): ?Audit
+    {
+        $street = \App\Reports\Panel::streetKey($area);
+        $continued = Audit::whereNotNull('previous_id')->pluck('previous_id')->flip();
+
+        return Audit::where('neighborhood', $neighborhood)->whereNotNull('published_at')->where('is_demo', false)
+            ->orderByDesc('walked_at')->get()
+            ->first(fn (Audit $a) => ! $continued->has($a->id) && \App\Reports\Panel::streetKey($a->area_name) === $street);
     }
 
     /** The link the group shares among themselves: opening it on a phone grants edit access there. */
@@ -70,7 +87,7 @@ class AuditController extends Controller
     {
         $key = $this->key($request, $audit);
         $canEdit = $audit->acceptsKey($key);
-        abort_if(! $canEdit && $audit->isWithdrawn(), 404);
+        abort_if(! $canEdit && $audit->isWithdrawn(), 410);
 
         return view('audits.show', [
             'audit' => $audit->load('points'),

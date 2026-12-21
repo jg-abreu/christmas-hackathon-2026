@@ -158,12 +158,35 @@ class UsabilityFixesTest extends TestCase
         $this->get(route('audits.report', $audit))->assertOk();
 
         $audit->unpublish();
-        $this->get(route('audits.report', $audit))->assertNotFound();
-        $this->get(route('audits.show', $audit))->assertNotFound();
+        $this->get(route('audits.report', $audit))->assertStatus(410);
+        $this->get(route('audits.show', $audit))->assertStatus(410);
         $audit->publish();
         $this->get(route('audits.report', $audit))->assertOk();
         $audit->unpublish();
         $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertOk();
+    }
+
+    public function test_a_new_audit_of_a_street_on_the_panel_continues_it(): void
+    {
+        [$first] = Audit::start(AuditModelTest::attributes());
+        $first->finish();
+        $first->publish();
+
+        $this->post('/audits', ['area_name' => 'rua de teste (fictícia)', 'neighborhood' => 'Bairro de Teste (fictício)',
+            'walked_at' => '2026-12-19T20:00', 'walk_type' => 'group', 'participants' => 3])->assertRedirect();
+
+        $this->assertSame($first->id, Audit::latest('created_at')->where('id', '!=', $first->id)->first()->previous_id);
+    }
+
+    public function test_a_stranger_redoing_a_route_walk_doesnt_get_its_type(): void
+    {
+        [$audit] = Audit::start(['walk_type' => 'route'] + AuditModelTest::attributes());
+        $audit->finish();
+        $audit->publish();
+
+        $this->get(route('audits.show', $audit))->assertDontSee('Refazer esta auditoria');
+        $this->get(route('audits.create', ['previous' => $audit->id]))
+            ->assertSee('name="walk_type" value="group" checked', false);
     }
 
     public function test_strangers_dont_learn_that_one_person_walks_there(): void

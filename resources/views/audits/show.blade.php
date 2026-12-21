@@ -170,10 +170,10 @@
     @if ($audit->isFinished())
         <section class="form-card stack done-card" id="done">
             @if (session('published'))<p class="notice" role="status">Pronto, a auditoria foi mandada para o relatório da semana.</p>@endif
-            @if (session('unpublished'))<p class="notice" role="status">A auditoria saiu do painel e dos próximos relatórios. O link de leitura continua funcionando para quem já tem.</p>@endif
+            @if (session('unpublished'))<p class="notice" role="status">Pronto, a auditoria saiu do painel e dos próximos relatórios. O link de leitura parou de funcionar para quem não tem o link de edição.</p>@endif
             <p>Auditoria concluída em {{ $audit->finished_at->format(! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}.</p>
             <a class="button primary pill" href="{{ route('audits.report', $audit) }}">Ver relatório e pedidos à prefeitura <span aria-hidden="true">→</span></a>
-            @if ($canEdit)
+            @if ($canEdit && ! $audit->isWithdrawn())
                 <div class="share-link stack">
                     <label for="share-link"><strong>Link para compartilhar</strong>
                         <small class="hint">Só leitura. Pode mandar no grupo do bairro ou para a prefeitura. Quem abre vê o local de cada marcação arredondado (uns 100 metros).</small></label>
@@ -185,9 +185,9 @@
                 </div>
             @endif
             @include('partials.send-to-report')
-            @unless ($audit->is_demo)
+            @if ($canEdit && ! $audit->is_demo)
                 <a class="button pill ghost" href="{{ route('audits.create', ['previous' => $audit->id]) }}">Refazer esta auditoria</a>
-            @endunless
+            @endif
         </section>
     @endif
 @endsection

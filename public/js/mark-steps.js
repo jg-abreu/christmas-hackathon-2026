@@ -51,11 +51,20 @@
 
   // Enter in a text field answers the step instead of sending the whole form early.
   form.addEventListener('keydown', function (event) {
-    if (event.key !== 'Enter' || event.target.tagName !== 'INPUT' || event.target.type === 'radio') return;
+    if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
     var i = steps.indexOf(event.target.closest('.mark-step'));
     if (i > -1 && i < steps.length - 1) {
       event.preventDefault();
       advance(i);
+    }
+  });
+
+  // Nothing is sent before the last step: Enter on a choice, or any implicit
+  // submit, answers the current step instead (the last step says what happens).
+  form.addEventListener('submit', function (event) {
+    if (current < steps.length - 1) {
+      event.preventDefault();
+      advance(current);
     }
   });
 
