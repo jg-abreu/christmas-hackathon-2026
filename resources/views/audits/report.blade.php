@@ -156,13 +156,20 @@
                         <div>
                             <h3>{{ $r->body['name'] }}</h3>
                             <p class="muted">Enviar por: {{ $r->body['channel'] }}</p>
-                            <p class="request-links no-print"><a href="https://www.1746.rio/" target="_blank" rel="noopener">Abrir o site do 1746</a>
-                                <a href="tel:1746">Ligar para o 1746</a></p>
                         </div>
                     </header>
                     <textarea readonly rows="{{ min(40, max(6, substr_count($r->text, "\n") + 2)) }}" id="request-{{ $i }}" aria-label="Texto do pedido para {{ $r->body['name'] }}">{{ $r->text }}</textarea>
                     <pre class="print-only">{{ $r->text }}</pre>
-                    <button type="button" class="button pill no-print copy" data-target="request-{{ $i }}" hidden>Copiar texto<span class="sr-only"> do pedido para {{ $r->body['name'] }}</span></button>
+                    <div class="request-actions no-print">
+                        @foreach ($r->services($checklist) as $service)
+                            {{-- Without JS (or clipboard) it's a plain link; with it, the text is copied first. --}}
+                            <a class="button pill {{ $loop->first ? 'primary' : 'ghost' }}" href="{{ $service['url'] }}" target="_blank" rel="noopener"
+                               data-copy-open="request-{{ $i }}">Abrir no 1746{{ $service['name'] ? ': '.$service['name'] : '' }}</a>
+                        @endforeach
+                        <button type="button" class="button pill ghost copy" data-target="request-{{ $i }}" hidden>Só copiar o texto<span class="sr-only"> do pedido para {{ $r->body['name'] }}</span></button>
+                        <a class="button pill ghost" href="tel:1746">Ligar para o 1746</a>
+                    </div>
+                    <p class="muted no-print request-hint" data-copy-open-hint hidden>O texto foi copiado. No site do 1746, entre com a sua conta, escolha o local e cole o texto na descrição. O aplicativo não envia nada sozinho.</p>
                 </article>
             @endforeach
         </section>

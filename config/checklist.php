@@ -7,6 +7,10 @@
  * group; no other code changes are needed. Names and questions are
  * shown to the groups, so they are in Portuguese.
  *
+ * "service" is the page of the 1746 service for the category, opened by the
+ * report's "Copiar e abrir no 1746" button. Categories without one open the
+ * 1746 home page.
+ *
  * "rating" is asked once per category when the walk ends, so every item gets an
  * answer even when nobody marked a problem in it. Answers go from 1 (fine) to
  * 3 (bad), worded for each category.
@@ -45,6 +49,8 @@ return [
             'name' => 'Iluminação e visibilidade',
             'question' => 'Dá para reconhecer o rosto de quem vem a 25 metros?',
             'body' => 'lighting',
+            // The service page in the city's catalog (carioca.rio, the 1746 site).
+            'service' => ['name' => 'Reparo de luminária', 'url' => 'https://carioca.rio/servicos/reparo-de-lampada-apagada/'],
             'rating' => [
                 'question' => 'Como estava a iluminação?',
                 'answers' => [1 => 'Bem iluminado', 2 => 'Escuro em alguns trechos', 3 => 'Escuro'],
@@ -72,6 +78,8 @@ return [
             'name' => 'Placas e orientação',
             'question' => 'Dá para saber onde você está e como sair dali?',
             'body' => 'works',
+            // The service page in the city's catalog (carioca.rio, the 1746 site).
+            'service' => ['name' => 'Placa de identificação de rua', 'url' => 'https://carioca.rio/servicos/instalacao-e-manutencao-de-placa-de-identificacao-de-rua/'],
             'rating' => [
                 'question' => 'Dava para saber onde você estava?',
                 'answers' => [1 => 'Sim, com facilidade', 2 => 'Mais ou menos', 3 => 'Não'],
@@ -81,6 +89,8 @@ return [
             'name' => 'Transporte',
             'question' => 'Dá para chegar ao ponto ou à estação e esperar ali sem medo?',
             'body' => 'transport',
+            // The service page in the city's catalog (carioca.rio, the 1746 site).
+            'service' => ['name' => 'Abrigo de ônibus', 'url' => 'https://carioca.rio/servicos/manutencao-e-remocao-de-abrigo-de-onibus-com-ou-sem-publicidade/'],
             'rating' => [
                 'question' => 'Como seria esperar o ônibus ou o trem ali?',
                 'answers' => [1 => 'Tranquilo', 2 => 'Com receio', 3 => 'Com medo'],
@@ -90,6 +100,8 @@ return [
             'name' => 'Calçada e acessibilidade',
             'question' => 'Dá para andar na calçada, também de cadeira de rodas, com carrinho ou bengala?',
             'body' => 'works',
+            // The service page in the city's catalog (carioca.rio, the 1746 site).
+            'service' => ['name' => 'Buraco na calçada', 'url' => 'https://carioca.rio/servicos/fiscalizacao-de-buraco-na-calcada/'],
             'rating' => [
                 'question' => 'Como estava a calçada?',
                 'answers' => [1 => 'Boa para andar', 2 => 'Com buracos ou obstáculos', 3 => 'Não dava para andar nela'],
@@ -99,6 +111,8 @@ return [
             'name' => 'Assédio e intimidação',
             'question' => 'Há um lugar onde costumam mexer, seguir ou intimidar quem passa?',
             'body' => 'order',
+            // The service page in the city's catalog (carioca.rio, the 1746 site).
+            'service' => ['name' => 'Guarda Municipal', 'url' => 'https://carioca.rio/orgao/guarda-municipal-do-rio-de-janeiro-gm-rio/'],
             'rating' => [
                 'question' => 'Houve risco de assédio no caminho?',
                 'answers' => [1 => 'Não', 2 => 'Um pouco', 3 => 'Sim, bastante'],
@@ -108,6 +122,8 @@ return [
             'name' => 'Conservação',
             'question' => 'O lugar parece cuidado?',
             'body' => 'works',
+            // The service page in the city's catalog (carioca.rio, the 1746 site).
+            'service' => ['name' => 'Remoção de resíduos em vias públicas', 'url' => 'https://carioca.rio/servicos/remocao-de-residuos-no-logradouro/'],
             'rating' => [
                 'question' => 'O lugar parece cuidado?',
                 'answers' => [1 => 'Bem cuidado', 2 => 'Mais ou menos', 3 => 'Abandonado'],
