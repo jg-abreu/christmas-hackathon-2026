@@ -10,7 +10,9 @@
 <div class="muted">
     @if ($p->reference)<span>{{ $p->reference }}</span>@endif
     @if ($p->hasCoordinates())
-        @if ($coordinates ?? true)
+        @if (($coordinates ?? true) === 'approx')
+            <span>GPS aproximado {{ number_format($p->latitude, 3, '.', '') }}, {{ number_format($p->longitude, 3, '.', '') }}</span>
+        @elseif ($coordinates ?? true)
             <span>GPS {{ number_format($p->latitude, 5, '.', '') }}, {{ number_format($p->longitude, 5, '.', '') }}</span>
         @else
             <span>localização do celular</span>

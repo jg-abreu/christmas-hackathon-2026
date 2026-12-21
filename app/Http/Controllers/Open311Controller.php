@@ -14,8 +14,11 @@ use Illuminate\Support\Carbon;
  * JSON only, so a city system can pull what groups chose to publish.
  *
  * Only points of published audits show up. Coordinates are rounded to three
- * decimals (about 100 m), and the note and the typed reference are left out:
- * both can point to an exact spot or say more than the group meant to share.
+ * decimals (about 100 m), and the note is left out. The typed reference
+ * ("em frente ao nº 120") goes in the address: it's what a crew needs to find
+ * the place, it already passed the personal data check, and the published
+ * report shows it anyway. Newest first, in pages of up to MAX_RESULTS
+ * (`page` and `page_size`, an extension to the spec).
  */
 class Open311Controller extends Controller
 {
@@ -44,7 +47,10 @@ class Open311Controller extends Controller
 
     public function requests(Request $request, Checklist $checklist): JsonResponse
     {
-        $query = $this->published()->with('audit')->orderBy('created_at')->limit(self::MAX_RESULTS);
+        $size = min(self::MAX_RESULTS, max(1, (int) $request->query('page_size', self::MAX_RESULTS)));
+        $page = max(1, (int) $request->query('page', 1));
+        $query = $this->published()->with('audit')->orderByDesc('created_at')->orderByDesc('id')
+            ->offset(($page - 1) * $size)->limit($size);
 
         if ($request->filled('service_request_id')) {
             $query->whereIn('id', array_map('trim', explode(',', (string) $request->query('service_request_id'))));
@@ -98,13 +104,15 @@ class Open311Controller extends Controller
             'status_notes' => null,
             'service_name' => $name,
             'service_code' => $point->category,
-            'description' => "$name, gravidade {$point->severity} de 3 ($walk em {$audit->area_name}).",
+            'description' => "$name, gravidade {$point->severity} de 3"
+                .($point->reference !== null ? ", {$point->reference}" : '')
+                ." ($walk em {$audit->area_name}). Relatório: ".route('audits.report', $audit),
             'agency_responsible' => $agency,
             'service_notice' => null,
             'requested_datetime' => $audit->walked_at->toIso8601String(),
             'updated_datetime' => $audit->published_at->toIso8601String(),
             'expected_datetime' => null,
-            'address' => $audit->area_name,
+            'address' => $point->reference !== null ? "{$point->reference}, {$audit->area_name}" : $audit->area_name,
             'address_id' => null,
             'zipcode' => null,
             'lat' => $point->hasCoordinates() ? round($point->latitude, self::DECIMALS) : null,

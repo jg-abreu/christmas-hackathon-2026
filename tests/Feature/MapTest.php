@@ -12,12 +12,12 @@ class MapTest extends TestCase
 
     public function test_report_has_a_map_of_the_gps_points_only(): void
     {
-        [$audit] = Audit::start(AuditModelTest::attributes());
+        [$audit, $key] = Audit::start(AuditModelTest::attributes());
         $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'latitude' => -22.9068, 'longitude' => -43.1729]);
         $audit->addPoint(['category' => 'help', 'severity' => 1, 'reference' => 'sem comércio']);
         $audit->finish();
 
-        $html = $this->get(route('audits.report', $audit))->assertOk()
+        $html = $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertOk()
             ->assertSee('vendor/leaflet/leaflet.js')
             ->assertSee('Mapa com 1 marcação por GPS', false)
             ->getContent();
@@ -25,6 +25,20 @@ class MapTest extends TestCase
         preg_match("/data-points='([^']*)'/", $html, $m);
         $points = json_decode(html_entity_decode($m[1]), true);
         $this->assertSame([['number' => 1, 'lat' => -22.9068, 'lon' => -43.1729, 'severity' => 3, 'label' => 'Iluminação e visibilidade']], $points);
+    }
+
+    public function test_visitors_see_points_rounded_to_about_100_meters(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'latitude' => -22.9068, 'longitude' => -43.1729, 'reference' => 'nº 10']);
+        $audit->finish();
+
+        $html = $this->get(route('audits.report', $audit))->assertOk()
+            ->assertDontSee('-22.9068')->assertDontSee('-22.90680')
+            ->assertSee('coordenadas aproximadas -22.907, -43.173')
+            ->getContent();
+        preg_match("/data-points='([^']*)'/", $html, $m);
+        $this->assertSame(-22.907, json_decode(html_entity_decode($m[1]), true)[0]['lat']);
     }
 
     public function test_no_map_without_gps_points(): void

@@ -26,6 +26,7 @@ Route::prefix('/audits/{audit}')->whereUuid('audit')->group(function () {
     Route::get('/finish', [AuditController::class, 'confirmFinish'])->name('audits.finish.confirm');
     Route::post('/finish', [AuditController::class, 'finish'])->middleware('throttle:writes')->name('audits.finish');
     Route::post('/publish', [AuditController::class, 'publish'])->middleware('throttle:writes')->name('audits.publish');
+    Route::post('/unpublish', [AuditController::class, 'unpublish'])->middleware('throttle:writes')->name('audits.unpublish');
     Route::get('/report', [ReportController::class, 'show'])->name('audits.report');
 });
 

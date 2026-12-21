@@ -20,6 +20,12 @@
         @case('transport')
             <rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 17v3M16 17v3"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>
             @break
+        @case('sidewalk')
+            <path d="M3 20h18M6 20l2-8h8l2 8M10 12V8M14 12V8"/><circle cx="12" cy="5" r="1.6"/>
+            @break
+        @case('harassment')
+            <path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M12 8v5M12 16v.5"/>
+            @break
         @default
             <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>
     @endswitch

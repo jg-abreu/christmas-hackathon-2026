@@ -26,7 +26,7 @@ final class CityRequest
     }
 
     /** @return list<self> one per body that has problems, in checklist order */
-    public static function of(Audit $audit, Checklist $checklist): array
+    public static function of(Audit $audit, Checklist $checklist, bool $precise = true): array
     {
         $requests = [];
         foreach ($checklist->bodies() as $bodyId => $body) {
@@ -34,14 +34,14 @@ final class CityRequest
                 ->filter(fn (Point $p) => $checklist->has($p->category) && $checklist->bodyIdOf($p->category) === $bodyId)
                 ->values();
             if ($points->isNotEmpty()) {
-                $requests[] = new self($bodyId, $body, $points, self::text($audit, $body, $points, $checklist));
+                $requests[] = new self($bodyId, $body, $points, self::text($audit, $body, $points, $checklist, $precise));
             }
         }
 
         return $requests;
     }
 
-    private static function text(Audit $audit, array $body, Collection $points, Checklist $checklist): string
+    private static function text(Audit $audit, array $body, Collection $points, Checklist $checklist, bool $precise): string
     {
         $count = $points->count();
         $out = "Para: {$body['name']}\n";
@@ -55,7 +55,7 @@ final class CityRequest
         foreach ($points->values() as $i => $point) {
             $out .= ($i + 1).'. '.$checklist->category($point->category)['name']
                 ." (gravidade {$point->severity} de 3, ".self::SEVERITY[$point->severity].'): '
-                .self::place($point).'.';
+                .self::place($point, $precise).'.';
             if ($point->note !== null) {
                 $note = trim($point->note);
                 $out .= ' '.$note.(str_ends_with($note, '.') ? '' : '.');
@@ -76,14 +76,16 @@ final class CityRequest
         return $audit->participants === 1 ? 'uma pessoa' : "um grupo de {$audit->participants} pessoas";
     }
 
-    private static function place(Point $point): string
+    private static function place(Point $point, bool $precise = true): string
     {
         $parts = [];
         if ($point->reference !== null) {
             $parts[] = $point->reference;
         }
         if ($point->hasCoordinates()) {
-            $parts[] = sprintf('coordenadas %.5f, %.5f', $point->latitude, $point->longitude);
+            $parts[] = $precise
+                ? sprintf('coordenadas %.5f, %.5f', $point->latitude, $point->longitude)
+                : sprintf('coordenadas aproximadas %.3f, %.3f', $point->latitude, $point->longitude);
         }
 
         return implode(', ', $parts);

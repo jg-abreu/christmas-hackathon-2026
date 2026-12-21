@@ -40,17 +40,17 @@ final class Demo
             $first = self::audit('2026-11-12 20:30', 4, null, [
                 ['lighting', 3, 'Poste apagado em frente ao nº 10 (fictício)'],
                 ['lighting', 2, 'Trecho escuro entre os nº 30 e 50 (fictícios)'],
-                ['lighting', 2, 'Muro alto sem janelas no nº 40 (fictício)'],
+                ['maintenance', 2, 'Muro alto sem janelas no nº 40 (fictício)'],
                 ['help', 2, 'Nenhum comércio aberto depois das 20h'],
                 ['transport', 2, 'Ponto de ônibus sem cobertura nem luz'],
                 ['maintenance', 1, 'Calçada quebrada no nº 60 (fictício)'],
-            ], ['lighting' => 3, 'people' => 3, 'help' => 2, 'signs' => 1, 'transport' => 3, 'maintenance' => 2]);
+            ], ['lighting' => 3, 'people' => 3, 'help' => 2, 'signs' => 1, 'transport' => 3, 'sidewalk' => 2, 'harassment' => 2, 'maintenance' => 2]);
 
             return self::audit('2026-12-17 20:30', 3, $first, [
                 ['lighting', 1, 'Trecho escuro entre os nº 30 e 50 (fictícios)'],
-                ['lighting', 2, 'Muro alto sem janelas no nº 40 (fictício)'],
+                ['maintenance', 2, 'Muro alto sem janelas no nº 40 (fictício)'],
                 ['help', 2, 'Nenhum comércio aberto depois das 20h'],
-            ], ['lighting' => 2, 'people' => 3, 'help' => 2, 'signs' => 1, 'transport' => 1, 'maintenance' => 1]);
+            ], ['lighting' => 2, 'people' => 3, 'help' => 2, 'signs' => 1, 'transport' => 1, 'sidewalk' => 2, 'harassment' => 1, 'maintenance' => 1]);
         });
     }
 

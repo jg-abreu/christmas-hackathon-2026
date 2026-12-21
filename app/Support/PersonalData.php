@@ -14,6 +14,11 @@ final class PersonalData
         '/[\w.+-]+@[\w-]+\.[\w.]+/' => 'parece ter um e-mail',
         '/(?:\(?\d{2}\)?[\s-]?)?9?\d{4}[\s-]?\d{4}\b/' => 'parece ter um telefone',
         '/\b[A-Za-z]{3}[-\s]?\d[A-Za-z0-9]\d{2}\b/' => 'parece ter uma placa de carro',
+        '/(?<![\w.])@[A-Za-z0-9_.]{3,}/' => 'parece ter um perfil de rede social',
+        // "Dona Carla", "seu João", "Sra. Mendes": a title followed by a name.
+        '/\b(?i:dona|seu|sr|sra|srta|senhor|senhora|doutor|doutora|dr|dra|tia|tio|vizinh[oa])\.?\s+\p{Lu}\p{Ll}+/u' => 'parece ter o nome de uma pessoa',
+        // "a Carla Mendes que mora no 45".
+        '/\b\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)*\s+(?i:que\s+mora|mora\s+(?:no|na|em|ali|aqui))\b/u' => 'parece ter o nome de uma pessoa',
     ];
 
     /** Why the text was rejected (shown to the user, in Portuguese), or null. */

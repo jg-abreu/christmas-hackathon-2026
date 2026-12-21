@@ -23,7 +23,7 @@ class ChecklistTest extends TestCase
     {
         $checklist = Checklist::fromConfig(require __DIR__.'/../../config/checklist.php');
 
-        $this->assertCount(6, $checklist->categories());
+        $this->assertCount(8, $checklist->categories());
         $this->assertSame('lighting', $checklist->bodyIdOf('lighting'));
     }
 }

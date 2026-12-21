@@ -179,6 +179,10 @@ class Audit extends Model
         if (! $this->isFinished()) {
             $this->ratings = $ratings;
             $this->finished_at = now();
+            // The walk happened by the time it's finished, even if the form was filled in ahead.
+            if ($this->walked_at->isFuture()) {
+                $this->walked_at = now();
+            }
             $this->save();
         }
     }
@@ -191,6 +195,15 @@ class Audit extends Model
         }
         if (! $this->isPublished()) {
             $this->published_at = now();
+            $this->save();
+        }
+    }
+
+    /** Takes the audit out of the "already audited" hint and of Open311. Its link keeps working. */
+    public function unpublish(): void
+    {
+        if ($this->isPublished()) {
+            $this->published_at = null;
             $this->save();
         }
     }
