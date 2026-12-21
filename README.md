@@ -34,7 +34,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 - Create an audit with no account and no names: the area (with street suggestions for Rio as you type), the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
 - If the street already has a published audit, the form says so and offers to compare the new walk with it. The street name doesn't have to match exactly: "henrique costa" finds "Rua Professor Henrique Costa".
 - Mark points during the walk, one question per screen so it's quick on a phone at night: the checklist category, a severity from 1 to 3, the phone's location or a typed reference, and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
-- Before finishing, the group answers one question per checklist item, even the ones with no problems marked (for lighting: "Bem iluminado", "Escuro em alguns trechos" or "Escuro"). The report shows the answer next to each score, and a re-audit shows how it changed.
+- Before finishing, the group answers one question per checklist item, even the ones with no problems marked (for lighting: "Bem iluminado", "Escuro em alguns trechos" or "Escuro"). The answer counts in the score, so a street the group found dark can't come out as a good one, and a re-audit shows how it changed. There's also "Não sei dizer".
 - Finish the walk and get a score from 0 to 10 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
 - Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
 - Points marked by more than one audit are tagged "confirmado".
@@ -173,7 +173,7 @@ tests/                   PHPUnit tests
 ## Limitations and next steps
 
 - The app doesn't send the requests to the city. The group copies each text into the city's channel (1746 in Rio). Doing it automatically needs an agreement with the city.
-- The score is my own rule (each problem takes 1, 2 or 3.5 points off its criterion, out of 10). It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
+- The score is my own rule (each problem takes 1, 2 or 3.5 points off its criterion, out of 10, and the group's answer at the end can cap it). It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
 - A re-audit can't tell whether a problem was fixed, only whether the group marked it again.
 - The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
 - No real audit has been run with the app yet. Everything shown is test or fictitious data.
