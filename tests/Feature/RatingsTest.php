@@ -77,7 +77,7 @@ class RatingsTest extends TestCase
         $this->get(route('audits.report', $audit))->assertOk()
             ->assertSeeInOrder(['Iluminação e visibilidade', 'O grupo achou:', 'Escuro'])
             ->assertSee('Movimentado')
-            ->assertSee('também conta');
+            ->assertSee('Crítico');
     }
 
     public function test_dont_know_is_an_answer(): void

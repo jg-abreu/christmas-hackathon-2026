@@ -122,8 +122,6 @@ input[type=text], input[type=number], input[type=datetime-local], textarea {
 .scores { width: 100%; border-collapse: collapse; }
 .scores th, .scores td { text-align: left; padding: .4rem .25rem; border-bottom: 1px solid var(--border); }
 .scores td:last-child { white-space: nowrap; }
-.bar { display: inline-block; width: 5rem; height: .5rem; background: var(--border); border-radius: 1rem; vertical-align: middle; margin-right: .4rem; }
-.bar span { display: block; height: 100%; background: var(--accent); border-radius: 1rem; }
 .request textarea { font: .9rem/1.45 ui-monospace, monospace; }
 .request .button { margin-top: .5rem; }
 .print-only { display: none; }
@@ -429,31 +427,30 @@ fieldset { min-width: 0; }
 .report-head .meta-row { margin-top: .9rem; }
 .report-section { margin-top: 2.5rem; }
 .report-section > h2, .comparison h2 { font-size: 1.5rem; letter-spacing: -.01em; }
-.score-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1.5rem; text-align: left; margin-top: 2rem; padding: 1.5rem; border-radius: 1.25rem; }
-.score-hero h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
-.score-hero p { margin: 0 0 .25rem; }
-.gauge { position: relative; width: 8.5rem; height: 8.5rem; }
-.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.gauge circle { fill: none; stroke-width: 10; }
-.gauge-track { stroke: var(--border); }
-.gauge-fill { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: calc(var(--score) * 3.267) 999; }
-.gauge .big { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 2.6rem; font-weight: 800; color: var(--text); letter-spacing: -.03em; }
-@media (max-width: 30rem) { .score-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 .criteria-grid { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 .criterion {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name score" "bar bar bar" "problems problems problems" "felt felt felt";
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name status" "problems problems problems" "felt felt felt";
     min-width: 0;
     align-items: center; gap: .5rem .7rem; background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem;
 }
 .criterion-icon { grid-area: icon; color: var(--accent); display: grid; }
 .criterion-name { grid-area: name; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.criterion-score { grid-area: score; font-size: 1.35rem; white-space: nowrap; }
+.criterion-status { grid-area: status; white-space: nowrap; }
 .criterion .felt { grid-area: felt; flex-wrap: wrap; }
-.criterion .bar { grid-area: bar; width: 100%; height: .45rem; margin: 0; }
 .criterion-problems { grid-area: problems; color: var(--muted); font-size: .88rem; }
-.criterion.is-mid .bar span { background: var(--accent); }
-.criterion.is-low .bar span { background: var(--danger); }
-.criterion.is-low .criterion-score { color: var(--danger); }
+.status { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; border: 1px solid var(--muted); color: var(--muted); font-size: .88rem; font-weight: 700; white-space: nowrap; }
+.status.is-attention { border-color: var(--accent); color: var(--accent); }
+.status.is-critical { border-color: var(--danger); color: var(--danger); }
+.status.is-unknown { border-style: dashed; font-weight: 500; }
+.criterion.is-critical { border-color: var(--danger); }
+.status-hero { margin-top: 2rem; padding: 1.5rem; border-radius: 1.25rem; }
+.status-hero h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.status-counts { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.status-count { display: flex; align-items: baseline; gap: .4rem; padding: .5rem .9rem; border-radius: .9rem; border: 1px solid var(--border); }
+.status-count strong { font-size: 1.6rem; line-height: 1; }
+.status-count.is-attention strong { color: var(--accent); }
+.status-count.is-critical strong { color: var(--danger); }
+.status-count.is-good strong, .status-count.is-unknown strong { color: var(--muted); }
 .comparison { margin-top: 2rem; border-radius: 1.25rem; padding: 1.5rem; }
 .comparison .scores th, .comparison .scores td { padding: .6rem .4rem; }
 .request { border-radius: 1.1rem; padding: 1.25rem; margin-bottom: 1rem; }
@@ -468,20 +465,15 @@ fieldset { min-width: 0; }
     .report-page .page-head > * { animation: rise .7s var(--ease-out) both; }
     .report-page .page-head > :nth-child(3) { animation-delay: .08s; }
     .report-page .page-head > :nth-child(4) { animation-delay: .16s; }
-    .score-hero { animation: rise .8s var(--ease-out) .15s both; }
-    .gauge-fill { animation: gauge 1.4s var(--ease-out) .4s both; }
-    .criterion .bar span { animation: grow 1s var(--ease-out) .5s both; transform-origin: left; }
+    .status-hero { animation: rise .8s var(--ease-out) .15s both; }
 }
-@keyframes gauge { from { stroke-dasharray: 0 999; } }
-@keyframes grow { from { transform: scaleX(0); } }
 @media print {
-    .score-hero, .criterion, .request { border: 1px solid #bbb; box-shadow: none; }
-    .gauge-track { stroke: #ddd; }
-    .gauge-fill { stroke: #000; }
-    .gauge .big { color: #000; }
+    .status-hero, .criterion, .request { border: 1px solid #bbb; box-shadow: none; }
+    .status, .status-count strong { color: #000 !important; border-color: #000 !important; }
+    .status.is-critical { border-width: 2px; }
     .request-number { background: none; border: 1px solid #000; color: #000; }
     .criteria-grid { grid-template-columns: repeat(2, 1fr); }
-    .criterion, .point-cards > li, .request-head, .score-hero, .felt-list li, .scores tr { break-inside: avoid; }
+    .criterion, .point-cards > li, .request-head, .status-hero, .felt-list li, .scores tr { break-inside: avoid; }
     .comparison.card, .request.card { break-inside: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .site-footer { break-before: avoid; }

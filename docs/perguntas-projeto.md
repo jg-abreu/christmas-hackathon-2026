@@ -18,7 +18,7 @@ There's already a good method for finding these problems. The women's safety aud
 
 **What changes for them.** Today a group that does a safety walk ends with notes on paper. With the app, the same walk ends with:
 
-- a score per criterion and for the area, which makes "this street is bad" concrete;
+- a status for each item (good, needs attention, critical), which makes "this street is bad" concrete;
 - one request text per responsible body, ready to paste into the city's channel (in Rio, the 1746 service, which already has specific requests such as repairing a broken streetlight, B6);
 - points tagged "confirmado" when another audit found the same problem, which makes a request harder to dismiss;
 - a re-audit that shows, criterion by criterion, whether things got better.
@@ -34,7 +34,7 @@ All of it without accounts, names or photos. Audits are private until the group 
 
 **How to check the impact.** These are the numbers a group would follow after the event, and the app produces most of them:
 
-- the score of the same area before and after a re-audit (shown in the report);
+- the status of each item and the number of marks in the same area before and after a re-audit (shown in the report);
 - how many problems from the first audit were marked again and how many weren't found;
 - how many requests were generated and, when the group reports back, how many got an answer from the city.
 
@@ -46,7 +46,7 @@ I'm not claiming anyone has used it for real yet. During the hackathon I only te
 
 1. **Create an audit.** Area, date and time, number of people, and whether it's a group walk or your own route. No account and no names. The app gives the group a secret edit link. If someone already published an audit of that street, the form offers to compare the new walk with it, so a group that lost the old link doesn't start from zero.
 2. **Walk and mark points.** The form asks one thing per screen (what, how bad, where, a note), because it's used on a phone, at night, while walking. Each point has the phone's location or a typed reference ("em frente ao nº 120"), one of six checklist categories (lighting and visibility, people around, getting help, signs, transport, maintenance), a severity from 1 ("incomoda") to 3 ("evito passar") and a short note. I wrote the checklist questions myself from the audit criteria in B3.
-3. **Finish.** Before closing the audit, the group answers one question for each of the eight items, with three answers worded for that item (for people around: "Movimentado", "Pouca gente" or "Vazio"), or "Não sei dizer". Without it, an item nobody marked would look perfect, when it might just be empty and scary. Each criterion starts at 10 and loses 1, 2 or 3.5 points per problem, depending on severity. The group's answer limits it: the middle answer keeps it at 7 at most, the worst at 4, and so does a place marked "Evito passar". The overall score is the average, and stays at 6 at most when the walk had a place people avoid or a worst answer. The report can be printed and shows a map of the points.
+3. **Finish.** Before closing the audit, the group answers one question for each of the eight items, with three answers worded for that item (for people around: "Movimentado", "Pouca gente" or "Vazio"), or "Não sei dizer". Without it, an item nobody marked would look perfect, when it might just be empty and scary. Each item then gets a status. "Crítico" when the group gave the worst answer or someone marked a place "Evito passar"; "Atenção" for the middle answer or any other mark; "Bom" for the good answer with nothing marked; "Não avaliado" for "Não sei dizer" with nothing marked. There's no overall grade: problems of different kinds don't cancel each other out. The report can be printed and shows a map of the points.
 4. **Requests.** The report groups the points by the city body responsible and writes one request for each.
 5. **Re-audit.** "Refazer esta auditoria" starts a new walk of the same area. The new report compares the two: a point counts as seen again when it's in the same category within 30 m, or has the same reference.
 
@@ -59,7 +59,7 @@ I'm not claiming anyone has used it for real yet. During the hackathon I only te
 **What works and what doesn't yet.** The whole path above works and is covered by tests. The limits I know about:
 
 - the app doesn't send requests to the city by itself;
-- the score is my own rule and hasn't been validated with real groups;
+- the status rule is my own and hasn't been validated with real groups;
 - a re-audit can't say a problem was fixed, only that it wasn't marked again;
 - the city bodies in the checklist are Rio's;
 - location needs HTTPS.

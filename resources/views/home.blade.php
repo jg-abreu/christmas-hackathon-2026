@@ -12,7 +12,7 @@
                     <span class="line accent">Transforme o medo em solução.</span>
                 </h1>
                 <p class="lead">Uma auditoria é uma fiscalização a pé: você caminha pela rua e anota o que dá medo.
-                    Faça em grupo ou no trajeto que você já faz e marque no celular cada lugar que preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo dá uma nota para a área
+                    Faça em grupo ou no trajeto que você já faz e marque no celular cada lugar que preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo mostra o que está crítico
                     e escreve os pedidos para a prefeitura.</p>
                 <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
                     <strong data-resume-area></strong>. <a href="{{ route('home') }}">Continuar a auditoria <span aria-hidden="true">→</span></a></p>
@@ -46,8 +46,8 @@
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
-                    <h3>Receba a nota e os pedidos</h3>
-                    <p>Ao concluir, você recebe uma nota de 0 a 10 para a área e para cada item, e um pedido para
+                    <h3>Veja o resultado e os pedidos</h3>
+                    <p>Ao concluir, cada item aparece como bom, em atenção ou crítico, e você recebe um pedido para
                         cada setor da prefeitura que pode resolver, pronto para colar no 1746, a central de atendimento da prefeitura do Rio.</p>
                 </li>
                 <li class="step reveal">

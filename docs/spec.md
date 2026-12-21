@@ -17,7 +17,7 @@ There's already a method for finding these problems: the women's safety audit. M
 
 1. Create an audit: area, date and time, number of people. No names, no accounts.
 2. Walk and mark points: the phone's location (or a typed reference), a checklist category, severity from 1 to 3, and a short note.
-3. Finish: the app gives a score for each checklist item and an overall score from 0 to 10, and shows a report you can print.
+3. Finish: the app shows the status of each checklist item ("Bom", "Atenção", "Crítico" or "Não avaliado") and a report you can print. (Changed on 2026-12-21: there used to be a score from 0 to 10; see docs/decisions.md.)
 4. Generate the request: one ready-to-send text per responsible service (lighting goes to the lighting service, and so on). The group sends it through the city's own channel.
 5. Re-audit: a new audit of the same area links to the first one, and the report shows before and after for each item.
 
@@ -50,7 +50,7 @@ Update 12/20: the deploy now runs by itself after CI passes on main, instead of 
 
 ## 8. How to know it helps
 
-- The before and after score of the same area, after a re-audit.
+- The before and after status of each item in the same area, after a re-audit.
 - How many requests were generated and, when a group reports back, how many got an answer.
 
 These are what a group would track after the event. I'm not claiming anyone used it for real during the hackathon.

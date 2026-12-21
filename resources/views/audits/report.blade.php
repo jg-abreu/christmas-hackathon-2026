@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@use('App\Reports\Score')
+@use('App\Reports\Assessment')
 @section('title', 'Relatório · '.$audit->area_name)
 @section('main-class', 'report report-page')
-@section('description', 'Relatório da caminhada noturna em '.$audit->area_name.': nota '.\App\Reports\Score::format($score->overall).' de 10 e os pedidos à prefeitura.')
+@section('description', 'Relatório da caminhada noturna em '.$audit->area_name.': o que o grupo encontrou em cada item e os pedidos à prefeitura.')
 @section('content')
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
@@ -37,21 +37,17 @@
         </p>
     </header>
 
-    <section class="card overall score-hero" aria-labelledby="overall-title">
-        <div class="gauge" style="--score: {{ $score->overall * 10 }}">
-            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-                <circle class="gauge-track" cx="60" cy="60" r="52"/>
-                <circle class="gauge-fill" cx="60" cy="60" r="52"/>
-            </svg>
-            <p class="big"><span class="sr-only">Nota geral: </span>{{ Score::format($score->overall) }}<span class="sr-only"> de 10</span></p>
-        </div>
-        <div class="score-text">
-            <h2 id="overall-title">Nota geral</h2>
-            <p class="verdict"><strong>{{ $score->verdict() }}</strong></p>
-            @if ($worst = $score->worst())
-                <p class="muted">Pior critério: {{ $worst['name'] }}, {{ Score::format($worst['score']) }} de 10.</p>
-            @endif
-        </div>
+    <section class="card overall status-hero" aria-labelledby="overall-title">
+        <h2 id="overall-title">Resumo</h2>
+        <p class="verdict"><strong>{{ $assessment->verdict() }}</strong></p>
+        <ul class="status-counts">
+            @foreach ([Assessment::CRITICAL, Assessment::ATTENTION, Assessment::GOOD, Assessment::UNKNOWN] as $status)
+                @if ($status !== Assessment::UNKNOWN || $assessment->count($status) > 0)
+                    @php($n = $assessment->count($status))
+                    <li class="status-count is-{{ $status }}"><strong>{{ $n }}</strong> <span>{{ Assessment::countLabel($status, $n) }}</span></li>
+                @endif
+            @endforeach
+        </ul>
     </section>
 
     @if ($comparison)
@@ -65,24 +61,27 @@
                     pessoas ({{ $audit->participants }}, antes {{ $comparison->previous->participants }}). Com menos gente, é normal marcar menos,
                     então compare também o que o grupo achou.</p>
             @endif
-            @php($cap = \App\Reports\Score::SERIOUS_CAP / 10)
-            @if ($comparison->before->overall >= $cap && $comparison->after->overall >= $cap && $comparison->before->overall <= $cap + 0.0001 && $comparison->after->overall <= $cap + 0.0001)
-                <p class="muted">A nota geral ficou no limite de 6 nas duas caminhadas, porque nas duas houve um lugar "Evito passar"
-                    ou uma pior resposta. Veja na tabela o que mudou em cada critério.</p>
-            @endif
-            <p class="change">Nota geral: <strong>{{ Score::format($comparison->before->overall) }}</strong> →
-                <strong>{{ Score::format($comparison->after->overall) }}</strong>
-                <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ Score::format($comparison->overallChange()) }})</span></p>
+            @php($marksBefore = $comparison->previous->points->count())
+            @php($marksNow = $audit->points->count())
+            <p class="change">Marcações: <strong>{{ $marksBefore }}</strong> → <strong>{{ $marksNow }}</strong>.
+                @if ($comparison->improved() || $comparison->worsened())
+                    {{ $comparison->improved() }} {{ $comparison->improved() === 1 ? 'item melhorou' : 'itens melhoraram' }},
+                    {{ $comparison->worsened() }} {{ $comparison->worsened() === 1 ? 'piorou' : 'pioraram' }}.
+                @else
+                    Nenhum item mudou de situação.
+                @endif
+            </p>
             <div class="table-scroll"><table class="scores">
                 @php($feltBoth = $comparison->previous->ratings && $audit->ratings)
-                <thead><tr><th scope="col">Critério</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Mudança</th></tr></thead>
+                <thead><tr><th scope="col">Item</th><th scope="col">Antes</th><th scope="col">Agora</th><th scope="col">Marcações</th></tr></thead>
                 <tbody>
                 @foreach ($comparison->criteria as $c)
                     <tr>
                         <th scope="row">{{ $c['name'] }}</th>
-                        <td>{{ Score::format($c['before']) }}</td>
-                        <td>{{ Score::format($c['after']) }}</td>
-                        <td class="delta {{ $c['change'] > 0 ? 'up' : ($c['change'] < 0 ? 'down' : '') }}">{{ $c['change'] > 0 ? '+' : '' }}{{ Score::format($c['change']) }}</td>
+                        <td><span class="status is-{{ $c['before'] }}">{{ Assessment::label($c['before']) }}</span></td>
+                        <td><span class="status is-{{ $c['after'] }}">{{ Assessment::label($c['after']) }}</span>
+                            @if ($c['change'] !== 0)<span class="delta {{ $c['change'] > 0 ? 'up' : 'down' }}">{{ $c['change'] > 0 ? 'melhorou' : 'piorou' }}</span>@endif</td>
+                        <td>{{ $c['problemsBefore'] }} → {{ $c['problemsAfter'] }}</td>
                     </tr>
                 @endforeach
                 </tbody>
@@ -117,28 +116,25 @@
     @endif
 
     <section class="report-section">
-        <h2>Nota por critério</h2>
+        <h2>Situação de cada item</h2>
         <ul class="criteria-grid">
-            @foreach ($score->criteria as $c)
-                <li class="criterion {{ $c['score'] < 5 ? 'is-low' : ($c['score'] < 8 ? 'is-mid' : '') }}">
+            @foreach ($assessment->criteria as $c)
+                <li class="criterion is-{{ $c['status'] }}">
                     <span class="criterion-icon">@include('partials.category-icon', ['key' => $c['id']])</span>
                     <span class="criterion-name">{{ $c['name'] }}</span>
-                    <span class="criterion-score"><strong>{{ Score::format($c['score']) }}</strong><span class="sr-only"> de 10</span></span>
-                    <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] * 10 }}%"></span></span>
+                    <span class="criterion-status"><span class="status is-{{ $c['status'] }}">{{ Assessment::label($c['status']) }}</span></span>
                     <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhuma marcação' : $c['problems'].' '.($c['problems'] === 1 ? 'marcação' : 'marcações') }}</span>
                     @if ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
                         <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Achei' : 'O grupo achou' }}: <strong>{{ $felt }}</strong></span>
                     @elseif ($audit->answeredDontKnow($c['id']))
-                        <span class="felt"><span class="dot dot-0" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Não soube dizer' : 'O grupo não soube dizer' }}. A nota vem só das marcações.</span>
+                        <span class="felt"><span class="dot dot-0" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Não soube dizer' : 'O grupo não soube dizer' }}.</span>
                     @endif
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Cada marcação tira 1, 2 ou 3,5 pontos do critério, pela gravidade. Um lugar marcado "Evito passar"
-            deixa o critério em no máximo 4.
-            @if ($audit->ratings) "O grupo achou" é a resposta ao concluir e também conta: a resposta do meio deixa o
-                critério em no máximo 7, e a pior, em no máximo 4. @endif
-            Com algum lugar "Evito passar" ou alguma pior resposta, a nota geral fica em no máximo 6.</p>
+        <p class="muted">Crítico: {{ $audit->isRoute() ? 'você achou' : 'o grupo achou' }} o item ruim ou alguém marcou "Evito passar".
+            Atenção: a resposta do meio ou alguma outra marcação. Bom: resposta boa e nada marcado.
+            Não avaliado: "Não sei dizer" e nada marcado.</p>
     </section>
 
     @if (count($requests) > 0)

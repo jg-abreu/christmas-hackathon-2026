@@ -12,7 +12,7 @@
 
 Lots of women change their routine because they're afraid of the street at night: in a 2026 survey, 83% said they avoid going out at night and 69% change their usual routes ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Part of that fear comes from things the city can fix, like a dark stretch of street, a bus stop with nobody around or a wall nobody can see behind.
 
-Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a score per criterion, a report, and one ready-to-send request for each city body that can fix them. The next month, the group walks the same area again and the report shows before and after.
+Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a status per checklist item (good, needs attention, critical), a report, and one ready-to-send request for each city body that can fix them. The next month, the group walks the same area again and the report shows before and after.
 
 What I delivered: the whole path, from creating an audit to the re-audit comparison, plus anti-abuse protection, an Open311 GeoReport v2 feed for city systems, a map, a fictitious example for reviewers, daily backups and an SSH deploy to HostGator.
 
@@ -34,8 +34,8 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 - Create an audit with no account and no names: the area (with street suggestions for Rio as you type), the date and time, and whether it's a group walk ("em grupo") or someone's own route ("no meu trajeto", with a warning not to stop or take detours).
 - If the street already has a published audit, the form says so and offers to compare the new walk with it. The street name doesn't have to match exactly: "henrique costa" finds "Rua Professor Henrique Costa".
 - Mark points during the walk, one question per screen so it's quick on a phone at night: the checklist category, a severity from 1 to 3, the phone's location or a typed reference, and a short note. Notes that look like a CPF, phone number, e-mail or car plate are rejected.
-- Before finishing, the group answers one question per checklist item, even the ones with no problems marked (for lighting: "Bem iluminado", "Escuro em alguns trechos" or "Escuro"). The answer counts in the score, so a street the group found dark can't come out as a good one, and a re-audit shows how it changed. There's also "Não sei dizer".
-- Finish the walk and get a score from 0 to 10 for each criterion and for the area, a printable report, and one request per city body (Rio's 1746 services by default).
+- Before finishing, the group answers one question per checklist item, even the ones with no problems marked (for lighting: "Bem iluminado", "Escuro em alguns trechos" or "Escuro"). The answer counts in the item's status, so a street the group found dark shows up as critical even with nothing marked, and a re-audit shows how it changed. There's also "Não sei dizer".
+- Finish the walk and see each item as "Bom", "Atenção" or "Crítico" (or "Não avaliado"), a printable report, and one request per city body (Rio's 1746 services by default).
 - Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
 - Points marked by more than one audit are tagged "confirmado".
 - A map of the GPS points in the report (Leaflet and OpenStreetMap).
@@ -48,7 +48,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 
 | Home | New audit | Marking points | Report |
 | --- | --- | --- | --- |
-| ![Home page](docs/images/01-home.png) | ![New audit form with street suggestions](docs/images/02-new-audit.png) | ![An audit in progress, one question per screen](docs/images/03-marking-points.png) | ![Report with the score, the score per criterion and the requests](docs/images/04-report.png) |
+| ![Home page](docs/images/01-home.png) | ![New audit form with street suggestions](docs/images/02-new-audit.png) | ![An audit in progress, one question per screen](docs/images/03-marking-points.png) | ![Report with the status of each item and the requests](docs/images/04-report.png) |
 
 All the screenshots use made-up data. More in [docs/images](docs/images).
 
@@ -100,7 +100,7 @@ php artisan test
 
 ## Suggested path for reviewers
 
-1. Open the site and tap **"Ver um exemplo (dados fictícios)"**. That's a made-up street with a first audit and a re-audit a month later. The banner at the top says it's fictitious. Scroll the report: the score per criterion, before and after, the requests to each city body, and which problems showed up again.
+1. Open the site and tap **"Ver um exemplo (dados fictícios)"**. That's a made-up street with a first audit and a re-audit a month later. The banner at the top says it's fictitious. Scroll the report: the status of each item, before and after, the requests to each city body, and which problems showed up again.
 2. Go back home and tap **"Nova auditoria"**. Choose "no meu trajeto", fill in a made-up area and save. Keep the edit link the app shows.
 3. Add three or four points. If your browser won't share location, type a reference like "em frente ao nº 100". Try a note with a phone number: the app refuses it and says why.
 4. Finish the audit and open the report and the request texts. Tap "Publicar auditoria" to make it public.
@@ -173,7 +173,7 @@ tests/                   PHPUnit tests
 ## Limitations and next steps
 
 - The app doesn't send the requests to the city. The group copies each text into the city's channel (1746 in Rio). Doing it automatically needs an agreement with the city.
-- The score is my own rule (each problem takes 1, 2 or 3.5 points off its criterion, out of 10, and the group's answer at the end can cap it). It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
+- The status of each item is my own rule ("Crítico" when the group gave the worst answer or someone marked "Evito passar", "Atenção" for the middle answer or any other mark). There's no overall grade on purpose: a dark street and a broken sidewalk don't cancel each other out, and a number like 6,8 looks more precise than a few people's impressions on one night. It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
 - A re-audit can't tell whether a problem was fixed, only whether the group marked it again.
 - The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.
 - No real audit has been run with the app yet. Everything shown is test or fictitious data.

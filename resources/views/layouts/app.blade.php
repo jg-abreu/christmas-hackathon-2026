@@ -6,11 +6,11 @@
     <meta name="referrer" content="no-referrer">
     <script>document.documentElement.classList.add('js')</script>
     <title>@yield('title') · Auditoria Noturna</title>
-    <meta name="description" content="@yield('description', 'Caminhe pela rua à noite, marque o que dá medo e receba uma nota e os pedidos prontos para a prefeitura.')">
+    <meta name="description" content="@yield('description', 'Caminhe pela rua à noite, marque o que dá medo e receba os pedidos prontos para a prefeitura.')">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Auditoria Noturna">
     <meta property="og:title" content="@yield('title') · Auditoria Noturna">
-    <meta property="og:description" content="@yield('description', 'Caminhe pela rua à noite, marque o que dá medo e receba uma nota e os pedidos prontos para a prefeitura.')">
+    <meta property="og:description" content="@yield('description', 'Caminhe pela rua à noite, marque o que dá medo e receba os pedidos prontos para a prefeitura.')">
     <meta property="og:image" content="{{ asset('icon-512.png') }}">
     <meta property="og:locale" content="pt_BR">
     <meta name="twitter:card" content="summary">

@@ -6,7 +6,7 @@ use App\Models\Audit;
 use App\Reports\CityRequest;
 use App\Reports\Comparison;
 use App\Reports\Confirmation;
-use App\Reports\Score;
+use App\Reports\Assessment;
 use App\Support\Checklist;
 use App\Support\Demo;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +29,7 @@ class ReportController extends Controller
 
         return view('audits.report', [
             'audit' => $audit,
-            'score' => Score::of($audit, $checklist),
+            'assessment' => Assessment::of($audit, $checklist),
             'requests' => CityRequest::of($audit, $checklist, $precise),
             'precise' => $precise,
             'checklist' => $checklist,
