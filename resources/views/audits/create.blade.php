@@ -73,6 +73,15 @@
             @error('number_from')<small class="error">{{ $message }}</small>@enderror
             @error('number_to')<small class="error">{{ $message }}</small>@enderror
         </fieldset>
+        <label>Bairro
+            <input type="text" name="neighborhood" id="neighborhood" maxlength="80" required list="neighborhood-list" autocomplete="off"
+                   value="{{ old('neighborhood', $previous?->neighborhood) }}" placeholder="Tijuca">
+            <small class="hint">É por bairro que as auditorias aparecem no painel e no relatório da semana.</small>
+            @error('neighborhood')<small class="error">{{ $message }}</small>@enderror
+        </label>
+        <datalist id="neighborhood-list">
+            @foreach ($neighborhoods as $n)<option value="{{ $n }}">@endforeach
+        </datalist>
         @unless ($previous)
             <div class="earlier-audits" data-earlier-url="{{ route('audits.earlier') }}" aria-live="polite"></div>
         @endunless

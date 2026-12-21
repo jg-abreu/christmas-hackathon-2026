@@ -74,6 +74,12 @@
     if (!street) return;
     input.value = street.label;
     input.dispatchEvent(new Event('change'));
+    // The neighborhood comes with the street, unless the person typed one already.
+    var neighborhood = document.getElementById('neighborhood');
+    if (neighborhood && street.district && (neighborhood.value === '' || neighborhood.dataset.filled === '1')) {
+      neighborhood.value = street.district;
+      neighborhood.dataset.filled = '1';
+    }
     close();
     say(street.label + ' escolhida. Pode completar com o trecho.');
     input.focus();
@@ -284,4 +290,11 @@
   });
 
   input.addEventListener('blur', close);
+})();
+
+// Once the person types a neighborhood, a street picked later doesn't overwrite it.
+(function () {
+  var neighborhood = document.getElementById('neighborhood');
+  if (!neighborhood) return;
+  neighborhood.addEventListener('input', function () { delete neighborhood.dataset.filled; });
 })();

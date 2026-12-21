@@ -17,6 +17,7 @@ class StoreAuditRequest extends FormRequest
         return [
             'walk_type' => ['required', Rule::in([Audit::GROUP, Audit::ROUTE])],
             'area_name' => ['required', 'string', 'max:120', new NoPersonalData],
+            'neighborhood' => ['required', 'string', 'max:80', new NoPersonalData],
             // A walk planned for the next two weeks, happening now, or written up within a month.
             'walked_at' => ['required', 'date',
                 'after_or_equal:'.now()->subDays(30)->startOfDay()->toDateTimeString(),
@@ -36,6 +37,12 @@ class StoreAuditRequest extends FormRequest
                 }
             }],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $value = $this->input('neighborhood');
+        $this->merge(['neighborhood' => is_string($value) ? \App\Support\Neighborhood::normalize($value) : $value]);
     }
 
     /** "Rua Bela, do nº 100 ao 300", or the area as typed when no number was given. */
@@ -83,6 +90,8 @@ class StoreAuditRequest extends FormRequest
             'walk_type.*' => 'Escolha como vai ser a caminhada.',
             'area_name.required' => 'Dê um nome à área, por exemplo "Rua Bela, da estação até a escola".',
             'area_name.max' => 'No máximo 120 caracteres.',
+            'neighborhood.required' => 'Em que bairro fica? Por exemplo "Tijuca".',
+            'neighborhood.max' => 'No máximo 80 caracteres.',
             'walked_at.required' => 'Quando é a caminhada?',
             'walked_at.date' => 'Quando é a caminhada?',
             'walked_at.after_or_equal' => 'Registre caminhadas dos últimos 30 dias.',

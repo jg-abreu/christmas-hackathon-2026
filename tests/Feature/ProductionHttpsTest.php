@@ -34,7 +34,7 @@ class ProductionHttpsTest extends TestCase
         // CSRF is only skipped in the testing environment, and this test runs as production.
         $response = $this->withoutMiddleware(PreventRequestForgery::class)->post('http://localhost/audits', [
             'walk_type' => 'group',
-            'area_name' => 'Rua de Teste (dados fictícios)',
+            'area_name' => 'Rua de Teste (dados fictícios)', 'neighborhood' => 'Tijuca',
             'walked_at' => '2026-12-18T20:00',
             'participants' => 4,
         ]);

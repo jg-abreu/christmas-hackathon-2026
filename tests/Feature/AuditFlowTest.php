@@ -14,7 +14,7 @@ class AuditFlowTest extends TestCase
     {
         $response = $this->post('/audits', [
             'walk_type' => 'group',
-            'area_name' => 'Rua de Teste (dados fictícios)',
+            'area_name' => 'Rua de Teste (dados fictícios)', 'neighborhood' => 'Tijuca',
             'walked_at' => '2026-12-18T20:00',
             'participants' => 4,
         ]);
@@ -141,7 +141,7 @@ class AuditFlowTest extends TestCase
     public function test_route_walk_counts_one_person_and_shows_the_warning(): void
     {
         $response = $this->post('/audits', [
-            'walk_type' => 'route', 'area_name' => 'Volta da faculdade (dados fictícios)',
+            'walk_type' => 'route', 'area_name' => 'Volta da faculdade (dados fictícios)', 'neighborhood' => 'Tijuca',
             'walked_at' => '2026-12-18T22:00', 'participants' => 3,
         ]);
         $audit = Audit::sole();
@@ -230,7 +230,7 @@ class AuditFlowTest extends TestCase
     {
         $this->post('/audits', [
             'walk_type' => 'route',
-            'area_name' => 'Meu trajeto (dados fictícios)',
+            'area_name' => 'Meu trajeto (dados fictícios)', 'neighborhood' => 'Tijuca',
             'walked_at' => '2026-12-18T20:00',
         ])->assertRedirect();
 
@@ -241,7 +241,7 @@ class AuditFlowTest extends TestCase
     {
         $this->post('/audits', [
             'walk_type' => 'group',
-            'area_name' => 'Rua de Teste (dados fictícios)',
+            'area_name' => 'Rua de Teste (dados fictícios)', 'neighborhood' => 'Tijuca',
             'walked_at' => '2026-12-18T20:00',
         ])->assertSessionHasErrors(['participants' => 'Quantas pessoas vão caminhar?']);
 

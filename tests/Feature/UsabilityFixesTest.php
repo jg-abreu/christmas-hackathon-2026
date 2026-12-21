@@ -186,7 +186,7 @@ class UsabilityFixesTest extends TestCase
 
     public function test_the_street_numbers_go_into_the_area_name(): void
     {
-        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
+        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'neighborhood' => 'Tijuca', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
 
         $this->post('/audits', $base + ['number_from' => 100, 'number_to' => 300])->assertRedirect();
         $this->post('/audits', ['area_name' => 'Rua Flor'] + $base + ['number_from' => 50])->assertRedirect();
@@ -198,12 +198,32 @@ class UsabilityFixesTest extends TestCase
 
     public function test_a_single_house_number_is_not_a_stretch(): void
     {
-        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
+        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'neighborhood' => 'Tijuca', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
 
         $this->post('/audits', $base + ['number_from' => 120, 'number_to' => 120])
             ->assertSessionHasErrors(['number_to' => 'O número final precisa ser maior que o inicial.']);
         $this->post('/audits', ['area_name' => str_repeat('a', 110)] + $base + ['number_from' => 1, 'number_to' => 9])
             ->assertSessionHasErrors('area_name');
         $this->assertSame(0, \App\Models\Audit::count());
+    }
+
+    public function test_the_neighborhood_is_required_and_written_one_way(): void
+    {
+        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
+
+        $this->post('/audits', $base)->assertSessionHasErrors(['neighborhood' => 'Em que bairro fica? Por exemplo "Tijuca".']);
+        $this->post('/audits', $base + ['neighborhood' => '  VILA   DA penha '])->assertRedirect();
+
+        $this->assertSame('Vila da Penha', \App\Models\Audit::sole()->neighborhood);
+        $this->assertSame(\App\Support\Neighborhood::key('Vila da Penha'), \App\Support\Neighborhood::key('vila da penha'));
+        $this->assertSame('jardim-botanico', \App\Support\Neighborhood::key('Jardim Botânico'));
+    }
+
+    public function test_a_reaudit_starts_with_the_same_neighborhood(): void
+    {
+        [$first] = \App\Models\Audit::start(AuditModelTest::attributes() + ['neighborhood' => 'Tijuca']);
+        $first->finish();
+
+        $this->get('/audits/new?previous='.$first->id)->assertOk()->assertSee('value="Bairro de Teste (fictício)"', false);
     }
 }
