@@ -22,28 +22,34 @@ final class Comparison
     public const MATCH_METERS = 30;
 
     /**
-     * @param  list<array{id: string, name: string, before: float, after: float, change: float}>  $criteria
+     * @param  list<array{id: string, name: string, before: string, after: string, change: int, problemsBefore: int, problemsAfter: int}>  $criteria
      * @param  Collection<int, Point>  $notFoundAgain
      */
     public function __construct(
         public readonly Audit $previous,
-        public readonly Score $before,
-        public readonly Score $after,
+        public readonly Assessment $before,
+        public readonly Assessment $after,
         public readonly array $criteria,
         public readonly Collection $notFoundAgain,
         public readonly int $seenAgain,
     ) {
     }
 
-    public function overallChange(): float
+    /** Items that got better and items that got worse since the previous audit. */
+    public function improved(): int
     {
-        return round($this->after->overall - $this->before->overall, 1);
+        return count(array_filter($this->criteria, fn (array $c) => $c['change'] > 0));
+    }
+
+    public function worsened(): int
+    {
+        return count(array_filter($this->criteria, fn (array $c) => $c['change'] < 0));
     }
 
     public static function of(Audit $current, Audit $previous, Checklist $checklist): self
     {
-        $before = Score::of($previous, $checklist);
-        $after = Score::of($current, $checklist);
+        $before = Assessment::of($previous, $checklist);
+        $after = Assessment::of($current, $checklist);
 
         $criteria = [];
         foreach ($before->criteria as $i => $old) {
@@ -51,9 +57,14 @@ final class Comparison
             $criteria[] = [
                 'id' => $old['id'],
                 'name' => $old['name'],
-                'before' => $old['score'],
-                'after' => $new['score'],
-                'change' => round($new['score'] - $old['score'], 1),
+                'before' => $old['status'],
+                'after' => $new['status'],
+                // 1 when it got better, -1 when it got worse, 0 when it's the same or either side wasn't evaluated.
+                'change' => isset(Assessment::RANK[$old['status']], Assessment::RANK[$new['status']])
+                    ? Assessment::RANK[$old['status']] <=> Assessment::RANK[$new['status']]
+                    : 0,
+                'problemsBefore' => $old['problems'],
+                'problemsAfter' => $new['problems'],
             ];
         }
 

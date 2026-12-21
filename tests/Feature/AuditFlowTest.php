@@ -152,7 +152,7 @@ class AuditFlowTest extends TestCase
             ->get(route('audits.show', $audit))->assertSee('Não pare nem desvie');
     }
 
-    public function test_report_shows_scores_and_requests_only_once_finished(): void
+    public function test_report_shows_statuses_and_requests_only_once_finished(): void
     {
         [$audit] = Audit::start(AuditModelTest::attributes());
         $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'Em frente ao nº 120']);
@@ -162,7 +162,7 @@ class AuditFlowTest extends TestCase
         $audit->finish();
 
         $this->get(route('audits.report', $audit))->assertOk()
-            ->assertSee('Nota por critério')->assertSee('Rioluz (iluminação pública)')->assertSee('Em frente ao nº 120');
+            ->assertSee('Situação de cada item')->assertSee('item crítico')->assertSee('Rioluz (iluminação pública)')->assertSee('Em frente ao nº 120');
     }
 
     public function test_unknown_audit_is_404(): void

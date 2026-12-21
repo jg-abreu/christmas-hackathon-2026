@@ -25,7 +25,7 @@ class ComparisonTest extends TestCase
         );
     }
 
-    public function test_scores_before_and_after_per_criterion(): void
+    public function test_status_before_and_after_per_criterion(): void
     {
         [$before] = Audit::start(AuditModelTest::attributes());
         $before->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'poste nº 10']);
@@ -36,11 +36,13 @@ class ComparisonTest extends TestCase
 
         $c = Comparison::of($after->load('points'), $before->load('points'), $this->checklist);
 
-        // Lighting had a place people avoid, so it was at 4 and the street at 6.
-        $this->assertSame([4.0, 8.0], array_column($c->criteria, 'before'));
-        $this->assertSame([10.0, 9.0], array_column($c->criteria, 'after'));
-        $this->assertSame([6.0, 1.0], array_column($c->criteria, 'change'));
-        $this->assertSame(3.5, $c->overallChange());
+        $this->assertSame(['critical', 'attention'], array_column($c->criteria, 'before'));
+        $this->assertSame(['good', 'attention'], array_column($c->criteria, 'after'));
+        $this->assertSame([1, 0], array_column($c->criteria, 'change'));
+        $this->assertSame([1, 1], array_column($c->criteria, 'problemsBefore'));
+        $this->assertSame([0, 1], array_column($c->criteria, 'problemsAfter'));
+        $this->assertSame(1, $c->improved());
+        $this->assertSame(0, $c->worsened());
         $this->assertSame(1, $c->seenAgain);
         $this->assertSame(['poste nº 10'], $c->notFoundAgain->pluck('reference')->all());
     }
