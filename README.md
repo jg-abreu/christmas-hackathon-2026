@@ -55,7 +55,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 
 | Panel by neighborhood | One neighborhood | Weekly report | Sending to the report |
 | --- | --- | --- | --- |
-| ![Panel with one card per neighborhood](docs/images/10-panel.png) | ![A neighborhood's streets and open marks](docs/images/11-panel-neighborhood.png) | ![The weekly report split by city body](docs/images/12-weekly-report.png) | ![The "Mandar para o relatório da semana" box](docs/images/13-send-to-weekly-report.png) |
+| ![Panel with one card per neighborhood](docs/images/10-panel.png) | ![A neighborhood's streets and open marks](docs/images/11-panel-neighborhood.png) | ![The weekly report split by city body](docs/images/12-weekly-report.png) | ![The last step, "Concluir e mandar", which sends the audit to the weekly report](docs/images/13-send-to-weekly-report.png) |
 
 All the screenshots use made-up data. More in [docs/images](docs/images).
 

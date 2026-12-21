@@ -83,8 +83,10 @@ final class CityRequest
         $out = "Para: {$body['name']}\n";
         $out .= "Assunto: Problemas de segurança no espaço público em {$audit->area_name}\n\n";
         $when = $audit->walked_at->format('d/m/Y').($audit->isRoute() || ! $precise ? '' : ' às '.$audit->walked_at->format('H\hi'));
-        $out .= 'Em '.$when.', '.self::who($audit)
-            .($audit->isRoute() ? ' registrou problemas de segurança noturna em ' : ' fez uma auditoria de segurança noturna em ')
+        // Strangers don't learn that one person walks this way alone: only the owner sees it's a route walk.
+        $solo = $audit->isRoute() && $precise;
+        $out .= 'Em '.$when.', '.self::who($audit, $precise)
+            .($solo ? ' registrou problemas de segurança noturna em ' : ' fez uma auditoria de segurança noturna em ')
             .$audit->area_name
             .', seguindo o método de auditoria de segurança das mulheres da ONU-Habitat e da ONU Mulheres. '
             .($count === 1 ? 'Encontramos 1 problema que depende deste órgão:' : "Encontramos $count problemas que dependem deste órgão:")
@@ -101,7 +103,7 @@ final class CityRequest
         }
         foreach ($rated as $i => $id) {
             $out .= ($points->count() + $i + 1).'. '.$checklist->category($id)['name'].', no trecho todo: à pergunta "'
-                .$checklist->ratings()[$id]['question'].'", '.($audit->isRoute() ? 'respondi' : 'o grupo respondeu').' "'
+                .$checklist->ratings()[$id]['question'].'", '.($solo ? 'respondi' : ($audit->isRoute() ? 'a resposta foi' : 'o grupo respondeu')).' "'
                 .$checklist->ratingLabel($id, $audit->rating($id)).'".'."\n";
         }
         $out .= "\n".($count === 1 ? 'Pedimos que esse problema seja avaliado e resolvido.' : 'Pedimos que esses problemas sejam avaliados e resolvidos.')
@@ -110,10 +112,10 @@ final class CityRequest
         return $out;
     }
 
-    private static function who(Audit $audit): string
+    private static function who(Audit $audit, bool $precise): string
     {
         if ($audit->isRoute()) {
-            return 'uma pessoa que faz esse trajeto no dia a dia';
+            return $precise ? 'uma pessoa que faz esse trajeto no dia a dia' : 'quem passa por ali';
         }
 
         return $audit->participants === 1 ? 'uma pessoa' : "um grupo de {$audit->participants} pessoas";

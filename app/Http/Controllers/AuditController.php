@@ -70,6 +70,7 @@ class AuditController extends Controller
     {
         $key = $this->key($request, $audit);
         $canEdit = $audit->acceptsKey($key);
+        abort_if(! $canEdit && $audit->isWithdrawn(), 404);
 
         return view('audits.show', [
             'audit' => $audit->load('points'),

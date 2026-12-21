@@ -32,7 +32,10 @@
             </div>
         @endif
         <p class="print-only print-meta">Auditoria Noturna · {{ route('audits.report', $audit) }} · impresso em {{ now()->format('d/m/Y H:i') }}</p>
-        <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
+        {{-- A stranger never learns that one person walks this way alone. --}}
+        @php($solo = $audit->isRoute() && $precise)
+        @php($hidden = $audit->isRoute() && ! $precise)
+        <p class="eyebrow">Relatório · {{ $solo ? 'relato de trajeto' : ($hidden ? 'auditoria' : 'auditoria em grupo') }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         @php($pointCount = $audit->points->count())
         <p class="meta-row">
@@ -95,7 +98,7 @@
             @php($answered = fn ($a, $id) => $a->rating($id) !== null || $a->answeredDontKnow($id))
             @php($feltRows = array_filter($comparison->criteria, fn ($c) => $answered($comparison->previous, $c['id']) && $answered($audit, $c['id'])))
             @if ($feltRows)
-                <h3>{{ $audit->isRoute() ? 'O que você achou' : 'O que o grupo achou' }}</h3>
+                <h3>{{ $solo ? 'O que você achou' : ($hidden ? 'O que foi respondido no fim' : 'O que o grupo achou') }}</h3>
                 <ul class="felt-list">
                     @foreach ($feltRows as $c)
                         @php($was = $comparison->previous->rating($c['id']))
@@ -112,7 +115,7 @@
                 <p>{{ $comparison->seenAgain }} de {{ $total }} {{ $total === 1 ? 'problema da auditoria anterior foi encontrado' : 'problemas da auditoria anterior foram encontrados' }} de novo.</p>
                 @if ($comparison->notFoundAgain->isNotEmpty())
                     <h3>Não marcados desta vez</h3>
-                    <p class="muted">Podem ter sido resolvidos, ou {{ $audit->isRoute() ? 'você não passou' : 'o grupo não passou' }} por eles. Confira no local antes de dar por resolvido.</p>
+                    <p class="muted">Podem ter sido resolvidos, ou {{ $solo ? 'você não passou' : ($hidden ? 'a caminhada não passou' : 'o grupo não passou') }} por eles. Confira no local antes de dar por resolvido.</p>
                     <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
                             <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null, 'coordinates' => $precise ?: 'approx'])</li>
@@ -136,15 +139,15 @@
                     @if ($c['problems'] > 0)
                         {{-- The marks set this item's status; an answer from older audits would only muddle it. --}}
                     @elseif ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
-                        <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Achei' : 'O grupo achou' }}: <strong>{{ $felt }}</strong></span>
+                        <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>{{ $solo ? 'Achei' : ($hidden ? 'Resposta' : 'O grupo achou') }}: <strong>{{ $felt }}</strong></span>
                     @elseif ($audit->answeredDontKnow($c['id']))
-                        <span class="felt"><span class="dot dot-0" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Não soube dizer' : 'O grupo não soube dizer' }}.</span>
+                        <span class="felt"><span class="dot dot-0" aria-hidden="true"></span>{{ $solo ? 'Não soube dizer' : ($hidden ? 'Sem resposta' : 'O grupo não soube dizer') }}.</span>
                     @endif
                 </li>
             @endforeach
         </ul>
         <p class="muted">Item com marcação: fica crítico se alguma for "Evito passar" e em atenção nos outros casos.
-            Item sem marcação: vale o que {{ $audit->isRoute() ? 'você respondeu' : 'o grupo respondeu' }} no fim (a resposta ruim é crítico,
+            Item sem marcação: vale o que {{ $solo ? 'você respondeu' : ($hidden ? 'foi respondido' : 'o grupo respondeu') }} no fim (a resposta ruim é crítico,
             a do meio é atenção, a boa é bom, e "Não sei dizer" fica não avaliado).</p>
     </section>
 

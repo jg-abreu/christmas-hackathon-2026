@@ -43,7 +43,7 @@
                 <p class="muted">Depois de concluir, as marcações não mudam mais{{ $audit->isRoute() ? '' : ', e quem ainda estiver marcando no grupo não consegue mais salvar' }}. </p>
                 <p>Ao concluir, a auditoria vai para o relatório da semana, que o projeto manda à prefeitura na segunda-feira,
                     e entra no painel do bairro. Lá o local aparece arredondado (uns 100 metros) e só com a data, sem horário.
-                    As referências e observações aparecem como vocês escreveram. Dá para tirar do painel depois.</p>
+                    As referências e observações aparecem como vocês escreveram. Dá para tirar do painel depois, e aí o link de leitura também para de funcionar.</p>
                 <button type="submit" class="button primary pill wide">Concluir e mandar <span aria-hidden="true">→</span></button>
             </div>
         </form>

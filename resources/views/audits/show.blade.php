@@ -9,7 +9,7 @@
             {{-- Strangers see only the day: the hour would show a routine. --}}
             @if ($audit->neighborhood)<span>{{ $audit->neighborhood }}</span>@endif
             <span>{{ $audit->walked_at->format(! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
-            <span>{{ $audit->isRoute() ? 'no meu trajeto' : 'em grupo · '.$audit->participants.' pessoas' }}</span>
+            @if (! $audit->isRoute())<span>{{ 'em grupo · '.$audit->participants.' pessoas' }}</span>@elseif ($canEdit)<span>no meu trajeto</span>@endif
         </p>
     </header>
 
@@ -97,7 +97,7 @@
                     <div class="severity segmented">
                         @foreach (\App\Models\Point::SEVERITY_LABELS as $value => $label)
                             <label class="seg sev-{{ $value }}"><input type="radio" name="severity" value="{{ $value }}"
-                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ $label }}</label>
+                                          @checked(old('severity') !== null && (int) old('severity') === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ $label }}</label>
                         @endforeach
                     </div>
                     @error('severity')<small class="error">{{ $message }}</small>@enderror
@@ -112,7 +112,7 @@
                     <button type="button" class="button pill ghost" id="locate" hidden>Usar minha localização</button>
                     <small id="location-status" class="muted" aria-live="polite"></small>
                     @error('latitude')<small class="error">{{ $message }}</small>@enderror
-                    <label>Referência <small class="hint">Mesmo com a localização, ajuda escrever o número ou a esquina.</small>
+                    <label>Referência <small class="hint">Mesmo com a localização, ajuda escrever o número ou a esquina. Aparece como você escrever no relatório público e no e-mail à prefeitura.</small>
                         <input type="text" name="reference" id="reference" maxlength="200" value="{{ old('reference') }}"
                                placeholder="Em frente ao nº 120, esquina com a Rua Flor">
                     </label>
@@ -121,7 +121,7 @@
                 </div>
 
                 <div class="mark-step" role="group" aria-label="Observação" data-step="Observação">
-                <label>Quer descrever? <small class="hint">Opcional. Sem nomes, telefones ou placas.</small>
+                <label>Quer descrever? <small class="hint">Opcional. Aparece no relatório público e no e-mail à prefeitura: descreva o lugar, sem nomes, telefones ou placas.</small>
                     <textarea name="note" id="note" maxlength="500" rows="3"
                               placeholder="Dois postes apagados seguidos, trecho de uns 50 metros">{{ old('note') }}</textarea>
                     @error('note')<small class="error">{{ $message }}</small>@enderror

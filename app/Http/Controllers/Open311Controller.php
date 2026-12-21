@@ -96,7 +96,8 @@ class Open311Controller extends Controller
         $known = $checklist->has($point->category);
         $name = $known ? $checklist->category($point->category)['name'] : $point->category;
         $agency = $known ? $checklist->bodies()[$checklist->bodyIdOf($point->category)]['name'] : null;
-        $walk = $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo';
+        // Never say it's one person's route: that would show someone walks there alone.
+        $walk = $audit->isRoute() ? 'auditoria' : 'auditoria em grupo';
 
         return [
             'service_request_id' => $point->id,

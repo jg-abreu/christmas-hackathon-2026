@@ -40,6 +40,18 @@ class PanelTest extends TestCase
         $this->get('/painel/meier')->assertNotFound();
     }
 
+    public function test_the_same_street_done_as_a_new_audit_counts_once(): void
+    {
+        $this->audit([$this->gps('lighting', -22.9)],
+            ['area_name' => 'Rua das Flores (fictícia)', 'neighborhood' => 'Tijuca', 'walked_at' => '2026-12-01 20:00']);
+        $this->audit([$this->gps('transport', -22.91)],
+            ['area_name' => 'rua das  flores (fictícia)', 'neighborhood' => 'Tijuca', 'walked_at' => '2026-12-15 20:00']);
+
+        $panel = Panel::build(app(Checklist::class), now());
+        $this->assertSame(1, $panel->neighborhoods()[0]['streets']);
+        $this->assertSame(['transport'], $panel->openMarks($panel->current)->pluck('point.category')->all());
+    }
+
     public function test_a_reaudit_replaces_the_street_and_keeps_the_age_of_marks_still_there(): void
     {
         $first = $this->audit([$this->gps('lighting', -22.9), $this->gps('transport', -22.91)],
