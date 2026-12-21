@@ -121,6 +121,7 @@
 
     @if ($canEdit && ! $audit->isFinished())
         <a href="{{ route('audits.finish.confirm', $audit) }}" class="button pill ghost wide">Concluir auditoria</a>
+        @include('partials.emergency')
     @endif
 
     @if ($audit->isFinished())

@@ -247,4 +247,18 @@ class AuditFlowTest extends TestCase
 
         $this->assertSame(0, Audit::count());
     }
+
+    public function test_walk_and_report_point_to_emergency_numbers_without_a_crime_category(): void
+    {
+        [$audit, $key] = Audit::start(AuditModelTest::attributes());
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
+            ->assertSee('Presenciou ou sofreu um crime?')
+            ->assertSee('href="tel:190"', false)
+            ->assertSee('href="tel:180"', false)
+            ->assertSee('href="tel:+552122531177"', false);
+
+        $audit->finish();
+        $this->get(route('audits.report', $audit))->assertSee('Presenciou ou sofreu um crime?');
+    }
 }

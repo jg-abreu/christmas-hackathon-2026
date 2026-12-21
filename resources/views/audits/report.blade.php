@@ -159,6 +159,8 @@
         </ol>
     </section>
 
+    @include('partials.emergency')
+
     <p class="no-print report-actions">
         <button type="button" class="button primary pill" onclick="window.print()">Imprimir ou salvar em PDF</button>
     </p>
