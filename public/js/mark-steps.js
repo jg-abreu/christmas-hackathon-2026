@@ -1,7 +1,6 @@
 // Turns the "mark a problem" form into one question per screen:
-// category, then severity, then where, then the note. Tapping a choice moves
-// on by itself; every step also has a "Continuar" button, for keyboards and
-// screen readers. The phone's back button goes back one question, and the
+// category, then severity, then where, then the note. A tap only picks the
+// answer, so people can check what they tapped; "Continuar" moves on. The phone's back button goes back one question, and the
 // answers survive a reload. Without JavaScript the whole form shows at once.
 (function () {
   var form = document.querySelector('.mark-form');
@@ -10,7 +9,6 @@
   if (steps.length < 2) return;
 
   var current = 0;
-  var pointer = false;
 
   var progress = document.createElement('div');
   progress.className = 'step-progress';
@@ -48,25 +46,25 @@
     }
     if (nav.children.length) step.appendChild(nav);
 
-    // A tap on a choice is the answer: move on. Arrow keys only change the choice.
-    step.addEventListener('pointerdown', function () { pointer = true; });
-    step.addEventListener('keydown', function () { pointer = false; form.classList.add('uses-keyboard'); });
-    if (i < steps.length - 1 && step.querySelector('input[type=radio]')) {
-      step.querySelectorAll('input[type=radio]').forEach(function (radio) {
-        radio.addEventListener('click', function () {
-          if (pointer) setTimeout(function () { advance(i); }, 180);
-        });
-      });
-    }
+    step.addEventListener('keydown', function () { form.classList.add('uses-keyboard'); });
   });
 
   // Enter in a text field answers the step instead of sending the whole form early.
   form.addEventListener('keydown', function (event) {
-    if (event.key !== 'Enter' || event.target.tagName !== 'INPUT' || event.target.type === 'radio') return;
+    if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
     var i = steps.indexOf(event.target.closest('.mark-step'));
     if (i > -1 && i < steps.length - 1) {
       event.preventDefault();
       advance(i);
+    }
+  });
+
+  // Nothing is sent before the last step: Enter on a choice, or any implicit
+  // submit, answers the current step instead (the last step says what happens).
+  form.addEventListener('submit', function (event) {
+    if (current < steps.length - 1) {
+      event.preventDefault();
+      advance(current);
     }
   });
 

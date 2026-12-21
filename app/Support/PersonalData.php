@@ -17,6 +17,8 @@ final class PersonalData
         '/(?<![\w.])@[A-Za-z0-9_.]{3,}/' => 'parece ter um perfil de rede social',
         // "a Carla Mendes que mora no 45".
         '/\b\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)*\s+(?i:que\s+mora|mora\s+(?:no|na|em|ali|aqui))\b/u' => 'parece ter o nome de uma pessoa',
+        // "o vigia Fulano", "porteiro Zé", "a moça chamada Ana": a role word followed by a name.
+        '/\b(?i:vigia|porteir[oa]|s[íi]ndic[oa]|morador[a]?|moradora|dono|moç[oa]|rapaz|flanelinha|motorista|gerente|caseir[oa]|zelador[a]?|chamad[oa]|apelidad[oa]|conhecid[oa]\s+como)\s+\p{Lu}\p{Ll}+/u' => 'parece ter o nome de uma pessoa',
     ];
 
     /** "Dona Carla", "seu João", "Sra. Mendes": a title followed by a name. */

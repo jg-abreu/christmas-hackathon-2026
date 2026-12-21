@@ -100,7 +100,7 @@
             </h2>
             <ul class="ticks privacy-card reveal">
                 <li>Ninguém precisa criar conta, dar o nome ou mandar foto. O aplicativo guarda só os problemas marcados no caminho: o tipo, a gravidade e onde fica.</li>
-                <li>A auditoria só aparece no painel e no relatório da semana depois que vocês concluem, e dá para tirar depois. Antes disso, só vê quem recebeu o link.</li>
+                <li>A auditoria só aparece no painel e no relatório da semana depois que vocês concluem. Se tirarem do painel, o link de leitura também para de funcionar. Antes disso, só vê quem recebeu o link.</li>
                 <li>No painel e no relatório, o local aparece arredondado (uns 100 metros) e só com a data, sem horário.</li>
                 <li>Quem tem o link só vê as marcações depois que a caminhada termina.</li>
                 <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>

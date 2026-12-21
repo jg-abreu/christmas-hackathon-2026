@@ -87,7 +87,10 @@ class Open311Controller extends Controller
 
     private function published(): Builder
     {
-        return Point::query()->whereHas('audit', fn (Builder $a) => $a->whereNotNull('published_at'));
+        // Same rule as the panel: each street by its latest audit, so a re-audit doesn't repeat open requests.
+        $current = \App\Reports\Panel::build(app(\App\Support\Checklist::class))->current->pluck('id');
+
+        return Point::query()->whereIn('audit_id', $current)->whereHas('audit', fn (Builder $a) => $a->whereNotNull('published_at'));
     }
 
     private function toRequest(Point $point, Checklist $checklist): array
@@ -96,7 +99,8 @@ class Open311Controller extends Controller
         $known = $checklist->has($point->category);
         $name = $known ? $checklist->category($point->category)['name'] : $point->category;
         $agency = $known ? $checklist->bodies()[$checklist->bodyIdOf($point->category)]['name'] : null;
-        $walk = $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo';
+        // Never say it's one person's route: that would show someone walks there alone.
+        $walk = $audit->isRoute() ? 'auditoria' : 'auditoria em grupo';
 
         return [
             'service_request_id' => $point->id,

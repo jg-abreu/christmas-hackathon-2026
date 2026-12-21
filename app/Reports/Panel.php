@@ -45,7 +45,12 @@ final class Panel
             ->with(['points', 'previous.points', 'previous.previous.points'])
             ->get();
         $replaced = $shown->pluck('previous_id')->filter()->flip();
-        $current = $shown->reject(fn (Audit $a) => $replaced->has($a->id))->values();
+        // A street counts once, by its latest audit, even when a group started a
+        // new audit instead of "Refazer" (then nothing links the two).
+        $current = $shown->reject(fn (Audit $a) => $replaced->has($a->id))
+            ->groupBy(fn (Audit $a) => Neighborhood::key($a->neighborhood).'|'.self::streetKey($a->area_name))
+            ->map(fn (Collection $same) => $same->sortByDesc(fn (Audit $a) => [$a->walked_at->getTimestamp(), $a->created_at?->getTimestamp()])->first())
+            ->values();
 
         return new self($current, $checklist, $today ?? now());
     }
@@ -101,6 +106,14 @@ final class Panel
                 'days' => (int) $since->copy()->startOfDay()->diffInDays($this->today->copy()->startOfDay()),
             ];
         }))->sortByDesc('days')->values();
+    }
+
+    /** "Rua das Flores", "rua das  flores" and "Rua das Flôres" are the same street. */
+    public static function streetKey(string $area): string
+    {
+        $plain = \Illuminate\Support\Str::ascii(mb_strtolower($area));
+
+        return trim(preg_replace('/[^a-z0-9]+/', ' ', $plain));
     }
 
     /** "1 dia", "12 dias". */

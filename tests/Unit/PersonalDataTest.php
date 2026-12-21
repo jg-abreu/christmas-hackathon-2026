@@ -18,6 +18,9 @@ class PersonalDataTest extends TestCase
             ['carro placa ABC-1234 parado'],
             ['placa nova RIO2A18'],
             ['fala com fulana@exemplo.com'],
+            ['o vigia Fulano Fictício da casa 92'],
+            ['porteiro Zé do prédio azul'],
+            ['a moça chamada Ana'],
         ];
     }
 
@@ -28,6 +31,9 @@ class PersonalDataTest extends TestCase
             ['Esquina da Rua 7 com a Avenida 15, ponto 2304'],
             ['Trecho de 50 metros sem luz entre os números 1200 e 1350'],
             ['Ponto da linha 474 sem abrigo'],
+            ['Sem guarda Municipal à noite'],
+            ['Posto do Menino Jesus, calçada quebrada'],
+            ['dono do bar fecha cedo'],
             [''],
         ];
     }

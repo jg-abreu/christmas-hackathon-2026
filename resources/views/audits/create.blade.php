@@ -40,12 +40,12 @@
         <fieldset class="choices">
             <legend>Como vai ser a caminhada?</legend>
             <label class="choice">
-                <input type="radio" name="walk_type" value="group" @checked(old('walk_type', $previous?->walk_type ?? 'group') === 'group')>
+                <input type="radio" name="walk_type" value="group" @checked(old('walk_type', ($ownsPrevious ? $previous?->walk_type : null) ?? 'group') === 'group')>
                 <span><strong>Em grupo</strong>
                     <small>O método sugere de 3 a 6 pessoas.</small></span>
             </label>
             <label class="choice">
-                <input type="radio" name="walk_type" value="route" @checked(old('walk_type', $previous?->walk_type) === 'route')>
+                <input type="radio" name="walk_type" value="route" @checked(old('walk_type', $ownsPrevious ? $previous?->walk_type : null) === 'route')>
                 <span><strong>No meu trajeto</strong>
                     <small>O caminho que você já faz.</small></span>
             </label>

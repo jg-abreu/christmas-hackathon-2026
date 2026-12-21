@@ -150,6 +150,57 @@ class UsabilityFixesTest extends TestCase
         $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertSee('18/12/2026 22:39');
     }
 
+    public function test_taking_an_audit_off_the_panel_closes_its_read_only_link(): void
+    {
+        [$audit, $key] = Audit::start(AuditModelTest::attributes());
+        $audit->finish();
+        $audit->publish();
+        $this->get(route('audits.report', $audit))->assertOk();
+
+        $audit->unpublish();
+        $this->get(route('audits.report', $audit))->assertStatus(410);
+        $this->get(route('audits.show', $audit))->assertStatus(410);
+        $audit->publish();
+        $this->get(route('audits.report', $audit))->assertOk();
+        $audit->unpublish();
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertOk();
+    }
+
+    public function test_a_new_audit_of_a_street_on_the_panel_continues_it(): void
+    {
+        [$first] = Audit::start(AuditModelTest::attributes());
+        $first->finish();
+        $first->publish();
+
+        $this->post('/audits', ['area_name' => 'rua de teste (fictícia)', 'neighborhood' => 'Bairro de Teste (fictício)',
+            'walked_at' => '2026-12-19T20:00', 'walk_type' => 'group', 'participants' => 3])->assertRedirect();
+
+        $this->assertSame($first->id, Audit::latest('created_at')->where('id', '!=', $first->id)->first()->previous_id);
+    }
+
+    public function test_a_stranger_redoing_a_route_walk_doesnt_get_its_type(): void
+    {
+        [$audit] = Audit::start(['walk_type' => 'route'] + AuditModelTest::attributes());
+        $audit->finish();
+        $audit->publish();
+
+        $this->get(route('audits.show', $audit))->assertDontSee('Refazer esta auditoria');
+        $this->get(route('audits.create', ['previous' => $audit->id]))
+            ->assertSee('name="walk_type" value="group" checked', false);
+    }
+
+    public function test_strangers_dont_learn_that_one_person_walks_there(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 22:39', 'walk_type' => 'route']);
+        $audit->addPoint(['category' => 'lighting', 'severity' => 3, 'reference' => 'Poste do nº 40']);
+        $audit->finish();
+
+        foreach ([route('audits.report', $audit), route('audits.show', $audit)] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('trajeto')->assertDontSee('Achei');
+        }
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertSee('relato de trajeto');
+    }
+
     public function test_a_re_audit_recognizes_the_same_place_written_differently(): void
     {
         $same = \App\Reports\Comparison::class;

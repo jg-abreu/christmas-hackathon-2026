@@ -52,6 +52,7 @@ class Audit extends Model
             'walked_at' => 'datetime',
             'finished_at' => 'datetime',
             'published_at' => 'datetime',
+            'withdrawn_at' => 'datetime',
             'participants' => 'integer',
             'ratings' => 'array',
             'is_demo' => 'boolean',
@@ -202,17 +203,24 @@ class Audit extends Model
         }
         if (! $this->isPublished()) {
             $this->published_at = now();
+            $this->withdrawn_at = null;
             $this->save();
         }
     }
 
-    /** Takes the audit out of the "already audited" hint and of Open311. Its link keeps working. */
+    /** Takes the audit off the panel, the weekly report and Open311; its read-only link stops working too. */
     public function unpublish(): void
     {
         if ($this->isPublished()) {
             $this->published_at = null;
+            $this->withdrawn_at = now();
             $this->save();
         }
+    }
+
+    public function isWithdrawn(): bool
+    {
+        return $this->withdrawn_at !== null && ! $this->isPublished();
     }
 
     private function ensureOpen(): void
