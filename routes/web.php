@@ -6,6 +6,7 @@ use App\Http\Controllers\Open311Controller;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StreetController;
+use App\Http\Controllers\WeeklyReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuditController::class, 'home'])->name('home');
@@ -15,6 +16,11 @@ Route::get('/demo', [ReportController::class, 'demo'])->name('demo');
 Route::get('/painel', [PanelController::class, 'index'])->name('panel.index');
 Route::get('/painel/{neighborhood}', [PanelController::class, 'show'])
     ->where('neighborhood', '[a-z0-9-]+')->name('panel.show');
+
+// The weekly reports sent to the city, one page per ISO week ("2026-51").
+Route::get('/relatorios', [WeeklyReportController::class, 'index'])->name('weekly.index');
+Route::get('/relatorios/{week}', [WeeklyReportController::class, 'show'])
+    ->where('week', '\d{4}-\d{2}')->name('weekly.show');
 
 Route::get('/audits/new', [AuditController::class, 'create'])->name('audits.create');
 // Published audits of the same street, for the "compare with the last walk" hint.

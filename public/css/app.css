@@ -593,3 +593,6 @@ fieldset { min-width: 0; }
 .panel-streets .status-counts { justify-content: flex-start; }
 .site-nav { display: inline-flex; gap: 1rem; margin-left: auto; }
 .site-header { display: flex; align-items: center; }
+.weekly-audits { padding-left: 1.1rem; }
+.weekly-audits li { margin: .3rem 0; }
+.weekly-body h3 { margin: 1.2rem 0 .5rem; font-size: 1.05rem; color: var(--muted); }

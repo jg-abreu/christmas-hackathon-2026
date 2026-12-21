@@ -35,5 +35,6 @@
 
     <p class="muted panel-note">O local de cada marcação aparece arredondado (uns 100 metros) e só com a data, sem horário.
         Nada aqui identifica quem caminhou.</p>
-    <p class="actions"><a href="{{ route('audits.create') }}" class="button primary pill">Fazer uma auditoria <span aria-hidden="true">→</span></a></p>
+    <p class="actions"><a href="{{ route('audits.create') }}" class="button primary pill">Fazer uma auditoria <span aria-hidden="true">→</span></a>
+        <a href="{{ route('weekly.index') }}" class="button pill ghost">Relatórios da semana para a prefeitura</a></p>
 @endsection
