@@ -55,6 +55,9 @@ class Open311Test extends TestCase
         foreach ($requests as $r) {
             $this->assertSame(self::REQUEST_FIELDS, array_keys($r));
             $this->assertSame('open', $r['status']);
+            // A group walk shows only the day too: the hour tells when people walk there.
+            $this->assertStringContainsString('T00:00:00', $r['requested_datetime']);
+            $this->assertStringContainsString('T00:00:00', $r['updated_datetime']);
         }
     }
 

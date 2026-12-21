@@ -70,7 +70,9 @@ final class WeeklyReport
     {
         $start = self::startOf($key) ?? throw new \InvalidArgumentException("Not a week: $key");
         $end = $start->endOfWeek(CarbonImmutable::SUNDAY)->endOfDay();
-        $panel = Panel::build($checklist, $end, $end);
+        // An open week counts days up to now, like the panel, not up to Sunday.
+        $until = $end->isFuture() ? CarbonImmutable::now() : $end;
+        $panel = Panel::build($checklist, $until, $end);
 
         $new = $panel->current->merge($panel->current->pluck('previous')->filter())
             ->filter(fn (Audit $a) => self::shownAt($a)?->between($start, $end) ?? false)
@@ -98,7 +100,9 @@ final class WeeklyReport
                 'days' => $mark['days'],
                 'whole' => null,
                 'confirmed' => $confirmation->isConfirmed($point),
-                'new' => $mark['since']->between($start, $end),
+                // New = first seen in an audit that reaches the report this week.
+                'new' => (self::shownAt($mark['audit'])?->between($start, $end) ?? false)
+                    && $mark['since']->equalTo($mark['audit']->walked_at),
             ];
         }
         foreach ($panel->current as $audit) {
@@ -112,10 +116,10 @@ final class WeeklyReport
                         'place' => 'no trecho todo',
                         'note' => null,
                         'since' => $audit->walked_at,
-                        'days' => (int) $audit->walked_at->copy()->startOfDay()->diffInDays($end->startOfDay()),
+                        'days' => (int) $audit->walked_at->copy()->startOfDay()->diffInDays($until->startOfDay()),
                         'whole' => $checklist->ratingLabel($id, $audit->rating($id)),
                         'confirmed' => false,
-                        'new' => $audit->walked_at->between($start, $end),
+                        'new' => self::shownAt($audit)?->between($start, $end) ?? false,
                     ];
                 }
             }

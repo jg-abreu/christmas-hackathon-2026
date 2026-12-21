@@ -73,7 +73,9 @@ class WeeklyReportTest extends TestCase
         $report = $this->report();
         $this->assertCount(1, $report->cleared);
         $this->assertSame('Transporte', $report->cleared[0]['category']);
-        $this->assertSame(19, $report->bodies['lighting']['items'][0]['days']);
+        // The week is still open on the frozen "now" (19/12), so days count to today, like the panel.
+        $this->assertSame(18, $report->bodies['lighting']['items'][0]['days']);
+        $this->assertFalse($report->bodies['lighting']['items'][0]['new']);
     }
 
     public function test_whole_stretch_answers_count_as_open_problems(): void

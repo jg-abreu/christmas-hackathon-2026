@@ -25,6 +25,8 @@
   var credit = document.createElement('p');
   credit.className = 'street-credit';
   credit.innerHTML = 'Ruas: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores do OpenStreetMap</a>, via Photon';
+  // Out of the Tab order: the panel closes on blur, so tabbing into it dropped the focus.
+  credit.querySelector('a').setAttribute('tabindex', '-1');
 
   var status = document.createElement('p');
   status.className = 'sr-only';
