@@ -137,3 +137,27 @@ I'm not claiming anyone has used it for real yet. During the hackathon I only te
 - **Accessed:** 2026-12-20
 - **Information used:** the search parameters (`bbox`, `layer=street`, `limit`), that the public server at photon.komoot.io is fine for occasional searches, and that OpenStreetMap data is under the ODbL and needs the "© OpenStreetMap contributors" credit.
 - **Where:** Question 3 and the street suggestions on the new audit form (see [decisions.md](decisions.md), 2026-12-20).
+
+### B9 — Denunciar e buscar ajuda a vítimas de violência contra mulheres (Ligue 180)
+
+- **Author or institution:** Ministério das Mulheres, Governo Federal (gov.br)
+- **Link:** https://www.gov.br/pt-br/servicos/denunciar-e-buscar-ajuda-a-vitimas-de-violencia-contra-mulheres
+- **Accessed:** 2026-12-20
+- **Information used:** Ligue 180 is the national line for women in situations of violence and for anyone reporting it, free and open 24 hours a day.
+- **Where:** the "Presenciou ou sofreu um crime?" box on the walk screen and the report (see [decisions.md](decisions.md), 2026-12-20).
+
+### B10 — Fazer denúncia: Disque Denúncia
+
+- **Author or institution:** Governo do Estado do Rio de Janeiro, service page on gov.br
+- **Link:** https://www.gov.br/en/state-services/servico_estadual?id=17313
+- **Accessed:** 2026-12-20
+- **Information used:** Disque Denúncia takes anonymous reports in the state of Rio at (21) 2253-1177.
+- **Where:** the same box.
+
+### B11 — Aplicativo 190RJ
+
+- **Author or institution:** Governo do Estado do Rio de Janeiro, service page on gov.br
+- **Link:** https://www.gov.br/en/state-services/servico_estadual?id=16412
+- **Accessed:** 2026-12-20
+- **Information used:** 190 is how people call the Polícia Militar do Rio de Janeiro for help.
+- **Where:** the same box.

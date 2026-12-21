@@ -42,6 +42,7 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 - Audits are private by default. The group decides whether to publish one.
 - Published points are available through Open311 GeoReport v2 (read-only JSON), with coordinates rounded to about 100 m.
 - Protection against fake reports: a secret edit link per audit, rate limits per visitor, a honeypot field, and plausibility limits (100 points, a 30-day date window, points within 2 km of each other).
+- No crime reports: the walk screen and the report point to 190, 180 and Disque Denúncia instead ([B9–B11](docs/perguntas-projeto.md#b9--denunciar-e-buscar-ajuda-a-vítimas-de-violência-contra-mulheres-ligue-180)).
 - A fictitious example ("Ver um exemplo") so reviewers can see a finished report without walking anywhere.
 - Daily database backup on the server.
 
@@ -55,7 +56,7 @@ All the screenshots use made-up data. More in [docs/images](docs/images).
 
 - PHP 8.4 and Laravel 13 (Blade pages rendered on the server, no separate front-end)
 - MySQL in production, SQLite in development and tests
-- PHPUnit 12: 112 tests, run by GitHub Actions on SQLite and on MySQL 8
+- PHPUnit 12: 113 tests, run by GitHub Actions on SQLite and on MySQL 8
 - Leaflet 1.9.4 with OpenStreetMap tiles
 - Street suggestions from Photon by komoot (OpenStreetMap data, ODbL), called by the server
 - GitHub Actions for CI and for the deploy over SSH

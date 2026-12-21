@@ -525,3 +525,11 @@ main.form-page { max-width: 38rem; padding-top: 2rem; padding-bottom: 3rem; }
 .felt-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; border-bottom: 1px solid var(--border); padding: .45rem 0; }
 .felt-list li > span:first-child { font-weight: 600; }
 .edit-link .copy { margin-top: .75rem; }
+
+/* Emergency numbers: the app doesn't record crimes, it points to who does */
+.emergency { border-left: 3px solid var(--danger); }
+.emergency h2 { font-size: 1.05rem; margin: 0 0 .25rem; }
+.emergency p { margin: 0 0 .6rem; }
+.emergency ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.emergency li { display: grid; grid-template-columns: 8rem 1fr; gap: .5rem; align-items: baseline; }
+.emergency a { font-weight: 700; color: var(--accent); }
