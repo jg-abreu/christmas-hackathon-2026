@@ -21,16 +21,50 @@
     });
   });
 
+  // The phone's own share sheet (WhatsApp and the rest), where the browser has one.
+  if (navigator.share) {
+    document.querySelectorAll('button[data-share]').forEach(function (button) {
+      button.hidden = false;
+      button.addEventListener('click', function () {
+        var url = document.getElementById(button.getAttribute('data-share')).value;
+        navigator.share({ title: button.getAttribute('data-title'), url: url }).catch(function () { /* closed */ });
+      });
+    });
+  }
+
+  // "Atualizar a lista" reloads the page even when the URL didn't change.
+  document.querySelectorAll('a[data-reload]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      sessionStorage.setItem('scrollTo', 'points');
+      window.location.reload();
+    });
+  });
+  try {
+    if (sessionStorage.getItem('scrollTo') === 'points') {
+      sessionStorage.removeItem('scrollTo');
+      var list = document.getElementById('points');
+      if (list) list.scrollIntoView();
+    }
+  } catch (e) { /* storage off */ }
+
   // Buttons with data-confirm ask for a second tap instead of a pop-up.
   document.querySelectorAll('button[data-confirm]').forEach(function (button) {
     var original = button.innerHTML;
     var timer = null;
+    var armedAt = 0;
     button.addEventListener('click', function (event) {
-      if (button.dataset.armed) return;
+      // A double tap is one tap: the second has to come a moment later.
+      if (button.dataset.armed && Date.now() - armedAt > 600) return;
       event.preventDefault();
+      if (button.dataset.armed) return;
+      armedAt = Date.now();
       button.dataset.armed = '1';
       button.classList.add('is-armed');
+      // Keeps the hidden part of the label ("a marcação 3") for screen readers.
+      var extra = button.querySelector('.sr-only');
       button.textContent = button.getAttribute('data-confirm');
+      if (extra) button.appendChild(extra.cloneNode(true));
       clearTimeout(timer);
       timer = setTimeout(function () {
         delete button.dataset.armed;

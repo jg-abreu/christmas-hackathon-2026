@@ -17,9 +17,9 @@
     @endif
 
     @if ($canEdit && $editLink)
-        <details class="card edit-link" @if (session('editLink') || $audit->isFinished()) open @endif>
+        <details class="card edit-link" @if (session('editLink')) open @endif>
             <summary><strong>Guarde o link de edição</strong></summary>
-            <p class="muted">{{ $audit->isFinished() ? 'Serve para publicar e refazer a auditoria.'
+            <p class="muted">{{ $audit->isFinished() ? 'Serve para publicar e refazer a auditoria. Não compartilhe: para mostrar a outras pessoas, use o link para compartilhar, mais abaixo.'
                 : ($audit->isRoute() ? 'É com ele que você volta aqui e refaz o trajeto. Não compartilhe.'
                 : 'Mande só para quem caminha com você. Serve também para refazer a caminhada.') }}</p>
             <input type="text" id="edit-link" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
@@ -88,7 +88,7 @@
                     <button type="button" class="button pill ghost" id="locate" hidden>Usar minha localização</button>
                     <small id="location-status" class="muted" aria-live="polite"></small>
                     @error('latitude')<small class="error">{{ $message }}</small>@enderror
-                    <label>Referência
+                    <label>Referência <small class="hint">Mesmo com a localização, ajuda escrever o número ou a esquina.</small>
                         <input type="text" name="reference" id="reference" maxlength="200" value="{{ old('reference') }}"
                                placeholder="Em frente ao nº 120, esquina com a Rua Flor">
                     </label>
@@ -116,7 +116,7 @@
             <div class="points-head">
                 <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'marcação' : 'marcações' }}</h2>
                 @if ($canEdit && ! $audit->isFinished() && ! $audit->isRoute())
-                    <a class="nav" href="{{ route('audits.show', $audit) }}#points">Atualizar a lista<span class="sr-only"> com as marcações do grupo</span></a>
+                    <a class="nav" data-reload href="{{ route('audits.show', ['audit' => $audit, 'em' => now()->format('His')]) }}#points">Atualizar a lista<span class="sr-only"> com as marcações do grupo</span></a>
                 @endif
             </div>
             <ol class="points point-cards">
@@ -126,7 +126,7 @@
                         @if ($canEdit && ! $audit->isFinished())
                             <form method="post" action="{{ route('audits.points.destroy', [$audit, $p->id]) }}">
                                 @csrf
-                                <button type="submit" class="link" data-confirm="Toque de novo para remover">remover<span class="sr-only"> a marcação {{ $loop->iteration }}</span></button>
+                                <button type="submit" class="link" data-confirm="Confirmar: remover">remover<span class="sr-only"> a marcação {{ $loop->iteration }}</span></button>
                             </form>
                         @endif
                     </li>
@@ -151,7 +151,10 @@
                     <label for="share-link"><strong>Link para compartilhar</strong>
                         <small class="hint">Só leitura. Pode mandar no grupo do bairro ou para a prefeitura. Quem abre vê o local de cada marcação arredondado (uns 100 metros).</small></label>
                     <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
-                    <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
+                    <p class="share-actions">
+                        <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link</button>
+                        <button type="button" class="button pill ghost" data-share="share-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Compartilhar</button>
+                    </p>
                 </div>
             @endif
             @if ($audit->isPublished())
@@ -159,7 +162,7 @@
                 @if ($canEdit)
                     <form action="{{ route('audits.unpublish', $audit) }}" method="post">
                         @csrf
-                        <button type="submit" class="link" data-confirm="Toque de novo para despublicar">Desfazer a publicação</button>
+                        <button type="submit" class="link" data-confirm="Confirmar: desfazer a publicação">Desfazer a publicação</button>
                     </form>
                 @endif
             @elseif ($canEdit)
@@ -169,7 +172,7 @@
                         o relatório (com as observações e o local arredondado), e libera as marcações para sistemas da prefeitura que
                         leem o padrão Open311 (sem as observações).
                         Publicar não envia os pedidos: isso você faz pelo 1746. Dá para desfazer depois.</p>
-                    <button type="submit" class="button pill ghost" data-confirm="Toque de novo para publicar">Publicar auditoria</button>
+                    <button type="submit" class="button pill ghost" data-confirm="Confirmar: publicar">Publicar auditoria</button>
                 </form>
             @endif
             @unless ($audit->is_demo)

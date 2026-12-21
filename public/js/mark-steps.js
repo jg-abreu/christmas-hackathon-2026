@@ -70,10 +70,11 @@
     }
   });
 
-  // The phone's location fills the "where" step: move on once it arrives.
+  // Once the phone's location arrives, point to the reference: a number or a
+  // corner is what lets the city find the spot, and GPS alone can miss by a block.
   form.addEventListener('located', function () {
-    var i = steps.indexOf(form.querySelector('[data-needs-place]'));
-    if (i === current && i < steps.length - 1) setTimeout(function () { advance(i); }, 600);
+    var ref = form.querySelector('#reference');
+    if (ref && !ref.value.trim()) ref.focus();
   });
 
   var hint = document.createElement('small');
