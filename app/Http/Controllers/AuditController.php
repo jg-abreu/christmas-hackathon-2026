@@ -43,7 +43,8 @@ class AuditController extends Controller
 
     public function store(StoreAuditRequest $request): RedirectResponse
     {
-        [$audit, $key] = Audit::start($request->validated());
+        $data = ['area_name' => $request->areaName()] + $request->safe()->except(['number_from', 'number_to']);
+        [$audit, $key] = Audit::start($data);
 
         return redirect()->route('audits.show', $audit)
             ->with('editLink', $this->editLink($audit, $key))

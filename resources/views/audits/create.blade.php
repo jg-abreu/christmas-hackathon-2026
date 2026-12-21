@@ -60,6 +60,19 @@
                 @error('area_name')<small class="error">{{ $message }}</small>@enderror
             </label>
         </div>
+        <fieldset class="choices street-numbers">
+            <legend>Numeração do trecho <small class="hint">Opcional. Os números das casas onde a caminhada começa e termina.</small></legend>
+            <div class="number-pair">
+                <label>Do nº
+                    <input type="number" name="number_from" inputmode="numeric" min="1" max="99999" value="{{ old('number_from') }}" placeholder="100">
+                </label>
+                <label>Até o nº
+                    <input type="number" name="number_to" inputmode="numeric" min="1" max="99999" value="{{ old('number_to') }}" placeholder="300">
+                </label>
+            </div>
+            @error('number_from')<small class="error">{{ $message }}</small>@enderror
+            @error('number_to')<small class="error">{{ $message }}</small>@enderror
+        </fieldset>
         @unless ($previous)
             <div class="earlier-audits" data-earlier-url="{{ route('audits.earlier') }}" aria-live="polite"></div>
         @endunless

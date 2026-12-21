@@ -183,4 +183,27 @@ class UsabilityFixesTest extends TestCase
             ->assertSee('Convidar o grupo para marcar junto')
             ->assertSee('data-finish', false);
     }
+
+    public function test_the_street_numbers_go_into_the_area_name(): void
+    {
+        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
+
+        $this->post('/audits', $base + ['number_from' => 100, 'number_to' => 300])->assertRedirect();
+        $this->post('/audits', ['area_name' => 'Rua Flor'] + $base + ['number_from' => 50])->assertRedirect();
+        $this->post('/audits', ['area_name' => 'Rua Sol'] + $base)->assertRedirect();
+
+        $this->assertEqualsCanonicalizing(['Rua Bela, do nº 100 ao 300', 'Rua Flor, a partir do nº 50', 'Rua Sol'],
+            \App\Models\Audit::pluck('area_name')->all());
+    }
+
+    public function test_a_single_house_number_is_not_a_stretch(): void
+    {
+        $base = ['walk_type' => 'group', 'area_name' => 'Rua Bela', 'walked_at' => '2026-12-19T20:00', 'participants' => 3];
+
+        $this->post('/audits', $base + ['number_from' => 120, 'number_to' => 120])
+            ->assertSessionHasErrors(['number_to' => 'O número final precisa ser maior que o inicial.']);
+        $this->post('/audits', ['area_name' => str_repeat('a', 110)] + $base + ['number_from' => 1, 'number_to' => 9])
+            ->assertSessionHasErrors('area_name');
+        $this->assertSame(0, \App\Models\Audit::count());
+    }
 }
