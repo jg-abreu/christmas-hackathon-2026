@@ -40,7 +40,7 @@
             <div class="mark-step" data-step="Concluir" data-label="Tudo pronto">
                 <p><strong>{{ $audit->area_name }}</strong> tem
                     <strong>{{ $audit->points_count }} {{ $audit->points_count === 1 ? 'marcação' : 'marcações' }}</strong>.</p>
-                <p class="muted">Depois de concluir, as marcações não mudam mais. Em seguida aparecem o relatório e os pedidos
+                <p class="muted">Depois de concluir, as marcações não mudam mais{{ $audit->isRoute() ? '' : ', e quem ainda estiver marcando no grupo não consegue mais salvar' }}. Em seguida aparecem o relatório e os pedidos
                     prontos para mandar à prefeitura.</p>
                 <button type="submit" class="button primary pill wide">Concluir auditoria <span aria-hidden="true">→</span></button>
             </div>

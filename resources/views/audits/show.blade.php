@@ -18,18 +18,32 @@
     @endif
 
     @if ($canEdit && $editLink)
-        <details class="card edit-link" @if (session('editLink')) open @endif>
-            <summary><strong>Guarde o link de edição</strong></summary>
+        <details class="card edit-link">
+            <summary><strong>{{ $audit->isFinished() ? 'Link de edição' : ($audit->isRoute() ? 'Link para voltar aqui depois' : 'Convidar o grupo para marcar junto') }}</strong></summary>
             <p class="muted">{{ $audit->isFinished() ? 'Serve para publicar e refazer a auditoria. Não compartilhe: para mostrar a outras pessoas, use o link para compartilhar, mais abaixo.'
                 : ($audit->isRoute() ? 'É com ele que você volta aqui e refaz o trajeto. Não compartilhe.'
                 : 'Mande só para quem caminha com você. Serve também para refazer a caminhada.') }}</p>
             <input type="text" id="edit-link" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
-            <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link de edição</button>
+            @unless ($audit->isFinished())<small class="hint">Use este link, não o endereço que aparece no navegador: só ele deixa marcar.</small>@endunless
+            <p class="share-actions">
+                <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link de edição</button>
+                @unless ($audit->isRoute() || $audit->isFinished())
+                    <button type="button" class="button pill ghost" data-share="edit-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Mandar para o grupo</button>
+                @endunless
+            </p>
         </details>
     @endif
 
     @if (session('closed'))
-        <p class="notice" role="status">Esta auditoria já foi concluída, então não recebe mais marcações.</p>
+        <p class="notice" role="status">Esta auditoria já foi concluída{{ session('lost') ? ' por outra pessoa do grupo' : '' }}, então não recebe mais marcações.</p>
+        @if ($lost = session('lost'))
+            <section class="card lost-mark">
+                <h2>A sua marcação não foi salva</h2>
+                <p class="muted">Copie o que você escreveu e mande para quem concluiu, para entrar no pedido à prefeitura.</p>
+                <textarea id="lost-mark" readonly rows="4" aria-label="O que você escreveu">{{ $checklist->category($lost['category'])['name'] ?? '' }} ({{ \App\Models\Point::SEVERITY_LABELS[$lost['severity'] ?? 2] ?? '' }}){{ ! empty($lost['reference']) ? ': '.$lost['reference'] : '' }}{{ ! empty($lost['note']) ? '. '.$lost['note'] : '' }}</textarea>
+                <button type="button" class="button pill ghost copy" data-target="lost-mark" hidden>Copiar o que escrevi</button>
+            </section>
+        @endif
     @endif
 
     @if (! $canEdit && ! $audit->isFinished())
@@ -47,7 +61,8 @@
             <h2 id="now-title">O que fazer agora</h2>
             <p>Caminhe pela área. Viu algo que dá medo ou atrapalha? Marque abaixo, no lugar onde está. Não viu nada? Siga andando.
                 Não precisa marcar nada.</p>
-            <p>Quando terminar o caminho, toque em <strong>Concluir auditoria</strong>, no fim da página.</p>
+            <p>Quando terminar o caminho, toque em <strong>Concluir auditoria</strong>, no fim da página.@unless ($audit->isRoute())
+                Só uma pessoa do grupo conclui: combinem quem, porque depois disso ninguém mais marca.@endunless</p>
         </section>
 
         <section class="form-card mark-card" id="mark">
@@ -146,7 +161,7 @@
     @if ($canEdit && ! $audit->isFinished())
         <div class="finish-cta stack">
             <p class="muted">Terminou o caminho? Conclua para ver o relatório e os pedidos à prefeitura.</p>
-            <a href="{{ route('audits.finish.confirm', $audit) }}" class="button primary pill wide">Concluir auditoria <span aria-hidden="true">→</span></a>
+            <a href="{{ route('audits.finish.confirm', $audit) }}" class="button primary pill wide" data-finish>Concluir auditoria <span aria-hidden="true">→</span></a>
         </div>
         @include('partials.emergency')
     @endif
@@ -179,10 +194,9 @@
             @elseif ($canEdit)
                 <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
                     @csrf
-                    <p class="muted">Publicar faz esta auditoria aparecer para quem começar uma auditoria na mesma rua, que poderá abrir
-                        o relatório (com as observações e o local arredondado), e libera as marcações para sistemas da prefeitura que
-                        leem o padrão Open311 (sem as observações).
-                        Publicar não envia os pedidos: isso você faz pelo 1746. Dá para desfazer depois.</p>
+                    <p class="muted"><strong>Opcional.</strong> Para mandar às vizinhas ou à prefeitura, não precisa publicar: use o link para compartilhar, acima.
+                        Publicar faz esta auditoria aparecer para quem for auditar a mesma rua e entrega as marcações, com o link do relatório,
+                        a sistemas da prefeitura que leem o padrão Open311. Não envia os pedidos. Dá para desfazer depois.</p>
                     <button type="submit" class="button pill ghost" data-confirm="Confirmar: publicar">Publicar auditoria</button>
                 </form>
             @endif

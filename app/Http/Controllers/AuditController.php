@@ -75,7 +75,9 @@ class AuditController extends Controller
     {
         $this->requireKey($request, $audit);
         if ($audit->isFinished()) {
-            return $this->alreadyFinished($audit);
+            // Someone else in the group finished while this person was still
+            // filling in: show what they wrote so it isn't simply gone.
+            return $this->alreadyFinished($audit)->with('lost', $request->safe()->only(['category', 'severity', 'reference', 'note']));
         }
         $audit->addPoint($request->validated());
 

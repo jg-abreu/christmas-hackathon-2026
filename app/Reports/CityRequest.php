@@ -9,19 +9,25 @@ use Illuminate\Support\Collection;
 
 /**
  * The formal request for one city body, listing the problems in the
- * categories it is responsible for. The group copies it and sends it
+ * categories it is responsible for: the points marked, and the items nobody
+ * marked but the group found bad or so-so at the end of the walk (a street
+ * that is dark all along has no single place to mark). The group copies it and sends it
  * through the body's own channel; the app never sends anything.
  */
 final class CityRequest
 {
     private const SEVERITY = [1 => 'incomoda', 2 => 'preocupa', 3 => 'evito passar'];
 
-    /** @param  Collection<int, Point>  $points */
+    /**
+     * @param  Collection<int, Point>  $points
+     * @param  list<string>  $rated  categories with no mark that the group answered 2 or 3
+     */
     public function __construct(
         public readonly string $bodyId,
         public readonly array $body,
         public readonly Collection $points,
         public readonly string $text,
+        public readonly array $rated = [],
     ) {
     }
 
@@ -33,17 +39,25 @@ final class CityRequest
             $points = $audit->points
                 ->filter(fn (Point $p) => $checklist->has($p->category) && $checklist->bodyIdOf($p->category) === $bodyId)
                 ->values();
-            if ($points->isNotEmpty()) {
-                $requests[] = new self($bodyId, $body, $points, self::text($audit, $body, $points, $checklist, $precise));
+            $rated = [];
+            foreach ($checklist->categories() as $id => $category) {
+                if ($checklist->bodyIdOf($id) === $bodyId && in_array($audit->rating($id), [2, 3], true)
+                    && ! $audit->points->contains('category', $id)) {
+                    $rated[] = $id;
+                }
+            }
+            if ($points->isNotEmpty() || $rated !== []) {
+                $requests[] = new self($bodyId, $body, $points,
+                    self::text($audit, $body, $points, $rated, $checklist, $precise), $rated);
             }
         }
 
         return $requests;
     }
 
-    private static function text(Audit $audit, array $body, Collection $points, Checklist $checklist, bool $precise): string
+    private static function text(Audit $audit, array $body, Collection $points, array $rated, Checklist $checklist, bool $precise): string
     {
-        $count = $points->count();
+        $count = $points->count() + count($rated);
         $out = "Para: {$body['name']}\n";
         $out .= "Assunto: Problemas de segurança no espaço público em {$audit->area_name}\n\n";
         $when = $audit->walked_at->format('d/m/Y').($audit->isRoute() ? '' : ' às '.$audit->walked_at->format('H\hi'));
@@ -62,6 +76,11 @@ final class CityRequest
                 $out .= ' '.$note.(str_ends_with($note, '.') ? '' : '.');
             }
             $out .= "\n";
+        }
+        foreach ($rated as $i => $id) {
+            $out .= ($points->count() + $i + 1).'. '.$checklist->category($id)['name'].', no trecho todo: à pergunta "'
+                .$checklist->ratings()[$id]['question'].'", '.($audit->isRoute() ? 'respondi' : 'o grupo respondeu').' "'
+                .$checklist->ratingLabel($id, $audit->rating($id)).'".'."\n";
         }
         $out .= "\n".($count === 1 ? 'Pedimos que esse problema seja avaliado e resolvido.' : 'Pedimos que esses problemas sejam avaliados e resolvidos.')
             ." Depois vamos refazer a auditoria na mesma área para ver o que mudou.\n";
