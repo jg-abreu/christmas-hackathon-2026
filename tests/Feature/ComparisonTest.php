@@ -36,11 +36,11 @@ class ComparisonTest extends TestCase
 
         $c = Comparison::of($after->load('points'), $before->load('points'), $this->checklist);
 
-        $this->assertSame([6.5, 8.0], array_column($c->criteria, 'before'));
+        // Lighting had a place people avoid, so it was at 4 and the street at 6.
+        $this->assertSame([4.0, 8.0], array_column($c->criteria, 'before'));
         $this->assertSame([10.0, 9.0], array_column($c->criteria, 'after'));
-        $this->assertSame([3.5, 1.0], array_column($c->criteria, 'change'));
-        // 7.3 (6.5 and 8 averaged, 7.25 rounded) to 9.5.
-        $this->assertSame(2.2, $c->overallChange());
+        $this->assertSame([6.0, 1.0], array_column($c->criteria, 'change'));
+        $this->assertSame(3.5, $c->overallChange());
         $this->assertSame(1, $c->seenAgain);
         $this->assertSame(['poste nº 10'], $c->notFoundAgain->pluck('reference')->all());
     }

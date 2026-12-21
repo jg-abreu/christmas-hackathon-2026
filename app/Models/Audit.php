@@ -100,7 +100,8 @@ class Audit extends Model
     {
         $value = $this->ratings[$category] ?? null;
 
-        return $value === null ? null : (int) $value;
+        // 0 is "Não sei dizer": asked, but no answer to show or to count.
+        return $value === null || (int) $value === 0 ? null : (int) $value;
     }
 
     public function isPublished(): bool

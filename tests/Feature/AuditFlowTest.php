@@ -191,7 +191,7 @@ class AuditFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Antes e depois')
             ->assertSee('0 de 1 problema da auditoria anterior foi encontrado')
-            ->assertSee('Não encontrados desta vez')
+            ->assertSee('Não marcados desta vez')
             ->assertSee('poste em frente ao nº 10');
     }
 

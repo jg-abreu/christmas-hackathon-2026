@@ -116,9 +116,9 @@ class AuditController extends Controller
         $rules = [];
         $messages = [];
         foreach ($this->checklist->ratings() as $id => $rating) {
-            $rules["ratings.$id"] = ['required', 'integer', 'in:1,2,3'];
+            $rules["ratings.$id"] = ['required', 'integer', 'in:0,1,2,3'];
             $messages["ratings.$id.required"] = 'Responda: '.$rating['question'];
-            $messages["ratings.$id.integer"] = $messages["ratings.$id.in"] = 'Escolha uma das três respostas.';
+            $messages["ratings.$id.integer"] = $messages["ratings.$id.in"] = 'Escolha uma das respostas.';
         }
         $ratings = $request->validate($rules, $messages)['ratings'] ?? [];
         $audit->finish(array_map('intval', $ratings) ?: null);

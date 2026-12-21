@@ -44,10 +44,52 @@ class ScoreTest extends TestCase
 
         $score = Score::of($audit->load('points'), $this->checklist);
 
-        $this->assertSame([5.5, 8.0], array_column($score->criteria, 'score'));
+        // Lighting would be 5.5, but a place people avoid keeps it at 4.
+        $this->assertSame([4.0, 8.0], array_column($score->criteria, 'score'));
         $this->assertSame([2, 1], array_column($score->criteria, 'problems'));
-        // 6.75, rounded to one decimal.
-        $this->assertSame(6.8, $score->overall);
+        $this->assertSame(6.0, $score->overall);
+    }
+
+    public function test_without_avoided_places_the_average_rounds_to_one_decimal(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 1']);
+        $audit->addPoint(['category' => 'lighting', 'severity' => 1, 'reference' => 'nº 2']);
+        $audit->addPoint(['category' => 'maintenance', 'severity' => 1, 'reference' => 'nº 3']);
+
+        $score = Score::of($audit->load('points'), $this->checklist);
+
+        $this->assertSame([7.0, 9.0], array_column($score->criteria, 'score'));
+        $this->assertSame(8.0, $score->overall);
+    }
+
+    public function test_the_groups_answer_limits_its_criterion(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->finish(['lighting' => 2, 'maintenance' => 1]);
+        $score = Score::of($audit->load('points'), $this->checklist);
+        $this->assertSame([7.0, 10.0], array_column($score->criteria, 'score'));
+        $this->assertSame([true, false], array_column($score->criteria, 'limited'));
+        $this->assertSame(8.5, $score->overall);
+        $this->assertSame('lighting', $score->worst()['id']);
+
+        [$dark] = Audit::start(AuditModelTest::attributes());
+        $dark->finish(['lighting' => 3, 'maintenance' => 1]);
+        $score = Score::of($dark->load('points'), $this->checklist);
+        // 4 and 10 average to 7, but "Escuro" keeps the street at 6 at most.
+        $this->assertSame([4.0, 10.0], array_column($score->criteria, 'score'));
+        $this->assertSame(6.0, $score->overall);
+        $this->assertNotSame('Nenhum problema no caminho.', $score->verdict());
+    }
+
+    public function test_dont_know_limits_nothing(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->finish(['lighting' => 0, 'maintenance' => 0]);
+        $score = Score::of($audit->load('points'), $this->checklist);
+
+        $this->assertNull($audit->rating('lighting'));
+        $this->assertSame(10.0, $score->overall);
     }
 
     public function test_criterion_never_goes_below_zero(): void
@@ -70,8 +112,8 @@ class ScoreTest extends TestCase
 
         $score = Score::of($audit->load('points'), $this->checklist);
 
-        // 6.5 and 10 average to 8.3, which alone would read "Poucos problemas".
-        $this->assertSame(8.3, $score->overall);
+        // 4 and 10 average to 7; a place people avoid keeps the street at 6 at most.
+        $this->assertSame(6.0, $score->overall);
         $this->assertSame('1 lugar marcado como "Evito passar". Comece os pedidos por ele.', $score->verdict());
         $this->assertSame('lighting', $score->worst()['id']);
     }
@@ -80,7 +122,7 @@ class ScoreTest extends TestCase
     {
         [$audit] = Audit::start(AuditModelTest::attributes());
         $empty = Score::of($audit->load('points'), $this->checklist);
-        $this->assertSame('Nenhum problema marcado no caminho.', $empty->verdict());
+        $this->assertSame('Nenhum problema no caminho.', $empty->verdict());
         $this->assertNull($empty->worst());
 
         $audit->addPoint(['category' => 'maintenance', 'severity' => 1, 'reference' => 'nº 2']);

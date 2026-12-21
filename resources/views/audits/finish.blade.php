@@ -23,6 +23,8 @@
                                 <label class="seg sev-{{ $value }}"><input type="radio" name="ratings[{{ $id }}]" value="{{ $value }}"
                                     @checked((int) old("ratings.$id") === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ $label }}</label>
                             @endforeach
+                            <label class="seg sev-0"><input type="radio" name="ratings[{{ $id }}]" value="0"
+                                @checked(old("ratings.$id") === '0')> <span class="dot dot-0" aria-hidden="true"></span>Não sei dizer</label>
                         </div>
                         @error("ratings.$id")<small class="error">{{ $message }}</small>@enderror
                     </fieldset>
