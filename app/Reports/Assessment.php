@@ -105,13 +105,13 @@ final class Assessment
     {
         if ($this->avoided > 0) {
             return $this->avoided === 1
-                ? '1 lugar marcado como "Evito passar". Comece os pedidos por ele.'
-                : "{$this->avoided} lugares marcados como \"Evito passar\". Comece os pedidos por eles.";
+                ? '1 lugar marcado como "Evito passar". Ele já está nos pedidos à prefeitura.'
+                : "{$this->avoided} lugares marcados como \"Evito passar\". Eles já estão nos pedidos à prefeitura.";
         }
         if (($critical = $this->count(self::CRITICAL)) > 0) {
             return $critical === 1
-                ? '1 item crítico. Comece os pedidos por ele.'
-                : "{$critical} itens críticos. Comece os pedidos por eles.";
+                ? '1 item crítico. Ele já está nos pedidos à prefeitura.'
+                : "{$critical} itens críticos. Eles já estão nos pedidos à prefeitura.";
         }
         if ($this->count(self::ATTENTION) > 0) {
             return 'Há pontos de atenção, nada crítico.';

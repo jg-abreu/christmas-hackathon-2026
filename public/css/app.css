@@ -598,3 +598,83 @@ fieldset { min-width: 0; }
 .weekly-body h3 { margin: 1.2rem 0 .5rem; font-size: 1.05rem; color: var(--muted); }
 .done-card h2 { font-size: 1.15rem; margin: .5rem 0 0; }
 .weekly-kind { margin: .8rem 0 .3rem; font-size: .9rem; }
+
+/* ---------- Polish (2026-12-21) ---------- */
+/* Header: the sections are buttons, not loose links. */
+.site-header { gap: .75rem; flex-wrap: wrap; }
+.site-nav { gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.button.nav-button { padding: .55rem 1.05rem; font-size: .92rem; min-height: 44px; }
+.button.nav-button[aria-current=page] { border-color: var(--accent); color: var(--accent); }
+.button.ghost:hover { border-color: rgba(245, 197, 66, .6); }
+@media (max-width: 30rem) {
+    .site-header { justify-content: center; }
+    .site-nav { margin-left: 0; justify-content: center; }
+    .button.nav-button { padding: .5rem .85rem; font-size: .88rem; }
+}
+
+/* The first screen of the home page is all night: the light sections start below the fold. */
+.home .hero { min-height: calc(100vh - 5rem); min-height: calc(100svh - 5rem); display: flex; align-items: center; }
+.home .hero > .wrap { width: 100%; }
+.home .hero-art svg { box-shadow: 0 40px 90px -40px rgba(245, 197, 66, .45); }
+
+/* Footer: centered, with the main links. */
+.site-footer { text-align: center; }
+.footer-inner { display: grid; gap: .35rem; justify-items: center; }
+.footer-brand { justify-content: center; font-size: 1.05rem; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; margin: .4rem 0 .6rem; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 600; }
+.footer-links a:hover { color: var(--accent); }
+.site-footer p { max-width: 40rem; }
+
+/* Boxes: softer edges, depth and a little light on hover. */
+.card, .form-card { box-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 24px 48px -32px rgba(0, 0, 0, .9); }
+.card { border-radius: 1.1rem; padding: 1.25rem 1.35rem; }
+.button { transition: transform .15s ease, box-shadow .3s ease, border-color .3s ease, background-color .3s ease; }
+.button:active { transform: scale(.97); }
+.button.primary:hover { box-shadow: 0 12px 30px -12px rgba(245, 197, 66, .6); }
+.step { transition: transform .35s var(--ease-out), box-shadow .35s ease; }
+@media (prefers-reduced-motion: no-preference) {
+    .step:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(20, 22, 29, .06), 0 22px 40px -20px rgba(20, 22, 29, .45); }
+    .criterion, .request, .panel-streets > li { animation: rise .6s var(--ease-out) both; }
+    .criteria-grid > li:nth-child(2) { animation-delay: .05s; }
+    .criteria-grid > li:nth-child(3) { animation-delay: .1s; }
+    .criteria-grid > li:nth-child(4) { animation-delay: .15s; }
+    .criteria-grid > li:nth-child(n+5) { animation-delay: .2s; }
+    .status-count strong { display: inline-block; animation: pop .5s var(--ease-out) .3s both; }
+}
+
+/* More room between blocks on the audit pages. */
+.audit-page .stack, .form-page .form-card { gap: 1.5rem; }
+.audit-page .card, .audit-page .how-it-works { margin: 1.5rem 0; }
+.audit-page .mark-card { margin: 2rem 0; }
+.audit-page .finish-cta { margin: 2rem 0; }
+.mark-step { gap: 1.25rem; }
+.mark-form .category-grid { gap: .75rem; }
+.mark-form legend { margin-bottom: 1rem; }
+.how-it-works ol { gap: .7rem; }
+.how-it-works li { line-height: 1.45; }
+.points-section { margin: 2rem 0; }
+.point-cards { gap: .8rem; }
+
+/* Emergency numbers: one button per number that opens the phone. */
+.emergency { padding: 1.25rem 1.35rem; }
+.emergency ul.calls { gap: .6rem; margin-top: .75rem; }
+.emergency li.call { display: flex; align-items: center; justify-content: space-between; gap: .75rem; grid-template-columns: none;
+    padding: .7rem .8rem .7rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: .9rem; }
+.call-who { display: grid; gap: .1rem; }
+.call-who strong { font-size: 1rem; }
+.call-who span { color: var(--muted); font-size: .88rem; }
+.emergency a.button.call-button { color: #111; background: var(--danger); border-color: var(--danger); padding: .6rem 1.1rem; flex: none; }
+.emergency a.button.call-button:hover { box-shadow: 0 10px 26px -12px rgba(255, 122, 107, .7); }
+
+/* Report: owner tools after the report, and the optional 1746 part at the end. */
+.report-owner { margin-top: 3rem; display: grid; gap: 1rem; }
+.report-owner > h2 { font-size: 1.5rem; margin: 0; }
+.report-head .back-row { margin-bottom: 1rem; }
+.optional-1746 { margin-top: 2.5rem; border-style: dashed; }
+.optional-1746 h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+.optional-1746 p { margin: 0 0 .75rem; }
+.request { margin-bottom: 1.1rem; }
+.status-hero .verdict { font-size: 1.1rem; }
+.mark-form .category-grid strong { hyphens: manual; overflow-wrap: normal; word-break: normal; }
+.meta-row span + span::before { margin-left: 0; }

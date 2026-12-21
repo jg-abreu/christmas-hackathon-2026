@@ -74,16 +74,17 @@
   function choose(index) {
     var street = options[index];
     if (!street) return;
-    input.value = street.label;
-    input.dispatchEvent(new Event('change'));
-    // The neighborhood comes with the street, unless the person typed one already.
+    // The street goes in the address with a comma, ready for the house numbers
+    // (the comma also stops new searches); the neighborhood fills itself.
+    input.value = street.name + ', ';
     var neighborhood = document.getElementById('neighborhood');
-    if (neighborhood && street.district && (neighborhood.value === '' || neighborhood.dataset.filled === '1')) {
+    if (neighborhood && street.district) {
       neighborhood.value = street.district;
-      neighborhood.dataset.filled = '1';
+      neighborhood.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    input.dispatchEvent(new Event('change'));
     close();
-    say(street.label + ' escolhida. Pode completar com o trecho.');
+    say(street.name + ' escolhida' + (street.district ? ', bairro ' + street.district : '') + '. Escreva agora os números do trecho.');
     input.focus();
     var end = input.value.length;
     input.setSelectionRange(end, end);

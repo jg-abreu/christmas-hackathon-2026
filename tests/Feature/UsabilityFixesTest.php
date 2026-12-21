@@ -147,7 +147,7 @@ class UsabilityFixesTest extends TestCase
         $audit->finish();
 
         $this->get(route('audits.report', $audit))->assertSee('18/12/2026')->assertDontSee('22:39');
-        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))->assertSee('18/12/2026 22:39');
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))->assertSee('18/12/2026 22:39');
     }
 
     public function test_taking_an_audit_off_the_panel_closes_its_read_only_link(): void

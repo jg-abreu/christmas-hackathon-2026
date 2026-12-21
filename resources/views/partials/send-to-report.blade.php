@@ -3,8 +3,10 @@
 @if ($audit->isPublished())
     <div class="sent-box stack" id="send">
         <p class="sent-status" @if (session('published') || session('finished')) role="status" @endif><strong>✓ Mandada para o relatório da semana.</strong>
-            Vai no relatório de segunda-feira, {{ $sendDay }}.@if ($audit->neighborhood) Já está no
-            <a href="{{ route('panel.show', \App\Support\Neighborhood::key($audit->neighborhood)) }}">painel de {{ $audit->neighborhood }}</a>.@endif</p>
+            Vai no relatório de segunda-feira, {{ $sendDay }}.@if ($audit->neighborhood) Já está no painel de {{ $audit->neighborhood }}.@endif</p>
+        @if ($audit->neighborhood)
+            <p class="share-actions"><a class="button pill ghost" href="{{ route('panel.show', \App\Support\Neighborhood::key($audit->neighborhood)) }}">Ver o painel de {{ $audit->neighborhood }}</a></p>
+        @endif
         @if ($canEdit)
             <form action="{{ route('audits.unpublish', $audit) }}" method="post">
                 @csrf
@@ -26,8 +28,8 @@
                 @error('neighborhood')<small class="error">{{ $message }}</small>@enderror
             </label>
         @endunless
-        <p class="muted">A auditoria entra no <a href="{{ route('panel.index') }}">painel por bairro</a> e aparece para quem for auditar a mesma rua.
-            O local fica arredondado (uns 100 metros) e só a data aparece, sem horário. As referências e observações que vocês escreveram aparecem como estão.
+        <p class="muted">A auditoria entra no painel por bairro e aparece para quem for auditar a mesma rua.
+            O lugar aparece de forma aproximada, a cerca de um quarteirão, e só com o dia, sem a hora. As referências e observações que vocês escreveram aparecem como estão.
             Dá para desfazer depois.</p>
         <button type="submit" class="button primary pill" data-confirm="Toque de novo para confirmar o envio">Mandar para o relatório da semana</button>
     </form>

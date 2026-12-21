@@ -48,7 +48,8 @@ class StoreAuditRequest extends FormRequest
     /** "Rua Bela, do nº 100 ao 300", or the area as typed when no number was given. */
     public function areaName(): string
     {
-        $area = trim($this->validated('area_name'));
+        // A street picked from the list arrives as "Rua Bela, " when no number was typed after it.
+        $area = rtrim(trim($this->validated('area_name')), ' ,');
         $from = $this->validated('number_from');
         $to = $this->validated('number_to');
 
@@ -88,7 +89,7 @@ class StoreAuditRequest extends FormRequest
     {
         return [
             'walk_type.*' => 'Escolha como vai ser a caminhada.',
-            'area_name.required' => 'Dê um nome à área, por exemplo "Rua Bela, da estação até a escola".',
+            'area_name.required' => 'Escreva a rua e os números do trecho, por exemplo "Rua Bela, do nº 100 ao 300".',
             'area_name.max' => 'No máximo 120 caracteres.',
             'neighborhood.required' => 'Em que bairro fica? Por exemplo "Tijuca".',
             'neighborhood.max' => 'No máximo 80 caracteres.',

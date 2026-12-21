@@ -1,6 +1,7 @@
 // Turns the "mark a problem" form into one question per screen:
-// category, then severity, then where, then the note. A tap only picks the
-// answer, so people can check what they tapped; "Continuar" moves on. The phone's back button goes back one question, and the
+// category, then severity, then where, then the note. On the marking form a tap
+// only picks the answer, so people can check what they tapped; "Continuar" moves on.
+// On the finish form (data-auto-advance) a tap answers and moves on by itself. The phone's back button goes back one question, and the
 // answers survive a reload. Without JavaScript the whole form shows at once.
 (function () {
   var form = document.querySelector('.mark-form');
@@ -12,16 +13,11 @@
 
   var progress = document.createElement('div');
   progress.className = 'step-progress';
+  // No "question 2 of 4" on screen: only screen readers hear which step this is.
   var label = document.createElement('p');
-  label.className = 'step-label';
+  label.className = 'step-label sr-only';
   label.setAttribute('aria-live', 'polite');
-  var bar = document.createElement('div');
-  bar.className = 'step-bar';
-  bar.setAttribute('aria-hidden', 'true');
-  var fill = document.createElement('span');
-  bar.appendChild(fill);
   progress.appendChild(label);
-  progress.appendChild(bar);
   form.insertBefore(progress, steps[0]);
 
   steps.forEach(function (step, i) {
@@ -58,6 +54,20 @@
       advance(i);
     }
   });
+
+  // Finish questions: tapping an answer goes to the next question after a short
+  // pause, so the choice is seen. Keyboard arrows only move the choice, so they wait.
+  if (form.hasAttribute('data-auto-advance')) {
+    var pointer = false;
+    form.addEventListener('pointerdown', function () { pointer = true; });
+    form.addEventListener('keydown', function () { pointer = false; });
+    form.addEventListener('change', function (event) {
+      if (!pointer || event.target.type !== 'radio') return;
+      var i = steps.indexOf(event.target.closest('.mark-step'));
+      if (i !== current || i >= steps.length - 1) return;
+      setTimeout(function () { if (current === i) advance(i); }, 280);
+    });
+  }
 
   // Nothing is sent before the last step: Enter on a choice, or any implicit
   // submit, answers the current step instead (the last step says what happens).
@@ -124,7 +134,6 @@
     var text = steps[i].getAttribute('data-label') || 'Pergunta ' + (i + 1) + ' de ' + questions;
     label.textContent = text;
     label.setAttribute('aria-label', text + ': ' + name);
-    fill.style.width = ((i + 1) / steps.length * 100) + '%';
     if (!quiet) steps[i].focus({ preventScroll: true });
     if (!quiet) progress.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }

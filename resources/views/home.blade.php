@@ -2,7 +2,6 @@
 @section('title', 'Início')
 @section('main-class', 'home')
 @section('content')
-    @php($demo = \App\Support\Demo::enabled() && \App\Support\Demo::entry())
 
     <section class="hero band-dark" aria-labelledby="hero-title">
         <div class="wrap hero-grid">
@@ -12,15 +11,11 @@
                     <span class="line accent">Transforme o medo em solução.</span>
                 </h1>
                 <p class="lead">Caminhe pela rua, em grupo ou no seu trajeto, e marque no celular o que dá medo, como um poste apagado.
-                    O aplicativo escreve os pedidos e leva tudo à prefeitura no relatório da semana.</p>
+                    Toda segunda-feira, o projeto junta as auditorias da semana num relatório por bairro e manda por e-mail à prefeitura.</p>
                 <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
                     <strong data-resume-area></strong>. <a href="{{ route('home') }}">Continuar a auditoria <span aria-hidden="true">→</span></a></p>
                 <div class="actions">
-                    <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
-                    @if ($demo)
-                        <a href="{{ route('demo') }}" class="button pill ghost">Ver um exemplo (dados fictícios)</a>
-                    @endif
-                    <a href="{{ route('panel.index') }}" class="button pill ghost">Ver o painel por bairro</a>
+                    <a href="{{ route('audits.create') }}" class="button primary pill">Começar uma auditoria <span aria-hidden="true">→</span></a>
                 </div>
                 <ul class="badges">
                     <li>Sem cadastro e sem nome</li>
@@ -41,17 +36,18 @@
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">1</span>
                     <h3>Caminhe e marque</h3>
-                    <p>Em cada lugar que preocupa, escolha o item, a gravidade e onde fica.</p>
+                    <p>À noite, ande pela rua com o celular. Em cada lugar que dá medo, marque o problema, a gravidade e onde fica.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
-                    <h3>Conclua</h3>
-                    <p>Cada item fica bom, em atenção ou crítico. Toda segunda-feira o relatório da semana vai à prefeitura, por bairro.</p>
+                    <h3>Conclua e mande</h3>
+                    <p>No fim, responda algumas perguntas e toque em "Concluir e mandar". A auditoria entra no painel do bairro.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
-                    <h3>Refaça e compare</h3>
-                    <p>No mês seguinte, refaça a caminhada e veja o que mudou.</p>
+                    <h3>O relatório da semana</h3>
+                    <p>Toda segunda-feira, o projeto manda à prefeitura um e-mail com os pedidos de cada rua, separados por bairro e por órgão.
+                        Você não precisa fazer mais nada. No mês seguinte, refaça a caminhada e veja o que mudou.</p>
                 </li>
             </ol>
         </div>
@@ -96,9 +92,9 @@
                 <span class="line accent">expor ninguém</span>
             </h2>
             <ul class="ticks privacy-card reveal">
-                <li>Sem conta, sem nome e sem foto. O aplicativo guarda só o problema, a gravidade e onde fica.</li>
-                <li>Nada fica público antes de concluir. Depois, o local aparece arredondado (uns 100 metros) e só com a data.</li>
-                <li>Nomes, telefones, CPF e placas são recusados. Dá para tirar a auditoria do ar a qualquer momento.</li>
+                <li>Você não cria conta, não diz o seu nome e não tira foto. O aplicativo guarda só o problema e o lugar.</li>
+                <li>Ninguém vê nada antes de você concluir. Depois, o lugar aparece de forma aproximada, a cerca de um quarteirão, e só com o dia, sem a hora.</li>
+                <li>O aplicativo não aceita nomes, telefones, CPF nem placas de carro. Você pode tirar a sua auditoria do ar quando quiser.</li>
             </ul>
         </div>
     </section>

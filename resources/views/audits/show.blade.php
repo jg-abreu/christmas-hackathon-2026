@@ -3,7 +3,7 @@
 @section('main-class', 'form-page audit-page')
 @section('content')
     <header class="page-head">
-        <p class="eyebrow">{{ $audit->isFinished() ? 'Auditoria concluída' : 'Passo 2 de 3 · em andamento' }}</p>
+        <p class="eyebrow">{{ $audit->isFinished() ? 'Auditoria concluída' : 'Em andamento' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         <p class="meta-row">
             {{-- Strangers see only the day: the hour would show a routine. --}}
@@ -54,10 +54,6 @@
     @endif
 
     @if ($canEdit && ! $audit->isFinished())
-        @if ($audit->isRoute())
-            <p class="notice">Não pare nem desvie do caminho por causa do aplicativo.</p>
-        @endif
-
         <section class="card how-it-works now-what" aria-labelledby="now-title">
             <h2 id="now-title">O que fazer agora</h2>
             <p>Viu algo que dá medo? Marque abaixo, no lugar onde está. Não viu nada? Siga andando.
@@ -82,7 +78,7 @@
                         <label class="choice tile">
                             <input type="radio" name="category" value="{{ $id }}" required @checked(old('category') === $id)>
                             @include('partials.category-icon', ['key' => $id])
-                            <span><strong>{{ $c['name'] }}</strong><small class="sr-only">{{ $c['question'] }}</small></span>
+                            <span><strong>{{ $c['problem'] ?? $c['name'] }}</strong><small class="sr-only">{{ $c['name'] }}: {{ $c['question'] }}</small></span>
                         </label>
                     @endforeach
                     @error('category')<small class="error">{{ $message }}</small>@enderror
@@ -172,8 +168,7 @@
             <a class="button primary pill" href="{{ route('audits.report', $audit) }}">Ver relatório e pedidos à prefeitura <span aria-hidden="true">→</span></a>
             @if ($canEdit && ! $audit->isWithdrawn())
                 <div class="share-link stack">
-                    <label for="share-link"><strong>Link para compartilhar</strong>
-                        <small class="hint">Só leitura, com o local arredondado.</small></label>
+                    <label for="share-link"><strong>Link para compartilhar</strong></label>
                     <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
                     <p class="share-actions">
                         <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>

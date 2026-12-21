@@ -102,16 +102,17 @@ class CityRequestTest extends TestCase
         $this->assertSame([['name' => null, 'url' => CityRequest::HOME_1746]], $requests['district']->services($checklist));
     }
 
-    public function test_the_report_offers_to_open_the_right_1746_page(): void
+    public function test_the_1746_is_only_an_optional_part_at_the_end_of_the_report(): void
     {
         [$audit] = Audit::start(AuditModelTest::attributes());
         $audit->addPoint(['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 10']);
         $audit->finish();
 
+        // The project sends the requests; each one no longer has its own 1746 buttons.
         $this->get(route('audits.report', $audit))->assertOk()
-            ->assertSee('href="https://carioca.rio/servicos/reparo-de-lampada-apagada/"', false)
-            ->assertSee('data-copy-open="request-0"', false)
-            ->assertSee('Abrir no 1746: Reparo de luminária')
-            ->assertSee('Ligar para o 1746');
+            ->assertDontSee('data-copy-open', false)
+            ->assertDontSee('Abrir no 1746: Reparo de luminária')
+            ->assertSeeInOrder(['Pedidos à prefeitura', 'Marcações', 'Quer abrir também no 1746?', 'Ligar para o 1746'])
+            ->assertSee('href="'.CityRequest::HOME_1746.'"', false);
     }
 }

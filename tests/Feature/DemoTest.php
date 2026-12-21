@@ -32,7 +32,7 @@ class DemoTest extends TestCase
         $this->assertTrue($entry->previous->isFinished());
         $this->assertTrue($entry->points->every(fn ($p) => ! $p->hasCoordinates()));
 
-        $this->get('/')->assertSee('Ver um exemplo (dados fictícios)');
+        $this->get('/')->assertSee('href="'.route('demo').'"', false);
         $this->get('/demo')->assertRedirect(route('audits.report', $entry));
         $this->get(route('audits.report', $entry))
             ->assertOk()
