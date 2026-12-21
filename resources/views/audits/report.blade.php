@@ -44,6 +44,11 @@
             <p>Esta é uma nova auditoria da mesma área. A
                 <a href="{{ route('audits.report', $comparison->previous) }}">anterior</a> foi feita em
                 {{ $comparison->previous->walked_at->format('d/m/Y') }}.</p>
+            @if (! $audit->isRoute() && ! $comparison->previous->isRoute() && $audit->participants !== $comparison->previous->participants)
+                <p class="muted">Desta vez {{ $audit->participants < $comparison->previous->participants ? 'caminharam menos' : 'caminharam mais' }}
+                    pessoas ({{ $audit->participants }}, antes {{ $comparison->previous->participants }}). Com menos gente, é normal marcar menos,
+                    então compare também o que o grupo achou.</p>
+            @endif
             <p class="change">Nota geral: <strong>{{ Score::format($comparison->before->overall) }}</strong> →
                 <strong>{{ Score::format($comparison->after->overall) }}</strong>
                 <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ Score::format($comparison->overallChange()) }})</span></p>
@@ -78,8 +83,8 @@
                 @php($total = $comparison->previous->points->count())
                 <p>{{ $comparison->seenAgain }} de {{ $total }} {{ $total === 1 ? 'problema da auditoria anterior foi encontrado' : 'problemas da auditoria anterior foram encontrados' }} de novo.</p>
                 @if ($comparison->notFoundAgain->isNotEmpty())
-                    <h3>Não encontrados desta vez</h3>
-                    <p class="muted">Talvez tenham sido resolvidos. Confira no local.</p>
+                    <h3>Não marcados desta vez</h3>
+                    <p class="muted">Podem ter sido resolvidos, ou o grupo não passou por eles. Confira no local antes de dar por resolvido.</p>
                     <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
                             <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null])</li>
@@ -99,15 +104,18 @@
                     <span class="criterion-name">{{ $c['name'] }}</span>
                     <span class="criterion-score"><strong>{{ Score::format($c['score']) }}</strong><span class="sr-only"> de 10</span></span>
                     <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] * 10 }}%"></span></span>
-                    <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhum problema' : $c['problems'].' '.($c['problems'] === 1 ? 'problema' : 'problemas') }}</span>
+                    <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhuma marcação' : $c['problems'].' '.($c['problems'] === 1 ? 'marcação' : 'marcações') }}</span>
                     @if ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
                         <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>O grupo achou: <strong>{{ $felt }}</strong></span>
                     @endif
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Cada problema tira 1, 2 ou 3,5 pontos do critério, pela gravidade.
-            @if ($audit->ratings) "O grupo achou" é a resposta ao concluir. Ela não entra na nota. @endif</p>
+        <p class="muted">Cada marcação tira 1, 2 ou 3,5 pontos do critério, pela gravidade. Um lugar marcado "Evito passar"
+            deixa o critério em no máximo 4.
+            @if ($audit->ratings) "O grupo achou" é a resposta ao concluir e também conta: a resposta do meio deixa o
+                critério em no máximo 7, e a pior, em no máximo 4. @endif
+            Com algum lugar "Evito passar" ou alguma pior resposta, a nota geral fica em no máximo 6.</p>
     </section>
 
     @if (count($requests) > 0)

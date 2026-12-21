@@ -77,7 +77,18 @@ class RatingsTest extends TestCase
         $this->get(route('audits.report', $audit))->assertOk()
             ->assertSeeInOrder(['Iluminação e visibilidade', 'O grupo achou:', 'Escuro'])
             ->assertSee('Movimentado')
-            ->assertSee('Ela não entra na nota.');
+            ->assertSee('também conta');
+    }
+
+    public function test_dont_know_is_an_answer(): void
+    {
+        [$audit, $key] = $this->audit();
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.finish.confirm', $audit))->assertSee('Não sei dizer');
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.finish', $audit), ['ratings' => ['lighting' => 0] + self::all(1)])
+            ->assertRedirect(route('audits.report', $audit));
+        $this->assertNull($audit->fresh()->rating('lighting'));
     }
 
     public function test_the_re_audit_compares_what_the_group_felt(): void
