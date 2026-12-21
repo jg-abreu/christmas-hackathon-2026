@@ -22,6 +22,9 @@ class Point extends Model
 {
     use HasUuids;
 
+    /** How severity reads on screen, the same words the group picked when marking. */
+    public const SEVERITY_LABELS = [1 => 'Incomoda', 2 => 'Preocupa', 3 => 'Evito passar'];
+
     protected $fillable = ['category', 'severity', 'latitude', 'longitude', 'reference', 'note'];
 
     protected function casts(): array

@@ -1,0 +1,68 @@
+// Small helpers for every form in the app. Without JavaScript the forms still work.
+(function () {
+  // A form sends once: its submit button stays disabled while the request runs,
+  // so a double tap on "Salvar marcação" doesn't save the same point twice.
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (event.defaultPrevented || form.dataset.sending) return;
+    form.dataset.sending = '1';
+    form.setAttribute('aria-busy', 'true');
+    form.querySelectorAll('button[type=submit], button:not([type])').forEach(function (button) {
+      button.disabled = true;
+    });
+  });
+
+  // Coming back with the browser's back button shows the page from cache: let it send again.
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-sending]').forEach(function (form) {
+      delete form.dataset.sending;
+      form.removeAttribute('aria-busy');
+      form.querySelectorAll('button[disabled]').forEach(function (button) { button.disabled = false; });
+    });
+  });
+
+  // Buttons with data-confirm ask for a second tap instead of a pop-up.
+  document.querySelectorAll('button[data-confirm]').forEach(function (button) {
+    var original = button.innerHTML;
+    var timer = null;
+    button.addEventListener('click', function (event) {
+      if (button.dataset.armed) return;
+      event.preventDefault();
+      button.dataset.armed = '1';
+      button.classList.add('is-armed');
+      button.textContent = button.getAttribute('data-confirm');
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        delete button.dataset.armed;
+        button.classList.remove('is-armed');
+        button.innerHTML = original;
+      }, 5000);
+    });
+  });
+
+  // Remembers the audit being walked on this phone, so the home page can offer to go back to it.
+  var open = document.querySelector('[data-resume-url]');
+  try {
+    if (open) {
+      if (open.getAttribute('data-resume-done') === '1') {
+        var saved = JSON.parse(localStorage.getItem('auditoria.open') || 'null');
+        if (saved && saved.url === open.getAttribute('data-resume-url')) localStorage.removeItem('auditoria.open');
+      } else {
+        localStorage.setItem('auditoria.open', JSON.stringify({
+          url: open.getAttribute('data-resume-url'),
+          area: open.getAttribute('data-resume-area'),
+          at: Date.now()
+        }));
+      }
+    }
+    var slot = document.querySelector('[data-resume-slot]');
+    var item = JSON.parse(localStorage.getItem('auditoria.open') || 'null');
+    // Two weeks is longer than any walk; after that the hint is just noise.
+    if (slot && item && item.url && Date.now() - item.at < 14 * 24 * 3600 * 1000) {
+      var link = slot.querySelector('a');
+      link.href = item.url;
+      slot.querySelector('[data-resume-area]').textContent = item.area;
+      slot.hidden = false;
+    }
+  } catch (e) { /* private mode or storage off: no hint */ }
+})();

@@ -11,6 +11,11 @@
         </p>
     </header>
 
+    @if ($canEdit)
+        <span hidden data-resume-url="{{ route('audits.show', $audit) }}" data-resume-area="{{ $audit->area_name }}"
+              data-resume-done="{{ $audit->isFinished() ? '1' : '0' }}"></span>
+    @endif
+
     @if ($canEdit && $editLink)
         <details class="card edit-link" @if (session('editLink') || $audit->isFinished()) open @endif>
             <summary><strong>Guarde o link de edição</strong></summary>
@@ -20,6 +25,10 @@
             <input type="text" id="edit-link" readonly value="{{ $editLink }}" aria-label="Link de edição" onfocus="this.select()">
             <button type="button" class="button pill copy" data-target="edit-link" hidden>Copiar link</button>
         </details>
+    @endif
+
+    @if (session('closed'))
+        <p class="notice" role="status">Esta auditoria já foi concluída, então não recebe mais marcações.</p>
     @endif
 
     @if (! $canEdit && ! $audit->isFinished())
@@ -33,12 +42,12 @@
             <p class="notice">Não pare nem desvie do caminho por causa do aplicativo.</p>
         @endif
 
-        <section class="form-card mark-card">
+        <section class="form-card mark-card" id="mark">
             <h2>Marcar um problema</h2>
-            @if (session('saved'))<p class="notice" role="status">Marcação salva.</p>@endif
+            @if (session('saved'))<p class="notice" role="status">Marcação salva ({{ $audit->points->count() }} no total). Marque a próxima ou conclua a auditoria no fim da página.</p>@endif
             @error('limit')<p class="error" role="alert">{{ $message }}</p>@enderror
 
-            <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack mark-form">
+            <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack mark-form" @if (session('saved')) data-fresh @endif>
                 @csrf
                 <x-honeypot/>
                 @if ($errors->any() && ! $errors->has('limit'))
@@ -62,9 +71,9 @@
                 <fieldset class="choices">
                     <legend>Qual a gravidade?</legend>
                     <div class="severity segmented">
-                        @foreach ([1 => 'incomoda', 2 => 'preocupa', 3 => 'evito passar'] as $value => $label)
+                        @foreach (\App\Models\Point::SEVERITY_LABELS as $value => $label)
                             <label class="seg sev-{{ $value }}"><input type="radio" name="severity" value="{{ $value }}"
-                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ ucfirst($label) }}</label>
+                                          @checked((int) old('severity', 2) === $value)> <span class="dot dot-{{ $value }}" aria-hidden="true"></span>{{ $label }}</label>
                         @endforeach
                     </div>
                     @error('severity')<small class="error">{{ $message }}</small>@enderror
@@ -100,17 +109,24 @@
         </section>
     @endif
 
+    @if (session('removed'))<p class="notice" role="status">Marcação removida.</p>@endif
+
     @if (($canEdit || $audit->isFinished()) && $audit->points->isNotEmpty())
         <section id="points" class="points-section">
-            <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'marcação' : 'marcações' }}</h2>
+            <div class="points-head">
+                <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'marcação' : 'marcações' }}</h2>
+                @if ($canEdit && ! $audit->isFinished() && ! $audit->isRoute())
+                    <a class="nav" href="{{ route('audits.show', $audit) }}#points">Atualizar a lista<span class="sr-only"> com as marcações do grupo</span></a>
+                @endif
+            </div>
             <ol class="points point-cards">
                 @foreach ($audit->points as $p)
                     <li class="sev-{{ $p->severity }}">
-                        @include('audits._point', ['p' => $p])
+                        @include('audits._point', ['p' => $p, 'coordinates' => false])
                         @if ($canEdit && ! $audit->isFinished())
                             <form method="post" action="{{ route('audits.points.destroy', [$audit, $p->id]) }}">
                                 @csrf
-                                <button type="submit" class="link">remover<span class="sr-only"> a marcação {{ $loop->iteration }}</span></button>
+                                <button type="submit" class="link" data-confirm="Toque de novo para remover">remover<span class="sr-only"> a marcação {{ $loop->iteration }}</span></button>
                             </form>
                         @endif
                     </li>

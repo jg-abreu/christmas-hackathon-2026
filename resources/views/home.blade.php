@@ -14,6 +14,8 @@
                 <p class="lead">Uma auditoria é uma fiscalização a pé: você caminha pela rua e anota o que dá medo.
                     Faça em grupo ou no trajeto que você já faz e marque no celular cada lugar que preocupa, como um poste apagado ou um ponto de ônibus vazio. No fim, o aplicativo dá uma nota para a área
                     e escreve os pedidos para a prefeitura.</p>
+                <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
+                    <strong data-resume-area></strong>. <a href="{{ route('home') }}">Continuar a auditoria <span aria-hidden="true">→</span></a></p>
                 <div class="actions">
                     <a href="{{ route('audits.create') }}" class="button primary pill">Nova auditoria <span aria-hidden="true">→</span></a>
                     @if ($demo)

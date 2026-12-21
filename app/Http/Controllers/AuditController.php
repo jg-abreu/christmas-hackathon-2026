@@ -74,19 +74,23 @@ class AuditController extends Controller
     public function addPoint(StorePointRequest $request, Audit $audit): RedirectResponse
     {
         $this->requireKey($request, $audit);
-        abort_if($audit->isFinished(), 409);
+        if ($audit->isFinished()) {
+            return $this->alreadyFinished($audit);
+        }
         $audit->addPoint($request->validated());
 
-        return redirect(route('audits.show', $audit).'#points')->with('saved', true);
+        return redirect(route('audits.show', $audit).'#mark')->with('saved', true);
     }
 
     public function removePoint(Request $request, Audit $audit, string $point): RedirectResponse
     {
         $this->requireKey($request, $audit);
-        abort_if($audit->isFinished(), 409);
+        if ($audit->isFinished()) {
+            return $this->alreadyFinished($audit);
+        }
         $audit->removePoint($point);
 
-        return redirect(route('audits.show', $audit).'#points');
+        return redirect(route('audits.show', $audit).'#points')->with('removed', true);
     }
 
     /** Finishing locks the audit, so it goes through a confirmation page (works without JS). */
@@ -129,6 +133,12 @@ class AuditController extends Controller
         $audit->publish();
 
         return redirect()->route('audits.show', $audit);
+    }
+
+    /** A page left open (or reached with "back") after the audit was finished. */
+    private function alreadyFinished(Audit $audit): RedirectResponse
+    {
+        return redirect()->route('audits.show', $audit)->with('closed', true);
     }
 
     private function requireKey(Request $request, Audit $audit): void

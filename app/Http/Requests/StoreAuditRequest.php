@@ -31,6 +31,19 @@ class StoreAuditRequest extends FormRequest
         ];
     }
 
+    /**
+     * Always back to the form. The default "previous URL" can be one of the
+     * JSON lookups the form calls while the street is typed.
+     */
+    protected function getRedirectUrl(): string
+    {
+        $previous = $this->input('previous_id');
+
+        return is_string($previous) && \Illuminate\Support\Str::isUuid($previous) && Audit::whereKey($previous)->exists()
+            ? route('audits.create', ['previous' => $previous])
+            : route('audits.create');
+    }
+
     public function messages(): array
     {
         return [

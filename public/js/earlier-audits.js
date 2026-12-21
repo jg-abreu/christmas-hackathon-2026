@@ -66,7 +66,7 @@
     if (key.length < 3) { clear(); return; }
     controller = window.AbortController ? new AbortController() : null;
     fetch(url + '?area=' + encodeURIComponent(input.value), {
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
       signal: controller ? controller.signal : undefined
     })
       .then(function (r) { return r.ok ? r.json() : { audits: [] }; })

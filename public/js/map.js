@@ -24,8 +24,10 @@
     const markers = points.map(function (p) {
         return L.circleMarker([p.lat, p.lon], {
             radius: 9, weight: 2, color: '#11131a', fillColor: colors[p.severity], fillOpacity: 0.95,
-        }).bindPopup(p.number + '. ' + p.label + ' · gravidade ' + p.severity);
+        }).bindPopup(p.number + '. ' + p.label + ' · ' + ({1: 'incomoda', 2: 'preocupa', 3: 'evito passar'})[p.severity]);
     });
     const group = L.featureGroup(markers).addTo(map);
+    // The list below has the same points; keep the zoom buttons out of the tab order.
+    el.querySelectorAll('.leaflet-control-zoom a').forEach(function (a) { a.setAttribute('tabindex', '-1'); });
     map.fitBounds(group.getBounds().pad(0.3), {maxZoom: 18});
 })();
