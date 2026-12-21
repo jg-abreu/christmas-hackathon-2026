@@ -7,8 +7,8 @@
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            <p class="notice no-print" role="status">Auditoria concluída. Abaixo está o link para compartilhar. Para publicar ou
-                refazer, volte à <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+            <p class="notice no-print" role="status">Auditoria concluída. Para mandar {{ $audit->isRoute() ? 'a alguém' : 'ao grupo' }} ou à prefeitura, use o link para compartilhar, logo abaixo.
+                Publicar é opcional e fica na <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
         @endif
         @if ($precise)
             {{-- The audit is finished: the home page no longer offers to continue it. --}}
@@ -105,7 +105,7 @@
                 <p>{{ $comparison->seenAgain }} de {{ $total }} {{ $total === 1 ? 'problema da auditoria anterior foi encontrado' : 'problemas da auditoria anterior foram encontrados' }} de novo.</p>
                 @if ($comparison->notFoundAgain->isNotEmpty())
                     <h3>Não marcados desta vez</h3>
-                    <p class="muted">Podem ter sido resolvidos, ou o grupo não passou por eles. Confira no local antes de dar por resolvido.</p>
+                    <p class="muted">Podem ter sido resolvidos, ou {{ $audit->isRoute() ? 'você não passou' : 'o grupo não passou' }} por eles. Confira no local antes de dar por resolvido.</p>
                     <ol class="points point-cards">
                         @foreach ($comparison->notFoundAgain as $p)
                             <li class="sev-{{ $p->severity }}">@include('audits._point', ['p' => $p, 'confirmation' => null, 'coordinates' => $precise ?: 'approx'])</li>
@@ -119,7 +119,8 @@
     <section class="report-section">
         <h2>Situação de cada item</h2>
         <ul class="criteria-grid">
-            @foreach ($assessment->criteria as $c)
+            {{-- Worst first, so what needs action is at the top. --}}
+            @foreach (collect($assessment->criteria)->sortByDesc(fn ($c) => Assessment::RANK[$c['status']] ?? 0) as $c)
                 <li class="criterion is-{{ $c['status'] }}">
                     <span class="criterion-icon">@include('partials.category-icon', ['key' => $c['id']])</span>
                     <span class="criterion-name">{{ $c['name'] }}</span>

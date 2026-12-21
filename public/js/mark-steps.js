@@ -189,3 +189,28 @@
   if (history.replaceState) history.replaceState({ markStep: start }, '');
   show(start, start === 0, true);
 })();
+
+// "Concluir auditoria" while a mark is half filled in would leave it behind
+// without a word. The first tap says so; a second one goes ahead.
+(function () {
+  var link = document.querySelector('[data-finish]');
+  var form = document.querySelector('.mark-form');
+  if (!link || !form || !form.elements.category) return;
+  var warning = null;
+  function started() {
+    var category = Array.prototype.some.call(form.querySelectorAll('input[name=category]'), function (r) { return r.checked; });
+    var typed = ['reference', 'note'].some(function (name) { return form.elements[name] && form.elements[name].value.trim() !== ''; });
+    return category || typed;
+  }
+  link.addEventListener('click', function (event) {
+    if (warning || !started()) return;
+    event.preventDefault();
+    warning = document.createElement('p');
+    warning.className = 'error';
+    warning.setAttribute('role', 'alert');
+    warning.setAttribute('tabindex', '-1');
+    warning.textContent = 'Você começou uma marcação e ainda não salvou. Volte e toque em "Salvar marcação", ou toque de novo em Concluir para deixá-la de fora.';
+    link.parentNode.insertBefore(warning, link);
+    warning.focus();
+  });
+})();

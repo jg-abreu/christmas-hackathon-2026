@@ -64,4 +64,23 @@ class CityRequestTest extends TestCase
         $this->assertStringContainsString('uma pessoa que faz esse trajeto no dia a dia registrou problemas',
             CityRequest::of($audit->load('points'), $this->checklist)[0]->text);
     }
+
+    public function test_items_found_bad_without_a_mark_also_go_in_the_request(): void
+    {
+        $checklist = app(\App\Support\Checklist::class);
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'maintenance', 'severity' => 1, 'reference' => 'nº 10']);
+        $audit->finish(['lighting' => 3, 'people' => 1, 'help' => 1, 'signs' => 1, 'transport' => 1,
+            'sidewalk' => 2, 'harassment' => 1]);
+
+        $requests = CityRequest::of($audit->load('points'), $checklist);
+
+        $this->assertSame(['lighting', 'works'], array_map(fn ($r) => $r->bodyId, $requests));
+        $this->assertSame(['lighting'], $requests[0]->rated);
+        $this->assertStringContainsString('Encontramos 1 problema', $requests[0]->text);
+        $this->assertStringContainsString('1. Iluminação e visibilidade, no trecho todo: à pergunta "', $requests[0]->text);
+        $this->assertStringContainsString('o grupo respondeu "Escuro".', $requests[0]->text);
+        $this->assertStringContainsString('Encontramos 2 problemas', $requests[1]->text);
+        $this->assertStringContainsString('2. Calçada e acessibilidade, no trecho todo', $requests[1]->text);
+    }
 }

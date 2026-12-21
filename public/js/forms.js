@@ -33,6 +33,16 @@
     window.addEventListener('load', function () { setTimeout(focusNotice, 60); });
   }
 
+  // Same for a form error ("Este texto parece ter um telefone"): the page
+  // reloads at the top, and an error below the fold reads as "saved".
+  var failed = arrived ? null : document.querySelector('.error[role=alert]');
+  if (failed) {
+    failed.setAttribute('tabindex', '-1');
+    var focusError = function () { failed.focus(); failed.scrollIntoView({ block: 'center' }); };
+    focusError();
+    window.addEventListener('load', function () { setTimeout(focusError, 60); });
+  }
+
   // The phone's own share sheet (WhatsApp and the rest), where the browser has one.
   if (navigator.share) {
     document.querySelectorAll('button[data-share]').forEach(function (button) {

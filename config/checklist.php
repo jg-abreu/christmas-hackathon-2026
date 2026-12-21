@@ -100,7 +100,7 @@ return [
             'question' => 'Há um lugar onde costumam mexer, seguir ou intimidar quem passa?',
             'body' => 'order',
             'rating' => [
-                'question' => 'Sentiram risco de assédio no caminho?',
+                'question' => 'Houve risco de assédio no caminho?',
                 'answers' => [1 => 'Não', 2 => 'Um pouco', 3 => 'Sim, bastante'],
             ],
         ],

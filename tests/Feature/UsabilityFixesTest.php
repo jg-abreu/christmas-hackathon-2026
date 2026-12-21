@@ -88,7 +88,7 @@ class UsabilityFixesTest extends TestCase
 
         $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
             ->assertSee('Link para compartilhar')->assertSee(route('audits.report', $audit))
-            ->assertSee('não envia os pedidos', false);
+            ->assertSee('Não envia os pedidos', false)->assertSee('não precisa publicar');
         $this->withCookie('edit_'.$audit->id, $key)->followingRedirects()->post(route('audits.publish', $audit))
             ->assertSee('Auditoria publicada');
         $this->assertTrue($audit->fresh()->isPublished());
@@ -156,5 +156,31 @@ class UsabilityFixesTest extends TestCase
         $this->assertTrue($same::sameReference('Poste apagado na esquina com a Rua Flor', 'esquina da rua Flor, poste'));
         $this->assertFalse($same::sameReference('Em frente ao nº 120', 'Em frente ao nº 300'));
         $this->assertFalse($same::sameReference('Esquina do bar', 'Ponto de ônibus da escola'));
+    }
+
+    public function test_a_mark_sent_after_someone_finished_is_shown_back(): void
+    {
+        [$audit, $key] = \App\Models\Audit::start(AuditModelTest::attributes());
+        $audit->finish();
+
+        $this->withCookie('edit_'.$audit->id, $key)
+            ->post(route('audits.points.store', $audit), ['category' => 'lighting', 'severity' => 3, 'reference' => 'Poste do nº 40'])
+            ->assertRedirect(route('audits.show', $audit));
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
+            ->assertSee('concluída por outra pessoa do grupo')
+            ->assertSee('A sua marcação não foi salva')
+            ->assertSee('Poste do nº 40');
+        $this->assertSame(0, $audit->points()->count());
+    }
+
+    public function test_the_marking_page_says_what_to_do_now(): void
+    {
+        [$audit, $key] = \App\Models\Audit::start(AuditModelTest::attributes());
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
+            ->assertSee('O que fazer agora')
+            ->assertSee('Só uma pessoa do grupo conclui')
+            ->assertSee('Convidar o grupo para marcar junto')
+            ->assertSee('data-finish', false);
     }
 }
