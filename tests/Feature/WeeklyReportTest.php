@@ -98,7 +98,7 @@ class WeeklyReportTest extends TestCase
         $this->get('/relatorios/2026-51')->assertOk()->assertSee('Tijuca')
             ->assertSee('-22.912')->assertDontSee('-22.91234')->assertDontSee('21:15');
         // The current week is a preview; a future one doesn't exist yet.
-        $this->get('/relatorios/2026-52')->assertOk()->assertSee('Esta semana ainda não terminou');
+        $this->get('/relatorios/2026-52')->assertOk()->assertSee('Prévia: este relatório sai');
         $this->get('/relatorios/2027-02')->assertNotFound();
         $this->artisan('reports:weekly', ['--week' => '2026-51', '--dry-run' => true])->assertOk();
         $this->artisan('reports:weekly', ['--week' => '2026-99'])->assertFailed();

@@ -60,15 +60,13 @@
 
         <section class="card how-it-works now-what" aria-labelledby="now-title">
             <h2 id="now-title">O que fazer agora</h2>
-            <p>Caminhe pela área. Viu algo que dá medo ou atrapalha? Marque abaixo, no lugar onde está. Não viu nada? Siga andando.
-                Não precisa marcar nada.</p>
-            <p>Quando terminar o caminho, toque em <strong>Concluir auditoria</strong>, no fim da página.@unless ($audit->isRoute())
-                Só uma pessoa do grupo conclui: combinem quem, porque depois disso ninguém mais marca.@endunless</p>
+            <p>Viu algo que dá medo? Marque abaixo, no lugar onde está. Não viu nada? Siga andando.
+                No fim do caminho, toque em <strong>Concluir auditoria</strong>.@unless ($audit->isRoute()) Só uma pessoa do grupo conclui.@endunless</p>
         </section>
 
         <section class="form-card mark-card" id="mark">
             <h2>Marcar um problema</h2>
-            @if (session('saved'))<p class="notice" role="status">Marcação salva ({{ $audit->points->count() }} no total). Siga andando e marque o próximo problema. Terminou o caminho? Toque em Concluir auditoria, no fim da página.</p>@endif
+            @if (session('saved'))<p class="notice" role="status">Marcação salva ({{ $audit->points->count() }} no total). Siga andando.</p>@endif
             @error('limit')<p class="error" role="alert">{{ $message }}</p>@enderror
 
             <form action="{{ route('audits.points.store', $audit) }}" method="post" class="stack mark-form" @if (session('saved')) data-fresh @endif>
@@ -161,7 +159,6 @@
 
     @if ($canEdit && ! $audit->isFinished())
         <div class="finish-cta stack">
-            <p class="muted">Terminou o caminho? Conclua para ver o relatório e os pedidos à prefeitura.</p>
             <a href="{{ route('audits.finish.confirm', $audit) }}" class="button primary pill wide" data-finish>Concluir auditoria <span aria-hidden="true">→</span></a>
         </div>
         @include('partials.emergency')
@@ -176,7 +173,7 @@
             @if ($canEdit && ! $audit->isWithdrawn())
                 <div class="share-link stack">
                     <label for="share-link"><strong>Link para compartilhar</strong>
-                        <small class="hint">Só leitura. Pode mandar no grupo do bairro ou para a prefeitura. Quem abre vê o local de cada marcação arredondado (uns 100 metros).</small></label>
+                        <small class="hint">Só leitura, com o local arredondado.</small></label>
                     <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
                     <p class="share-actions">
                         <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>

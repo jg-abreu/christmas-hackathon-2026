@@ -78,7 +78,7 @@ class ConfirmationTest extends TestCase
         $second = $this->audit([$this->gps('lighting', -22.9)], ['previous_id' => $first->id]);
 
         $this->get(route('audits.report', $first))->assertOk()
-            ->assertSee('1 de 2 marcações confirmada.')
+            ->assertSee('1 de 2 marcações confirmada por outra auditoria.')
             ->assertSee('class="tag confirmed"', false)->assertDontSee('não confirmada');
     }
 }

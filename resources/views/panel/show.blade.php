@@ -52,7 +52,7 @@
         @if ($open->isEmpty())
             <p class="card">Nenhuma marcação aberta neste bairro.</p>
         @else
-            <p class="muted">As mais antigas primeiro. Uma marcação fica aberta enquanto a última auditoria da rua ainda a tem.</p>
+            <p class="muted">As mais antigas primeiro.</p>
             <ol class="points point-cards">
                 @foreach ($open as $m)
                     @php($p = $m['point'])

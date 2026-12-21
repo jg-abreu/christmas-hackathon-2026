@@ -7,11 +7,9 @@
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            @if ($audit->isPublished())
-                <p class="notice no-print" role="status">Auditoria concluída e mandada para o relatório da semana. Ela vai para a prefeitura na segunda-feira, {{ \App\Reports\WeeklyReport::nextSend()->format('d/m') }}.</p>
-            @else
+            @unless ($audit->isPublished())
                 <p class="notice no-print" role="status">Auditoria concluída. Falta um passo para ela chegar à prefeitura: <a href="#send">mandar para o relatório da semana</a>, logo abaixo.</p>
-            @endif
+            @endunless
         @endif
         @if ($precise && session('unpublished'))
             <p class="notice no-print" role="status">Pronto, a auditoria saiu do painel e dos próximos relatórios. O link de leitura parou de funcionar para quem não tem o link de edição.</p>
@@ -26,7 +24,7 @@
         @if ($precise && ! $audit->is_demo && ! $audit->isWithdrawn())
             <div class="card share-link stack no-print">
                 <label for="share-link"><strong>Link para compartilhar</strong>
-                    <small class="hint">Só leitura, para mostrar {{ $audit->isRoute() ? 'a alguém' : 'ao grupo' }}. Quem abre vê o local arredondado (uns 100 metros) e só a data.</small></label>
+                    <small class="hint">Só leitura, com o local arredondado e só a data.</small></label>
                 <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
                 <p class="share-actions">
                     <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link para compartilhar</button>
@@ -149,15 +147,13 @@
                 </li>
             @endforeach
         </ul>
-        <p class="muted">Item com marcação: fica crítico se alguma for "Evito passar" e em atenção nos outros casos.
-            Item sem marcação: vale o que {{ $solo ? 'você respondeu' : ($hidden ? 'foi respondido' : 'o grupo respondeu') }} no fim (a resposta ruim é crítico,
-            a do meio é atenção, a boa é bom, e "Não sei dizer" fica não avaliado).</p>
+        <p class="muted">Crítico: uma marcação "Evito passar" ou a pior resposta. Atenção: outra marcação ou a resposta do meio.</p>
     </section>
 
     @if (count($requests) > 0)
         <section class="report-section">
             <h2>Pedidos à prefeitura</h2>
-            <p class="muted no-print">Estes pedidos vão juntos no relatório da semana, se a auditoria for mandada para ele. Se quiser abrir um pedido você mesma no 1746, copie o texto pelo botão.</p>
+            <p class="muted no-print">Estes pedidos já vão no relatório da semana. Se quiser, abra também no 1746.</p>
             @if (count($requests) > 1)
                 <textarea hidden id="request-all" aria-hidden="true" readonly>{{ collect($requests)->pluck('text')->implode("\n\n----------\n\n") }}</textarea>
                 <p class="no-print"><button type="button" class="button pill ghost copy" data-target="request-all" hidden>Copiar todos os pedidos num texto só</button></p>
@@ -208,8 +204,9 @@
         <h2>Marcações</h2>
         @if ($audit->points->isNotEmpty())
             @php($n = $audit->points->count())
-            <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'marcação' : 'marcações' }} {{ $confirmation->count() === 1 ? 'confirmada' : 'confirmadas' }}.
-                Confirmada é a que outra auditoria também marcou no mesmo lugar.</p>
+            @if ($confirmation->count() > 0)
+            <p class="muted">{{ $confirmation->count() }} de {{ $n }} {{ $n === 1 ? 'marcação' : 'marcações' }} {{ $confirmation->count() === 1 ? 'confirmada' : 'confirmadas' }} por outra auditoria.</p>
+            @endif
         @endif
         <ol class="points point-cards">
             @foreach ($audit->points as $p)

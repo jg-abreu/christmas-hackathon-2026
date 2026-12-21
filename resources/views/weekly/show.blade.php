@@ -18,12 +18,11 @@
     </header>
 
     @if ($report->isOpen())
-        <p class="notice">Esta semana ainda não terminou. Esta é uma prévia: o relatório sai por e-mail na segunda-feira, {{ $report->end->addDay()->format('d/m') }}, às 9h, com o que estiver aqui no domingo à noite.</p>
+        <p class="notice">Prévia: este relatório sai na segunda-feira, {{ $report->end->addDay()->format('d/m') }}, às 9h.</p>
     @elseif (! $report->isWorthSending())
         <p class="notice">Nenhuma auditoria nova nesta semana, então este relatório não foi enviado por e-mail.</p>
     @endif
-    <p class="muted">Auditorias de segurança noturna feitas a pé por moradores, pelo método da ONU-Habitat e da ONU Mulheres.
-        Só entram auditorias publicadas. Os locais estão arredondados (uns 100 metros) e cada problema diz há quantos dias está aberto.</p>
+    <p class="muted">Auditorias feitas a pé por moradores, pelo método da ONU-Habitat e da ONU Mulheres. Locais arredondados (uns 100 metros).</p>
 
     @if ($report->new->isNotEmpty())
         <section class="report-section">

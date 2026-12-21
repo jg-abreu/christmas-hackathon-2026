@@ -6,8 +6,7 @@
     <header class="page-head">
         <p class="eyebrow">Painel público</p>
         <h1 class="display"><span class="line">Painel por bairro</span></h1>
-        <p class="lead">Aqui aparecem as auditorias que os grupos mandaram para o relatório da semana. Cada rua conta pela auditoria mais recente.
-            Uma marcação fica aberta até uma nova auditoria da mesma rua deixar de marcá-la.</p>
+        <p class="lead">O que as auditorias encontraram em cada bairro. Cada rua conta pela auditoria mais recente.</p>
     </header>
 
     @if ($rows === [])
@@ -33,8 +32,7 @@
         </ul>
     @endif
 
-    <p class="muted panel-note">O local de cada marcação aparece arredondado (uns 100 metros) e só com a data, sem horário.
-        Nada aqui identifica quem caminhou.</p>
+    <p class="muted panel-note">Local arredondado (uns 100 metros) e só a data. Nada aqui identifica quem caminhou.</p>
     <p class="actions"><a href="{{ route('audits.create') }}" class="button primary pill">Fazer uma auditoria <span aria-hidden="true">→</span></a>
         <a href="{{ route('weekly.index') }}" class="button pill ghost">Relatórios da semana para a prefeitura</a></p>
 @endsection
