@@ -122,7 +122,7 @@
                 </div>
 
                 <div class="mark-step" role="group" aria-label="Observação" data-step="Observação">
-                <label>Quer descrever? <small class="hint">Opcional. Aparece no relatório público e no e-mail à prefeitura: descreva o lugar, sem nomes, telefones ou placas.</small>
+                <label>Quer descrever? <small class="hint">Opcional. Aparece no relatório público e no e-mail à prefeitura: descreva o lugar, sem nomes, telefones, placas ou horários.</small>
                     <textarea name="note" id="note" maxlength="500" rows="3"
                               placeholder="Dois postes apagados seguidos, trecho de uns 50 metros">{{ old('note') }}</textarea>
                     @error('note')<small class="error">{{ $message }}</small>@enderror

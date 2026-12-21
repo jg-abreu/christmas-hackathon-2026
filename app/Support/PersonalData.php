@@ -27,7 +27,6 @@ final class PersonalData
 
     /**
      * "voltando da faculdade 22h40", "às 21:30": a time shows when someone passes by.
-     * Checked before the rules, so "das 5h20" gets this reason and not the car plate one.
      * A shop's hours ("a padaria fecha às 20h") are about the place, so they pass.
      */
     private const TIME = '/\b(?!24\s?(?:h|horas))\d{1,2}\s?(?:h|hs|horas?)(?:\s?\d{2})?\b|\b\d{1,2}:\d{2}\b/iu';
@@ -46,18 +45,25 @@ final class PersonalData
         'igreja', 'capela', 'parque', 'jardim', 'conjunto', 'condomínio', 'edifício', 'túnel', 'viaduto', 'ponte',
         'estação', 'campo', 'morro', 'comunidade', 'creche', 'ciep', 'praia', 'mercado', 'shopping'];
 
-    /** Why the text was rejected (shown to the user, in Portuguese), or null. */
-    public static function check(?string $text): ?string
+    /**
+     * Why the text was rejected (shown to the user, in Portuguese), or null.
+     * Times are only refused where $times is on (the free description of a mark);
+     * elsewhere they are left out before the other rules run, so "5h20" is never read as a car plate.
+     */
+    public static function check(?string $text, bool $times = false): ?string
     {
         if ($text === null || trim($text) === '') {
             return null;
         }
-        preg_match_all(self::TIME, $text, $times, PREG_OFFSET_CAPTURE);
-        foreach ($times[0] as [, $offset]) {
-            if (preg_match(self::SHOP_HOURS, substr($text, 0, $offset)) !== 1) {
-                return 'tem um horário, e horários mostram a rotina de quem passa ali';
+        if ($times) {
+            preg_match_all(self::TIME, $text, $found, PREG_OFFSET_CAPTURE);
+            foreach ($found[0] as [, $offset]) {
+                if (preg_match(self::SHOP_HOURS, substr($text, 0, $offset)) !== 1) {
+                    return 'tem um horário, e horários mostram a rotina de quem passa ali';
+                }
             }
         }
+        $text = preg_replace(self::TIME, ' ', $text);
         foreach (self::RULES as $pattern => $reason) {
             if (preg_match($pattern, $text) === 1) {
                 return $reason;

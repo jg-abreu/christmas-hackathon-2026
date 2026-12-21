@@ -19,7 +19,7 @@ class StorePointRequest extends FormRequest
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'reference' => ['nullable', 'string', 'max:200', new NoPersonalData],
-            'note' => ['nullable', 'string', 'max:500', new NoPersonalData],
+            'note' => ['nullable', 'string', 'max:500', new NoPersonalData(times: true)],
         ];
     }
 
