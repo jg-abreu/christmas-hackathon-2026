@@ -141,7 +141,7 @@
             <div class="points-head">
                 <h2>{{ $audit->points->count() }} {{ $audit->points->count() === 1 ? 'marcação' : 'marcações' }}</h2>
                 @if ($canEdit && ! $audit->isFinished() && ! $audit->isRoute())
-                    <a class="nav" data-reload href="{{ route('audits.show', ['audit' => $audit, 'em' => now()->format('His')]) }}#points">Atualizar a lista<span class="sr-only"> com as marcações do grupo</span></a>
+                    <a class="button pill ghost nav-button" data-reload href="{{ route('audits.show', ['audit' => $audit, 'em' => now()->format('His')]) }}#points">Atualizar a lista<span class="sr-only"> com as marcações do grupo</span></a>
                 @endif
             </div>
             <ol class="points point-cards">

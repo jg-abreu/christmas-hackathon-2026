@@ -6,7 +6,7 @@
 @section('description', 'O que as auditorias publicadas mostram em '.$name.': o estado de cada rua e as marcações abertas.')
 @section('content')
     <header class="page-head">
-        <p class="back-row"><a class="nav" href="{{ route('panel.index') }}">← todos os bairros</a></p>
+        <p class="back-row"><a class="button pill ghost nav-button" href="{{ route('panel.index') }}"><span aria-hidden="true">←</span> Todos os bairros</a></p>
         <p class="eyebrow">Painel por bairro</p>
         <h1 class="display"><span class="line">{{ $name }}</span></h1>
         <p class="meta-row">
