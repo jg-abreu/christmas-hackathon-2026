@@ -562,3 +562,6 @@ fieldset { min-width: 0; }
 .emergency ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
 .emergency li { display: grid; grid-template-columns: 8rem 1fr; gap: .5rem; align-items: baseline; }
 .emergency a { font-weight: 700; color: var(--accent); }
+
+.share-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.report-head .share-link { margin-top: 1rem; }

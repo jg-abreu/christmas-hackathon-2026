@@ -7,8 +7,19 @@
     <header class="page-head report-head">
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
-            <p class="notice no-print" role="status">Auditoria concluída. Para publicar ou refazer, volte à
-                <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+            <p class="notice no-print" role="status">Auditoria concluída. Abaixo está o link para compartilhar. Para publicar ou
+                refazer, volte à <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+        @endif
+        @if ($precise && ! $audit->is_demo)
+            <div class="card share-link stack no-print">
+                <label for="share-link"><strong>Link para compartilhar</strong>
+                    <small class="hint">Só leitura, para o grupo do bairro ou a prefeitura. Quem abre vê o local arredondado (uns 100 metros).</small></label>
+                <input type="text" id="share-link" readonly value="{{ route('audits.report', $audit) }}" onfocus="this.select()">
+                <p class="share-actions">
+                    <button type="button" class="button pill ghost copy" data-target="share-link" hidden>Copiar link</button>
+                    <button type="button" class="button pill ghost" data-share="share-link" data-title="Auditoria noturna: {{ $audit->area_name }}" hidden>Compartilhar</button>
+                </p>
+            </div>
         @endif
         <p class="print-only print-meta">Auditoria Noturna · {{ route('audits.report', $audit) }} · impresso em {{ now()->format('d/m/Y H:i') }}</p>
         <p class="eyebrow">Relatório · {{ $audit->isRoute() ? 'relato de trajeto' : 'auditoria em grupo' }}</p>
@@ -50,6 +61,11 @@
                     pessoas ({{ $audit->participants }}, antes {{ $comparison->previous->participants }}). Com menos gente, é normal marcar menos,
                     então compare também o que o grupo achou.</p>
             @endif
+            @php($cap = \App\Reports\Score::SERIOUS_CAP / 10)
+            @if ($comparison->before->overall >= $cap && $comparison->after->overall >= $cap && $comparison->before->overall <= $cap + 0.0001 && $comparison->after->overall <= $cap + 0.0001)
+                <p class="muted">A nota geral ficou no limite de 6 nas duas caminhadas, porque nas duas houve um lugar "Evito passar"
+                    ou uma pior resposta. Veja na tabela o que mudou em cada critério.</p>
+            @endif
             <p class="change">Nota geral: <strong>{{ Score::format($comparison->before->overall) }}</strong> →
                 <strong>{{ Score::format($comparison->after->overall) }}</strong>
                 <span class="delta {{ $comparison->overallChange() > 0 ? 'up' : ($comparison->overallChange() < 0 ? 'down' : '') }}">({{ $comparison->overallChange() > 0 ? '+' : '' }}{{ Score::format($comparison->overallChange()) }})</span></p>
@@ -74,7 +90,7 @@
                         @php($was = $comparison->previous->rating($c['id']))
                         @php($now = $audit->rating($c['id']))
                         <li><span>{{ $c['name'] }}</span>
-                            <span class="felt-change {{ $was && $now ? ($now < $was ? 'up' : ($now > $was ? 'down' : '')) : '' }}">{{ $checklist->ratingLabel($c['id'], $was) ?? '–' }} → {{ $checklist->ratingLabel($c['id'], $now) ?? '–' }}</span></li>
+                            <span class="felt-change {{ $was && $now ? ($now < $was ? 'up' : ($now > $was ? 'down' : '')) : '' }}">{{ $checklist->ratingLabel($c['id'], $was) ?? ($comparison->previous->answeredDontKnow($c['id']) ? 'não soube' : '–') }} → {{ $checklist->ratingLabel($c['id'], $now) ?? ($audit->answeredDontKnow($c['id']) ? 'não soube' : '–') }}</span></li>
                     @endforeach
                 </ul>
             @endif
@@ -107,7 +123,9 @@
                     <span class="bar" aria-hidden="true"><span style="width: {{ $c['score'] * 10 }}%"></span></span>
                     <span class="criterion-problems">{{ $c['problems'] === 0 ? 'nenhuma marcação' : $c['problems'].' '.($c['problems'] === 1 ? 'marcação' : 'marcações') }}</span>
                     @if ($felt = $checklist->ratingLabel($c['id'], $audit->rating($c['id'])))
-                        <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>O grupo achou: <strong>{{ $felt }}</strong></span>
+                        <span class="felt"><span class="dot dot-{{ $audit->rating($c['id']) }}" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Achei' : 'O grupo achou' }}: <strong>{{ $felt }}</strong></span>
+                    @elseif ($audit->answeredDontKnow($c['id']))
+                        <span class="felt"><span class="dot dot-0" aria-hidden="true"></span>{{ $audit->isRoute() ? 'Não soube dizer' : 'O grupo não soube dizer' }}. A nota vem só das marcações.</span>
                     @endif
                 </li>
             @endforeach

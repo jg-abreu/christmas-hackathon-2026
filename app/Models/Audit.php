@@ -104,6 +104,12 @@ class Audit extends Model
         return $value === null || (int) $value === 0 ? null : (int) $value;
     }
 
+    /** Whether the group answered "Não sei dizer" for this checklist item. */
+    public function answeredDontKnow(string $category): bool
+    {
+        return isset($this->ratings[$category]) && (int) $this->ratings[$category] === 0;
+    }
+
     public function isPublished(): bool
     {
         return $this->published_at !== null;

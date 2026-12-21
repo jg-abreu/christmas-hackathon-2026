@@ -112,8 +112,21 @@ class UsabilityFixesTest extends TestCase
         foreach (['casa da Dona Carla Mendes', 'a Carla Mendes que mora no 45', 'perfil @carlinha_rj'] as $text) {
             $this->assertNotNull(\App\Support\PersonalData::check($text), $text);
         }
-        foreach (['Em frente ao nº 120, esquina com a Rua Flor', 'Rua Professor Henrique Costa', 'dona da padaria fecha às 20h'] as $text) {
+        foreach (['Em frente ao nº 120, esquina com a Rua Flor', 'Rua Professor Henrique Costa', 'dona da padaria fecha às 20h',
+            'Rua Dona Mariana, Botafogo', 'Rua Doutor Satamini', 'Praça Seu Lunga', 'Av. Dom Hélder Câmara'] as $text) {
             $this->assertNull(\App\Support\PersonalData::check($text), $text);
         }
+    }
+
+    public function test_dont_know_is_said_in_the_report_and_the_group_gets_a_link_to_share(): void
+    {
+        [$audit, $key] = Audit::start(['area_name' => 'Rua Fictícia', 'walked_at' => '2026-12-18 20:00', 'walk_type' => 'group', 'participants' => 3]);
+        $audit->finish(['signs' => 0] + RatingsTest::all(1));
+
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))
+            ->assertSee('O grupo não soube dizer')
+            ->assertSee('Link para compartilhar');
+        $this->defaultCookies = [];
+        $this->get(route('audits.report', $audit))->assertDontSee('Link para compartilhar');
     }
 }
