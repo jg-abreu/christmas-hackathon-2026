@@ -22,7 +22,7 @@
                 <li><strong>Na rua:</strong> caminhe e, quando vir algo que dá medo (um poste apagado, um trecho vazio), marque no celular onde está.
                     Se não vir nada, siga andando. Não precisa marcar nada.</li>
                 <li><strong>No fim:</strong> toque em "Concluir auditoria" e responda como estavam os itens que ninguém marcou.
-                    Pronto: aparecem o relatório e os pedidos para mandar à prefeitura.</li>
+                    Depois, toque em "Mandar para o relatório da semana" e o projeto leva à prefeitura na segunda-feira.</li>
             </ol>
         </section>
         <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:

@@ -47,9 +47,9 @@
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">2</span>
-                    <h3>Veja o resultado e os pedidos</h3>
-                    <p>Ao concluir, cada item aparece como bom, em atenção ou crítico, e você recebe um pedido para
-                        cada setor da prefeitura que pode resolver, pronto para colar no 1746, a central de atendimento da prefeitura do Rio.</p>
+                    <h3>Mande para o relatório da semana</h3>
+                    <p>Ao concluir, cada item aparece como bom, em atenção ou crítico. Toque em "Mandar para o relatório da semana":
+                        toda segunda-feira o projeto junta as auditorias num relatório por bairro e manda para a prefeitura.</p>
                 </li>
                 <li class="step reveal">
                     <span class="step-n" aria-hidden="true">3</span>
@@ -100,7 +100,8 @@
             </h2>
             <ul class="ticks privacy-card reveal">
                 <li>Ninguém precisa criar conta, dar o nome ou mandar foto. O aplicativo guarda só os problemas marcados no caminho: o tipo, a gravidade e onde fica.</li>
-                <li>Os resultados das fiscalizações não aparecem em nenhuma lista, a não ser que você publique. Sem publicar, só vê quem recebeu o link, o endereço da página.</li>
+                <li>A auditoria só aparece no painel e no relatório da semana se você mandar. Antes disso, só vê quem recebeu o link.</li>
+                <li>No painel e no relatório, o local aparece arredondado (uns 100 metros) e só com a data, sem horário.</li>
                 <li>Quem tem o link só vê as marcações depois que a caminhada termina.</li>
                 <li>Observações com CPF, telefone, e-mail ou placa de carro são recusadas.</li>
             </ul>

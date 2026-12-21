@@ -88,9 +88,9 @@ class UsabilityFixesTest extends TestCase
 
         $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
             ->assertSee('Link para compartilhar')->assertSee(route('audits.report', $audit))
-            ->assertSee('Não envia os pedidos', false)->assertSee('não precisa publicar');
+            ->assertSee('Mandar para o relatório da semana')->assertSee('Dá para desfazer');
         $this->withCookie('edit_'.$audit->id, $key)->followingRedirects()->post(route('audits.publish', $audit))
-            ->assertSee('Auditoria publicada');
+            ->assertSee('vai no relatório da semana');
         $this->assertTrue($audit->fresh()->isPublished());
 
         $this->defaultCookies = [];

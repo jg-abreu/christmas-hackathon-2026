@@ -12,9 +12,9 @@
 
 Lots of women change their routine because they're afraid of the street at night: in a 2026 survey, 83% said they avoid going out at night and 69% change their usual routes ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Part of that fear comes from things the city can fix, like a dark stretch of street, a bus stop with nobody around or a wall nobody can see behind.
 
-Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a status per checklist item (good, needs attention, critical), a report, and one ready-to-send request for each city body that can fix them. The next month, the group walks the same area again and the report shows before and after.
+Auditoria Noturna is a phone web app for the women's safety audit, a method METRAC created in Toronto in 1989 and UN-Habitat documented and spread ([B3](docs/perguntas-projeto.md#b3--womens-safety-audits-what-works-and-where)). A group walks an area at night, or someone records the route they already take home, and marks what makes it feel unsafe. The app turns those points into a status per checklist item (good, needs attention, critical), a report, and one ready-to-send request for each city body that can fix them. When the group sends the audit to the weekly report, it joins a public panel by neighborhood, and every Monday the project e-mails the city one report with everything still open, split by city body and neighborhood. The next month, the group walks the same area again and the report shows before and after.
 
-What I delivered: the whole path, from creating an audit to the re-audit comparison, plus anti-abuse protection, an Open311 GeoReport v2 feed for city systems, a map, a fictitious example for reviewers, daily backups and an SSH deploy to HostGator.
+What I delivered: the whole path, from creating an audit to the re-audit comparison and the weekly report to the city, plus anti-abuse protection, an Open311 GeoReport v2 feed for city systems, a map, a fictitious example for reviewers, daily backups and an SSH deploy to HostGator.
 
 The four answers (motivation, social impact, how it works, pitch) and the bibliography are in [docs/perguntas-projeto.md](docs/perguntas-projeto.md).
 
@@ -39,7 +39,10 @@ That commit is what runs on HostGator. I won't change the code, the site or thes
 - Redo the audit later and see before and after per criterion, which points showed up again and which weren't found this time.
 - Points marked by more than one audit are tagged "confirmado".
 - A map of the GPS points in the report (Leaflet and OpenStreetMap).
-- Audits are private by default. The group decides whether to publish one.
+- Each audit has a neighborhood ("Bairro"), filled in from the street suggestion when there is one.
+- Audits are private by default. The group decides whether to send one to the weekly report ("Mandar para o relatório da semana").
+- A public panel by neighborhood (`/painel`) shows, for each neighborhood, the streets audited, the critical items and the open marks, with how many days each one has been open. A mark stays open until a re-audit of the same street stops marking it.
+- A weekly report for the city (`/relatorios`): every Monday at 9h the server sends one e-mail with last week's new audits and everything still open, split by city body and then by neighborhood. Each sent week is recorded so it never goes out twice. During the hackathon evaluation it only goes to a test address of mine.
 - Published points are available through Open311 GeoReport v2 (read-only JSON), with coordinates rounded to about 100 m.
 - Protection against fake reports: a secret edit link per audit, rate limits per visitor, a honeypot field, and plausibility limits (100 points, a 30-day date window, points within 2 km of each other).
 - No crime reports: the walk screen and the report point to 190, 180 and Disque Denúncia instead ([B9–B11](docs/perguntas-projeto.md#b9--denunciar-e-buscar-ajuda-a-vítimas-de-violência-contra-mulheres-ligue-180)).
@@ -103,9 +106,10 @@ php artisan test
 1. Open the site and tap **"Ver um exemplo (dados fictícios)"**. That's a made-up street with a first audit and a re-audit a month later. The banner at the top says it's fictitious. Scroll the report: the status of each item, before and after, the requests to each city body, and which problems showed up again.
 2. Go back home and tap **"Nova auditoria"**. Choose "no meu trajeto", fill in a made-up area and save. Keep the edit link the app shows.
 3. Add three or four points. If your browser won't share location, type a reference like "em frente ao nº 100". Try a note with a phone number: the app refuses it and says why.
-4. Finish the audit and open the report and the request texts. Tap "Publicar auditoria" to make it public.
-5. Open `/open311/v2/requests.json` to see the published points the way a city system would read them, and `/open311/v2/services.json` for the categories.
-6. From the finished report, tap "Refazer esta auditoria" to start a re-audit of the same area.
+4. Finish the audit and open the report and the request texts. Fill in a made-up neighborhood when you create it, then tap "Mandar para o relatório da semana" on the audit page (tap twice to confirm).
+5. Open **Painel por bairro** at the top of the page: your neighborhood and the fictitious one are there. Then **Relatórios da semana** for the report e-mailed to the city each Monday (the example is in the week of 14/12).
+6. Open `/open311/v2/requests.json` to see the published points the way a city system would read them, and `/open311/v2/services.json` for the categories.
+7. From the finished report, tap "Refazer esta auditoria" to start a re-audit of the same area.
 
 Everything you create here is test data. The example in step 1 is the only data that ships with the app, and it's fictitious.
 
@@ -178,7 +182,8 @@ tests/                   PHPUnit tests
 
 ## Limitations and next steps
 
-- The app doesn't send the requests to the city. The group copies each text into the city's channel (1746 in Rio). Doing it automatically needs an agreement with the city.
+- The app can't open requests in the city's 1746 by itself: that needs a gov.br login. So the group can copy each request into 1746, and the project sends the city one weekly e-mail. During the evaluation that e-mail goes to a test address of mine; sending it to a real city address needs the city to agree to receive it.
+- A published audit from before the "Bairro" field has no neighborhood, so it stays out of the panel and the weekly report.
 - The status of each item is my own rule ("Crítico" when the group gave the worst answer or someone marked "Evito passar", "Atenção" for the middle answer or any other mark). There's no overall grade on purpose: a dark street and a broken sidewalk don't cancel each other out, and a number like 6,8 looks more precise than a few people's impressions on one night. It helps compare the same area over time, not different neighborhoods, and it hasn't been validated with audit groups.
 - A re-audit can't tell whether a problem was fixed, only whether the group marked it again.
 - The default city bodies and channels are Rio's. Another city has to edit `config/checklist.php`.

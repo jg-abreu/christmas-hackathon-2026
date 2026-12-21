@@ -8,7 +8,7 @@
         <p class="no-print back-row"><a class="nav" href="{{ route('audits.show', $audit) }}">← voltar à auditoria</a></p>
         @if (session('finished'))
             <p class="notice no-print" role="status">Auditoria concluída. Para mandar {{ $audit->isRoute() ? 'a alguém' : 'ao grupo' }} ou à prefeitura, use o link para compartilhar, logo abaixo.
-                Publicar é opcional e fica na <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
+                Para que ela vá no relatório que o projeto manda à prefeitura toda segunda, toque em "Mandar para o relatório da semana" na <a href="{{ route('audits.show', $audit) }}">página da auditoria</a>.</p>
         @endif
         @if ($precise)
             {{-- The audit is finished: the home page no longer offers to continue it. --}}
