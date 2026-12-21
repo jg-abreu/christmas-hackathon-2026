@@ -21,8 +21,8 @@
                 <li><strong>Agora:</strong> diga onde e quando vai ser a caminhada.</li>
                 <li><strong>Na rua:</strong> caminhe e, quando vir algo que dá medo (um poste apagado, um trecho vazio), marque no celular onde está.
                     Se não vir nada, siga andando. Não precisa marcar nada.</li>
-                <li><strong>No fim:</strong> toque em "Concluir auditoria" e responda como estavam os itens que ninguém marcou.
-                    Depois, toque em "Mandar para o relatório da semana" e o projeto leva à prefeitura na segunda-feira.</li>
+                <li><strong>No fim:</strong> responda como estavam os itens que ninguém marcou e toque em "Concluir e mandar".
+                    O projeto leva a auditoria à prefeitura no relatório de segunda-feira.</li>
             </ol>
         </section>
         <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:

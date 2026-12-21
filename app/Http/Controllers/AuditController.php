@@ -137,6 +137,11 @@ class AuditController extends Controller
         }
         $ratings = $rules ? ($request->validate($rules, $messages)['ratings'] ?? []) : [];
         $audit->finish(array_map('intval', $ratings) ?: null);
+        // Concluding is sending: the walk was done to reach the city. Audits from
+        // before the neighborhood field still ask for one in the send box.
+        if ($audit->neighborhood !== null && ! $audit->is_demo) {
+            $audit->publish();
+        }
 
         return redirect()->route('audits.report', $audit)->with('finished', true);
     }

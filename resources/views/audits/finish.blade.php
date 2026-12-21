@@ -40,9 +40,11 @@
             <div class="mark-step" data-step="Concluir" data-label="Tudo pronto">
                 <p><strong>{{ $audit->area_name }}</strong> tem
                     <strong>{{ $audit->points_count }} {{ $audit->points_count === 1 ? 'marcação' : 'marcações' }}</strong>.</p>
-                <p class="muted">Depois de concluir, as marcações não mudam mais{{ $audit->isRoute() ? '' : ', e quem ainda estiver marcando no grupo não consegue mais salvar' }}. Em seguida aparecem o relatório e os pedidos
-                    prontos para mandar à prefeitura.</p>
-                <button type="submit" class="button primary pill wide">Concluir auditoria <span aria-hidden="true">→</span></button>
+                <p class="muted">Depois de concluir, as marcações não mudam mais{{ $audit->isRoute() ? '' : ', e quem ainda estiver marcando no grupo não consegue mais salvar' }}. </p>
+                <p>Ao concluir, a auditoria vai para o relatório da semana, que o projeto manda à prefeitura na segunda-feira,
+                    e entra no painel do bairro. Lá o local aparece arredondado (uns 100 metros) e só com a data, sem horário.
+                    As referências e observações aparecem como vocês escreveram. Dá para tirar do painel depois.</p>
+                <button type="submit" class="button primary pill wide">Concluir e mandar <span aria-hidden="true">→</span></button>
             </div>
         </form>
         <a href="{{ route('audits.show', $audit) }}" class="button pill ghost">Voltar e continuar marcando</a>

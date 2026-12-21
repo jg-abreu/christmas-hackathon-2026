@@ -48,7 +48,10 @@ class AuditFlowTest extends TestCase
         $this->withCookie('edit_'.$audit->id, $key)
             ->post(route('audits.finish', $audit), ['ratings' => RatingsTest::all(2)])
             ->assertRedirect(route('audits.report', $audit));
-        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.publish', $audit))->assertRedirect();
+        // Concluding already sends it to the weekly report.
+        $this->assertTrue($audit->fresh()->isPublished());
+        $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.report', $audit))
+            ->assertSee('Mandada para o relatório da semana');
 
         $audit->refresh();
         $this->assertTrue($audit->isFinished());
