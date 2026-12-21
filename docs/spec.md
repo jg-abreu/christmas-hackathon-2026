@@ -1,84 +1,86 @@
-# Spec: Auditoria Noturna
+# Especificação: Auditoria Noturna
 
-What I'm building for the hackathon, what's in and what's out. Code starts after this is merged.
+O que vou construir no hackathon, o que entra e o que fica fora. O código começa depois que isto for aprovado. Escrevi esta especificação em 17/12; as mudanças posteriores estão marcadas como atualização e registradas em `decisions.md`.
 
-## 1. Problem
+## 1. Problema
 
-A lot of people change their routine because they're afraid of walking around at night, and women most of all: in a 2026 survey, 83% of women said they avoid going out at night ([Instituto Patrícia Galvão and Instituto Locomotiva, via Brasil de Fato](https://www.brasildefato.com.br/2026/09/16/violencia-muda-rotina-e-escolhas-de-98-das-mulheres-brasileiras/)). Part of that fear comes from the street itself: a broken streetlight, a blind corner, a bus stop with nobody around. The city can fix that part. In New York, a randomized experiment found fewer serious nighttime crimes where more lighting was installed ([Chalfin et al., NBER w25798](https://www.nber.org/papers/25798)).
+Muita gente muda a rotina por medo de andar na rua à noite, e as mulheres mais do que todo mundo: numa pesquisa de 2026, 83% das mulheres disseram que evitam sair à noite ([Instituto Patrícia Galvão e Instituto Locomotiva, via Brasil de Fato](https://www.brasildefato.com.br/2026/09/16/violencia-muda-rotina-e-escolhas-de-98-das-mulheres-brasileiras/)). Parte desse medo vem da própria rua: um poste apagado, uma esquina sem visão, um ponto de ônibus sem ninguém por perto. Essa parte a prefeitura consegue consertar. Em Nova York, um experimento aleatório encontrou menos crimes graves noturnos onde a iluminação foi reforçada ([Chalfin et al., NBER w25798](https://www.nber.org/papers/w25798)).
 
-There's already a method for finding these problems: the women's safety audit. METRAC created it in Toronto, and UN-Habitat and UN Women spread it ([UN-Habitat](https://unhabitat.org/knowledge/publications/womens-safety-audit-what-works-and-where), [UN Women](https://www.unwomen.org/en/articles/explainer/how-to-make-a-city-safer-for-women-and-girls)). A group walks an area at night with a checklist and writes down what's wrong. It's done on paper, though, so what they find rarely turns into a request the city can act on, and nobody goes back to check if anything changed.
+Já existe um método para achar esses problemas: a auditoria de segurança das mulheres. O METRAC criou o método em Toronto, e a ONU-Habitat e a ONU Mulheres o espalharam ([ONU-Habitat](https://unhabitat.org/knowledge/publications/womens-safety-audit-what-works-and-where), [ONU Mulheres](https://www.unwomen.org/en/articles/explainer/how-to-make-a-city-safer-for-women-and-girls)). Um grupo caminha por um trecho à noite com um checklist e anota o que está errado. Só que é feito no papel, então o resultado raramente vira um pedido que a prefeitura consiga atender, e ninguém volta para conferir se algo mudou.
 
-## 2. Who it's for
+## 2. Para quem é
 
-- Groups that run the audit: women's collectives, residents' associations, school communities.
-- The city services that get the request: street lighting, public works, transport.
+- Grupos que fazem a auditoria: coletivos de mulheres, associações de moradores, comunidades escolares.
+- Os órgãos da prefeitura que recebem o pedido: iluminação pública, conservação, transportes.
 
-## 3. Main path (done by 12/20)
+## 3. Percurso principal (pronto até 20/12)
 
-1. Create an audit: area, date and time, number of people. No names, no accounts.
-2. Walk and mark points: the phone's location (or a typed reference), a checklist category, severity from 1 to 3, and a short note.
-3. Finish: the app shows the status of each checklist item ("Bom", "Atenção", "Crítico" or "Não avaliado") and a report you can print. (Changed on 2026-12-21: there used to be a score from 0 to 10; see docs/decisions.md.)
-4. Generate the request: one ready-to-send text per responsible service (lighting goes to the lighting service, and so on). The group sends it through the city's own channel.
-5. Re-audit: a new audit of the same area links to the first one, and the report shows before and after for each item.
+1. Criar a auditoria: trecho, dia e hora, número de pessoas. Sem nomes, sem conta.
+2. Caminhar e marcar pontos: a localização do celular (ou uma referência escrita), uma categoria do checklist, a gravidade de 1 a 3 e uma descrição curta.
+3. Concluir: o app mostra o estado de cada item do checklist ("Bom", "Atenção", "Crítico" ou "Não avaliado") e um relatório para imprimir. (Atualização de 21/12: antes havia uma nota de 0 a 10; veja `decisions.md`.)
+4. Gerar o pedido: um texto pronto por órgão responsável (iluminação vai para a iluminação pública, e assim por diante). O grupo envia pelo canal da própria prefeitura.
+5. Reauditoria: uma nova auditoria do mesmo trecho fica ligada à primeira, e o relatório mostra o antes e o depois de cada item.
 
-On top of that, the points are exposed through Open311 GeoReport v2 (`services.json` and `requests.json`), so any city system that speaks the standard can read them.
+Além disso, os pontos saem pelo Open311 GeoReport v2 (`services.json` e `requests.json`), para que qualquer sistema da prefeitura que fale esse padrão consiga lê-los.
+
+Atualização de 21/12: as auditorias concluídas entram num painel público por bairro, e o projeto manda toda segunda um relatório por e-mail à prefeitura (durante a avaliação, para um endereço de teste).
 
 ## 4. Checklist
 
-Based on the women's safety audit items from UN-Habitat: lighting, visibility (sightlines, hiding spots), people around, getting help, signs, transport, maintenance. It lives in a config file (`checklist.yml`), with each item pointing to the service responsible for it. Another city or group can change it without touching the code.
+Baseado nos itens da auditoria de segurança das mulheres da ONU-Habitat: iluminação, visibilidade (linhas de visão, esconderijos), movimento de pessoas, pedir ajuda, sinalização, transporte, conservação. Fica num arquivo de configuração, com cada item apontando para o órgão responsável. Outra cidade ou grupo pode mudar sem mexer no código. (Atualização: o arquivo é `config/checklist.php`, e o checklist hoje tem oito itens, com calçada e assédio.)
 
-## 5. Data
+## 5. Dados
 
-- No personal data. No accounts, no names, no photos, no stored routes, only the points the group decides to mark.
-- Notes go through validation: anything that looks like a CPF, a phone number or a car plate is rejected, with a message saying why.
-- The demo data is made up and labeled as such in the app and in the docs. I won't present it as a real audit.
-- If I can, I'll run one real audit on my street, in a group, recording places only.
+- Nenhum dado pessoal. Sem conta, sem nome, sem foto, sem rota guardada, só os pontos que o grupo decide marcar.
+- As descrições passam por validação: o que parecer CPF, telefone ou placa é recusado, com uma mensagem dizendo por quê.
+- Os dados de demonstração são inventados e identificados assim no app e na documentação. Não vou apresentá-los como uma auditoria real.
+- Se der, faço uma auditoria real na minha rua, em grupo, registrando só lugares.
 
-## 6. Format and stack
+## 6. Formato e stack
 
-- Mobile-first web app, since the audit happens on a phone in the street.
-- PHP 8.4, Laravel 13, Blade (server-side pages, no separate front-end), MySQL in production and SQLite for development and tests.
-- I started in Java 21 with Spring Boot 3 on 12/17 and moved to Laravel on 12/18, when it turned out my HostGator plan is shared hosting with no Java (see `decisions.md`). I'll declare the libraries, templates and AI I used in the README.
+- App web pensado primeiro para o celular, porque a auditoria acontece na rua, com o celular na mão.
+- PHP 8.4, Laravel 13, Blade (páginas geradas no servidor, sem front-end separado), MySQL em produção e SQLite no desenvolvimento e nos testes.
+- Comecei em Java 21 com Spring Boot 3 em 17/12 e passei para Laravel em 18/12, quando descobri que o meu plano na HostGator é de hospedagem compartilhada, sem Java (veja `decisions.md`). Vou declarar no README as bibliotecas, templates e a IA que usei.
 
-## 7. Hosting
+## 7. Hospedagem
 
-HostGator's shared "Plano P" with cPanel: PHP, MySQL and AutoSSL. The app runs at the plan's temporary address (`*.meusitehostgator.com.br`), which already has HTTPS, and the browser only gives location over HTTPS. A GitHub Actions workflow builds the app with its dependencies, sends it over SSH and runs the migrations: the code goes to `~/auditoria` and `public/` goes to `public_html`.
+O "Plano P" compartilhado da HostGator, com cPanel: PHP, MySQL e AutoSSL. O app roda no endereço temporário do plano (`*.meusitehostgator.com.br`), que já tem HTTPS, e o navegador só libera a localização em HTTPS. Um workflow do GitHub Actions monta o app com as dependências, envia por SSH e roda as migrations: o código vai para `~/auditoria` e a pasta `public/` vai para `public_html`.
 
-Update 12/19: HostGator's proxy for the temporary address never reached the server, so the plan's primary domain is now `auditoria.joaoabreu.dev`, still hosted on the same HostGator plan (see `decisions.md`).
+Atualização de 19/12: o proxy da HostGator para o endereço temporário nunca chegava ao servidor, então o domínio principal do plano passou a ser `auditoria.joaoabreu.dev`, ainda hospedado no mesmo plano da HostGator (veja `decisions.md`).
 
-Update 12/20: the deploy now runs by itself after CI passes on main, instead of by hand.
+Atualização de 20/12: o deploy agora roda sozinho quando o CI passa na main, em vez de à mão.
 
-## 8. How to know it helps
+## 8. Como saber se ajuda
 
-- The before and after status of each item in the same area, after a re-audit.
-- How many requests were generated and, when a group reports back, how many got an answer.
+- O estado de cada item antes e depois no mesmo trecho, depois de uma reauditoria.
+- Quantos pedidos foram gerados e, quando o grupo informar, quantos tiveram resposta.
 
-These are what a group would track after the event. I'm not claiming anyone used it for real during the hackathon.
+É isso que um grupo acompanharia depois do evento. Não vou dizer que alguém usou de verdade durante o hackathon.
 
-## 9. What's out
+## 9. O que fica fora
 
-- Photos (they can show faces and plates).
-- Login, accounts, profiles.
-- Sending the request to the city automatically.
-- Crime data or a crime map.
-- A fancy map. At most a simple Leaflet view, and only if there's time.
-- Native app, AI features, notifications.
+- Fotos (podem mostrar rostos e placas).
+- Login, contas, perfis.
+- Enviar o pedido à prefeitura automaticamente. (Atualização de 21/12: o 1746 exige login gov.br, então o projeto passou a mandar um relatório semanal por e-mail; veja `decisions.md`.)
+- Dados de crime ou mapa do crime.
+- Um mapa elaborado. No máximo uma visualização simples com Leaflet, e só se der tempo.
+- App nativo, funções de IA, notificações.
 
-## 10. Risks
+## 10. Riscos
 
-| Risk | What I'll do |
+| Risco | O que vou fazer |
 | --- | --- |
-| Location needs HTTPS | Caddy + Let's Encrypt on `auditoria.joaoabreu.dev` on day 3; if it fails, the user types a reference |
-| Someone writes personal data in a note | Validate notes and show a warning |
-| Someone walks alone at night because of the app | The app and the docs say audits are done in groups, like the method says |
-| Time: solo, 4 days | Main path first; Open311 and re-audit only after steps 1 to 4 work |
+| A localização precisa de HTTPS | Caddy + Let's Encrypt em `auditoria.joaoabreu.dev` no dia 3; se falhar, a pessoa escreve uma referência |
+| Alguém escreve dado pessoal na descrição | Validar as descrições e mostrar um aviso |
+| Alguém caminha sozinho à noite por causa do app | O app e a documentação dizem que a auditoria é feita em grupo, como manda o método |
+| Tempo: sozinho, 4 dias | Percurso principal primeiro; Open311 e reauditoria só depois dos passos 1 a 4 funcionarem |
 
-## 11. Schedule
+## 11. Cronograma
 
-| Day | Goal |
+| Dia | Meta |
 | --- | --- |
-| 12/17 | Spec approved, project skeleton, checklist file, data model |
-| 12/18 | Audit and points, scoring, report |
-| 12/19 | Request text, re-audit comparison, deploy on the VPS with HTTPS |
-| 12/20 | Open311, demo data, fixes, real audit if I can |
-| 12/21 | README, the four answers, bibliography, pitch, final checklist, submission |
+| 17/12 | Especificação aprovada, esqueleto do projeto, arquivo do checklist, modelo de dados |
+| 18/12 | Auditoria e pontos, avaliação, relatório |
+| 19/12 | Texto do pedido, comparação da reauditoria, deploy na VPS com HTTPS |
+| 20/12 | Open311, dados de demonstração, correções, auditoria real se der |
+| 21/12 | README, as quatro respostas, bibliografia, pitch, checklist final, submissão |
