@@ -31,6 +31,28 @@ final class CityRequest
     ) {
     }
 
+    /** Where a category has no service page of its own. */
+    public const HOME_1746 = 'https://www.1746.rio/';
+
+    /**
+     * The 1746 service pages for the categories in this request, without
+     * repeats: [['name' => 'Reparo de luminária', 'url' => '...'], ...].
+     * Categories with no page of their own share the 1746 home page.
+     *
+     * @return list<array{name: string|null, url: string}>
+     */
+    public function services(Checklist $checklist): array
+    {
+        $categories = $this->points->pluck('category')->merge($this->rated)->unique();
+        $services = [];
+        foreach ($categories as $id) {
+            $service = $checklist->category($id)['service'] ?? ['name' => null, 'url' => self::HOME_1746];
+            $services[$service['url']] = $service;
+        }
+
+        return array_values($services);
+    }
+
     /** @return list<self> one per body that has problems, in checklist order */
     public static function of(Audit $audit, Checklist $checklist, bool $precise = true): array
     {

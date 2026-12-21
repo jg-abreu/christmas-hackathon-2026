@@ -83,4 +83,35 @@ class CityRequestTest extends TestCase
         $this->assertStringContainsString('Encontramos 2 problemas', $requests[1]->text);
         $this->assertStringContainsString('2. Calçada e acessibilidade, no trecho todo', $requests[1]->text);
     }
+
+    public function test_each_request_links_to_its_1746_services(): void
+    {
+        $checklist = app(\App\Support\Checklist::class);
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'sidewalk', 'severity' => 2, 'reference' => 'nº 10']);
+        $audit->addPoint(['category' => 'maintenance', 'severity' => 1, 'reference' => 'nº 12']);
+        $audit->addPoint(['category' => 'sidewalk', 'severity' => 1, 'reference' => 'nº 14']);
+        $audit->addPoint(['category' => 'people', 'severity' => 2, 'reference' => 'nº 16']);
+
+        $requests = collect(CityRequest::of($audit->load('points'), $checklist))->keyBy('bodyId');
+
+        $this->assertSame(
+            ['https://carioca.rio/servicos/fiscalizacao-de-buraco-na-calcada/', 'https://carioca.rio/servicos/remocao-de-residuos-no-logradouro/'],
+            array_column($requests['works']->services($checklist), 'url'));
+        // No service page of its own: the 1746 home page.
+        $this->assertSame([['name' => null, 'url' => CityRequest::HOME_1746]], $requests['district']->services($checklist));
+    }
+
+    public function test_the_report_offers_to_open_the_right_1746_page(): void
+    {
+        [$audit] = Audit::start(AuditModelTest::attributes());
+        $audit->addPoint(['category' => 'lighting', 'severity' => 2, 'reference' => 'nº 10']);
+        $audit->finish();
+
+        $this->get(route('audits.report', $audit))->assertOk()
+            ->assertSee('href="https://carioca.rio/servicos/reparo-de-lampada-apagada/"', false)
+            ->assertSee('data-copy-open="request-0"', false)
+            ->assertSee('Abrir no 1746: Reparo de luminária')
+            ->assertSee('Ligar para o 1746');
+    }
 }
