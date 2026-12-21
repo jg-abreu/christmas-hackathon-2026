@@ -95,9 +95,19 @@ class WeeklyReportTest extends TestCase
         $this->get('/relatorios')->assertOk()->assertSee('Semana de 14/12 a 20/12/2026');
         $this->get('/relatorios/2026-51')->assertOk()->assertSee('Tijuca')
             ->assertSee('-22.912')->assertDontSee('-22.91234')->assertDontSee('21:15');
-        // The current week isn't over yet.
-        $this->get('/relatorios/2026-52')->assertNotFound();
+        // The current week is a preview; a future one doesn't exist yet.
+        $this->get('/relatorios/2026-52')->assertOk()->assertSee('Esta semana ainda não terminou');
+        $this->get('/relatorios/2027-02')->assertNotFound();
         $this->artisan('reports:weekly', ['--week' => '2026-51', '--dry-run' => true])->assertOk();
         $this->artisan('reports:weekly', ['--week' => '2026-99'])->assertFailed();
+    }
+
+    public function test_a_week_with_no_new_audits_is_not_sent_and_says_when_the_next_goes_out(): void
+    {
+        $this->audit([['category' => 'lighting']], ['neighborhood' => 'Tijuca', 'walked_at' => '2026-12-01 20:00'], '2026-12-02 10:00');
+
+        $this->assertFalse($this->report('2026-51')->isWorthSending());
+        $this->assertTrue($this->report('2026-49')->isWorthSending());
+        $this->assertSame('2026-12-28 09:00', WeeklyReport::nextSend(Carbon::parse('2026-12-21 01:00')->toImmutable())->format('Y-m-d H:i'));
     }
 }

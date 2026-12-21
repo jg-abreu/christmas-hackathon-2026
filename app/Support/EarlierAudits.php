@@ -16,8 +16,9 @@ class EarlierAudits
     public const LIMIT = 3;
 
     /** @return Collection<int, Audit> newest walk first */
-    public function forArea(string $area): Collection
+    public function forArea(string $area, ?string $neighborhood = null): Collection
     {
+        $place = $neighborhood !== null && trim($neighborhood) !== '' ? Neighborhood::key($neighborhood) : null;
         $street = self::street($area);
         if (mb_strlen($street) < 3) {
             return collect();
@@ -27,7 +28,9 @@ class EarlierAudits
             ->whereNotNull('published_at')
             ->where('is_demo', false)
             ->orderByDesc('walked_at')
-            ->get(['id', 'area_name', 'walked_at'])
+            ->get(['id', 'area_name', 'neighborhood', 'walked_at'])
+            // A street with the same name in another neighborhood is another street.
+            ->filter(fn (Audit $audit) => $place === null || $audit->neighborhood === null || Neighborhood::key($audit->neighborhood) === $place)
             ->filter(fn (Audit $audit) => self::sameStreet(self::street($audit->area_name), $street))
             ->take(self::LIMIT)
             ->values();

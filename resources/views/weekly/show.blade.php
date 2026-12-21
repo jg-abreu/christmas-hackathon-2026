@@ -17,6 +17,11 @@
         </p>
     </header>
 
+    @if ($report->isOpen())
+        <p class="notice">Esta semana ainda não terminou. Esta é uma prévia: o relatório sai por e-mail na segunda-feira, {{ $report->end->addDay()->format('d/m') }}, às 9h, com o que estiver aqui no domingo à noite.</p>
+    @elseif (! $report->isWorthSending())
+        <p class="notice">Nenhuma auditoria nova nesta semana, então este relatório não foi enviado por e-mail.</p>
+    @endif
     <p class="muted">Auditorias de segurança noturna feitas a pé por moradores, pelo método da ONU-Habitat e da ONU Mulheres.
         Só entram auditorias publicadas. Os locais estão arredondados (uns 100 metros) e cada problema diz há quantos dias está aberto.</p>
 
@@ -37,17 +42,21 @@
             <h2>{{ $entry['body']['name'] }}</h2>
             @foreach (collect($entry['items'])->groupBy('neighborhood') as $neighborhood => $items)
                 <h3>{{ $neighborhood }}</h3>
+                @foreach ($items->groupBy(fn ($i) => $i['whole'] === null ? 'marked' : 'whole') as $kind => $group)
+                @if ($kind === 'whole')<p class="muted weekly-kind">Percepção do grupo no trecho todo, sem um local marcado:</p>@endif
                 <ol class="points point-cards">
-                    @foreach ($items as $item)
+                    @foreach ($group as $item)
                         <li class="sev-{{ $item['severity'] }}">
                             <strong>{{ $item['category'] }}</strong>
                             <span class="tag sev-{{ $item['severity'] }}">{{ $item['whole'] !== null ? $item['whole'] : Point::SEVERITY_LABELS[$item['severity']] }}</span>
+                            @if ($item['confirmed'])<span class="tag confirmed">confirmada</span>@endif
                             <p>{{ $item['audit']->area_name }}@if ($item['place'] !== ''), {{ $item['place'] }}@endif</p>
                             @if ($item['note'])<p class="muted">{{ $item['note'] }}</p>@endif
-                            <p class="muted">Aberto {{ $item['days'] === 0 ? 'desde esta semana' : 'há '.Panel::age($item['days']) }}, desde {{ $item['since']->format('d/m/Y') }}</p>
+                            <p class="muted">Desde {{ $item['since']->format('d/m/Y') }}{{ $item['days'] > 0 ? ', '.Panel::openFor($item['days'], 'aberto') : '' }}@if ($item['new']) · <strong>novo nesta semana</strong>@endif</p>
                         </li>
                     @endforeach
                 </ol>
+                @endforeach
             @endforeach
         </section>
     @empty

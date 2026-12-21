@@ -6,8 +6,9 @@
         <p class="eyebrow">{{ $audit->isFinished() ? 'Auditoria concluída' : 'Passo 2 de 3 · em andamento' }}</p>
         <h1 class="display"><span class="line">{{ $audit->area_name }}</span></h1>
         <p class="meta-row">
-            {{-- Someone walking their own route alone: the hour would show their routine to strangers. --}}
-            <span>{{ $audit->walked_at->format($audit->isRoute() && ! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
+            {{-- Strangers see only the day: the hour would show a routine. --}}
+            @if ($audit->neighborhood)<span>{{ $audit->neighborhood }}</span>@endif
+            <span>{{ $audit->walked_at->format(! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}</span>
             <span>{{ $audit->isRoute() ? 'no meu trajeto' : 'em grupo · '.$audit->participants.' pessoas' }}</span>
         </p>
     </header>
@@ -168,9 +169,9 @@
 
     @if ($audit->isFinished())
         <section class="form-card stack done-card" id="done">
-            @if (session('published'))<p class="notice" role="status">Pronto, a auditoria vai no relatório da semana.@if ($audit->neighborhood) Ela já aparece no <a href="{{ route('panel.show', \App\Support\Neighborhood::key($audit->neighborhood)) }}">painel do bairro</a>.@endif</p>@endif
+            @if (session('published'))<p class="notice" role="status">Pronto, a auditoria foi mandada para o relatório da semana.</p>@endif
             @if (session('unpublished'))<p class="notice" role="status">A auditoria saiu do painel e dos próximos relatórios. O link de leitura continua funcionando para quem já tem.</p>@endif
-            <p>Auditoria concluída em {{ $audit->finished_at->format($audit->isRoute() && ! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}.</p>
+            <p>Auditoria concluída em {{ $audit->finished_at->format(! $canEdit ? 'd/m/Y' : 'd/m/Y H:i') }}.</p>
             <a class="button primary pill" href="{{ route('audits.report', $audit) }}">Ver relatório e pedidos à prefeitura <span aria-hidden="true">→</span></a>
             @if ($canEdit)
                 <div class="share-link stack">
@@ -183,28 +184,7 @@
                     </p>
                 </div>
             @endif
-            @if ($audit->isPublished())
-                <p><span class="tag">no relatório da semana</span></p>
-                <p class="muted">Está no painel do bairro e vai no próximo relatório que o projeto manda à prefeitura, na segunda-feira.</p>
-                @if ($canEdit)
-                    <form action="{{ route('audits.unpublish', $audit) }}" method="post">
-                        @csrf
-                        <button type="submit" class="link" data-confirm="Confirmar: tirar do relatório">Tirar do painel e dos próximos relatórios</button>
-                    </form>
-                @endif
-            @elseif ($canEdit)
-                <form action="{{ route('audits.publish', $audit) }}" method="post" class="stack">
-                    @csrf
-                    <h2>Mandar para a prefeitura</h2>
-                    <p>Toque no botão abaixo e pronto. Toda segunda-feira o projeto junta as auditorias da semana num relatório,
-                        separado por órgão e por bairro, e manda por e-mail para a prefeitura.</p>
-                    @include('partials.report-trial')
-                    <p class="muted">A auditoria entra no <a href="{{ route('panel.index') }}">painel por bairro</a>, com o local arredondado e sem horário,
-                        e aparece para quem for auditar a mesma rua. As observações vão no relatório; nomes e contatos já são recusados.
-                        Dá para desfazer depois.</p>
-                    <button type="submit" class="button primary pill" data-confirm="Confirmar: mandar para o relatório">Mandar para o relatório da semana</button>
-                </form>
-            @endif
+            @include('partials.send-to-report')
             @unless ($audit->is_demo)
                 <a class="button pill ghost" href="{{ route('audits.create', ['previous' => $audit->id]) }}">Refazer esta auditoria</a>
             @endunless

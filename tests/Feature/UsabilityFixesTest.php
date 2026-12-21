@@ -89,9 +89,11 @@ class UsabilityFixesTest extends TestCase
         $this->withCookie('edit_'.$audit->id, $key)->get(route('audits.show', $audit))
             ->assertSee('Link para compartilhar')->assertSee(route('audits.report', $audit))
             ->assertSee('Mandar para o relatório da semana')->assertSee('Dá para desfazer');
-        $this->withCookie('edit_'.$audit->id, $key)->followingRedirects()->post(route('audits.publish', $audit))
-            ->assertSee('vai no relatório da semana');
+        $this->withCookie('edit_'.$audit->id, $key)->post(route('audits.publish', $audit))->assertSessionHasErrors('neighborhood');
+        $this->withCookie('edit_'.$audit->id, $key)->followingRedirects()->post(route('audits.publish', $audit), ['neighborhood' => 'vila exemplo (fictícia)'])
+            ->assertSee('foi mandada para o relatório da semana');
         $this->assertTrue($audit->fresh()->isPublished());
+        $this->assertSame('Vila Exemplo (fictícia)', $audit->fresh()->neighborhood);
 
         $this->defaultCookies = [];
         $this->post(route('audits.unpublish', $audit))->assertForbidden();

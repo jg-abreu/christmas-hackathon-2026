@@ -109,6 +109,12 @@ final class Panel
         return $days.' '.($days === 1 ? 'dia' : 'dias');
     }
 
+    /** "aberta hoje", "aberta há 12 dias" */
+    public static function openFor(int $days, string $word = 'aberta'): string
+    {
+        return $days === 0 ? $word.' hoje' : $word.' há '.self::age($days);
+    }
+
     /** The walk of the earliest audit in the chain that already had this mark. */
     public static function firstSeen(Point $point, Audit $audit): CarbonInterface
     {

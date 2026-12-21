@@ -24,7 +24,8 @@
 <body>
 <header class="site-header">
     <a href="{{ route('home') }}" class="brand nav"><img src="{{ asset('logo.svg') }}" alt="" width="32" height="32">Auditoria Noturna</a>
-    <nav class="site-nav" aria-label="Principal"><a class="nav" href="{{ route('panel.index') }}">Painel por bairro</a></nav>
+    <nav class="site-nav" aria-label="Principal"><a class="nav" href="{{ route('panel.index') }}">Painel</a>
+        <a class="nav" href="{{ route('weekly.index') }}">Relatórios</a></nav>
 </header>
 @if (isset($audit) && $audit instanceof \App\Models\Audit && $audit->is_demo)
     <aside class="demo-banner" aria-label="Aviso">Exemplo com dados fictícios. A rua e as marcações foram inventadas

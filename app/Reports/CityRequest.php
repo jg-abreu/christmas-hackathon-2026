@@ -82,7 +82,7 @@ final class CityRequest
         $count = $points->count() + count($rated);
         $out = "Para: {$body['name']}\n";
         $out .= "Assunto: Problemas de segurança no espaço público em {$audit->area_name}\n\n";
-        $when = $audit->walked_at->format('d/m/Y').($audit->isRoute() ? '' : ' às '.$audit->walked_at->format('H\hi'));
+        $when = $audit->walked_at->format('d/m/Y').($audit->isRoute() || ! $precise ? '' : ' às '.$audit->walked_at->format('H\hi'));
         $out .= 'Em '.$when.', '.self::who($audit)
             .($audit->isRoute() ? ' registrou problemas de segurança noturna em ' : ' fez uma auditoria de segurança noturna em ')
             .$audit->area_name

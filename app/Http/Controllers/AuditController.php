@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAuditRequest;
 use App\Http\Requests\StorePointRequest;
 use App\Models\Audit;
+use App\Rules\NoPersonalData;
 use App\Support\Checklist;
+use App\Support\Neighborhood;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
@@ -155,9 +157,22 @@ class AuditController extends Controller
     {
         $this->requireKey($request, $audit);
         abort_unless($audit->isFinished(), 409);
+        // Audits from before the neighborhood field get one here, or they'd stay out of the panel.
+        if ($audit->neighborhood === null) {
+            $request->merge(['neighborhood' => Neighborhood::normalize(is_string($request->input('neighborhood')) ? $request->input('neighborhood') : null)]);
+            $request->validate(
+                ['neighborhood' => ['required', 'string', 'max:80', new NoPersonalData]],
+                ['neighborhood.required' => 'Em que bairro fica? Por exemplo "Tijuca".'],
+            );
+            $audit->neighborhood = $request->input('neighborhood');
+            $audit->save();
+        }
         $audit->publish();
 
-        return redirect(route('audits.show', $audit).'#done')->with('published', true);
+        // Back to where the button was: the audit page or its report.
+        $back = url()->previous() === route('audits.report', $audit) ? route('audits.report', $audit) : route('audits.show', $audit);
+
+        return redirect($back.'#send')->with('published', true);
     }
 
     public function unpublish(Request $request, Audit $audit): RedirectResponse
@@ -165,7 +180,9 @@ class AuditController extends Controller
         $this->requireKey($request, $audit);
         $audit->unpublish();
 
-        return redirect(route('audits.show', $audit).'#done')->with('unpublished', true);
+        $back = url()->previous() === route('audits.report', $audit) ? route('audits.report', $audit) : route('audits.show', $audit);
+
+        return redirect($back.'#send')->with('unpublished', true);
     }
 
     /** A page left open (or reached with "back") after the audit was finished. */

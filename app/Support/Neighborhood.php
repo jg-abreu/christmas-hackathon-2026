@@ -19,10 +19,11 @@ final class Neighborhood
         }
         $words = explode(' ', mb_strtolower($name));
         foreach ($words as $i => $word) {
-            if ($i > 0 && in_array($word, self::LOWER, true)) {
+            // Small words, and notes in parentheses like "(fictícia)", stay as typed in lowercase.
+            if ($i > 0 && (in_array($word, self::LOWER, true) || str_starts_with($word, '('))) {
                 continue;
             }
-            // "(fictício)" keeps its parenthesis; hyphenated names capitalize each part.
+            // Hyphenated names capitalize each part.
             $words[$i] = implode('-', array_map(
                 fn (string $part) => preg_replace_callback('/^(\(?)(\p{Ll})/u', fn ($m) => $m[1].mb_strtoupper($m[2]), $part),
                 explode('-', $word),

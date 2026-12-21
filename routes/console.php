@@ -49,8 +49,8 @@ Artisan::command('reports:weekly {--week= : ISO week like 2026-51, the last full
 
         return 0;
     }
-    if ($report->isEmpty()) {
-        $this->info("Week $week has nothing to report, nothing sent.");
+    if (! $report->isWorthSending()) {
+        $this->info("Week $week has no new audits, nothing sent.");
 
         return 0;
     }

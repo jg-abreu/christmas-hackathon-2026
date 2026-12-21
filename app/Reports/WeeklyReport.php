@@ -49,6 +49,12 @@ final class WeeklyReport
         return self::keyOf(($now ?? CarbonImmutable::now())->subWeek());
     }
 
+    /** When an audit sent now goes out: the Monday after this week, at 9h (on a Monday, the next one). */
+    public static function nextSend(?CarbonImmutable $now = null): CarbonImmutable
+    {
+        return ($now ?? CarbonImmutable::now())->next(CarbonImmutable::MONDAY)->setTime(9, 0);
+    }
+
     /** Monday 00:00 of a week key, or null if the key is not a real week. */
     public static function startOf(string $key): ?CarbonImmutable
     {
@@ -74,8 +80,10 @@ final class WeeklyReport
         foreach ($checklist->bodies() as $bodyId => $body) {
             $bodies[$bodyId] = ['body' => $body, 'items' => []];
         }
+        $confirmations = [];
         foreach ($panel->openMarks($panel->current) as $mark) {
             $point = $mark['point'];
+            $confirmation = $confirmations[$mark['audit']->id] ??= Confirmation::of($mark['audit']);
             if (! $checklist->has($point->category)) {
                 continue;
             }
@@ -89,6 +97,8 @@ final class WeeklyReport
                 'since' => $mark['since'],
                 'days' => $mark['days'],
                 'whole' => null,
+                'confirmed' => $confirmation->isConfirmed($point),
+                'new' => $mark['since']->between($start, $end),
             ];
         }
         foreach ($panel->current as $audit) {
@@ -104,12 +114,16 @@ final class WeeklyReport
                         'since' => $audit->walked_at,
                         'days' => (int) $audit->walked_at->copy()->startOfDay()->diffInDays($end->startOfDay()),
                         'whole' => $checklist->ratingLabel($id, $audit->rating($id)),
+                        'confirmed' => false,
+                        'new' => $audit->walked_at->between($start, $end),
                     ];
                 }
             }
         }
         foreach ($bodies as $bodyId => $entry) {
-            usort($entry['items'], fn ($a, $b) => [$a['neighborhood'], -$a['days'], -$a['severity']] <=> [$b['neighborhood'], -$b['days'], -$b['severity']]);
+            // Marked places first, then the group's answers for the whole stretch; oldest first within each.
+            usort($entry['items'], fn ($a, $b) => [$a['neighborhood'], $a['whole'] !== null, -$a['days'], -$a['severity']]
+                <=> [$b['neighborhood'], $b['whole'] !== null, -$b['days'], -$b['severity']]);
             $bodies[$bodyId]['items'] = $entry['items'];
         }
         $bodies = array_filter($bodies, fn ($entry) => $entry['items'] !== []);
@@ -159,10 +173,22 @@ final class WeeklyReport
         return array_sum(array_map(fn ($entry) => count($entry['items']), $this->bodies));
     }
 
-    /** Nothing new and nothing open: no report goes out. */
+    /** Nothing new and nothing open: no report page. */
     public function isEmpty(): bool
     {
         return $this->new->isEmpty() && $this->bodies === [] && $this->cleared === [];
+    }
+
+    /** Only weeks with new audits go out by e-mail, so the city doesn't get the same list every Monday. */
+    public function isWorthSending(): bool
+    {
+        return $this->new->isNotEmpty();
+    }
+
+    /** The week is still going on: the page is a preview of next Monday's report. */
+    public function isOpen(): bool
+    {
+        return $this->end->isFuture();
     }
 
     /** Plain text, for the e-mail and the command line. */
@@ -182,10 +208,10 @@ final class WeeklyReport
                     $neighborhood = $item['neighborhood'];
                     $out .= "\n".$neighborhood."\n";
                 }
-                $out .= '- '.$item['category'].' ('.($item['whole'] !== null ? 'o grupo respondeu "'.$item['whole'].'"' : $severity[$item['severity']]).'): '
+                $out .= '- '.($item['new'] ? '[NOVO] ' : '').$item['category'].' ('.($item['whole'] !== null ? 'percepção do grupo: "'.$item['whole'].'"' : $severity[$item['severity']]).($item['confirmed'] ? ', confirmado por outra auditoria' : '').'): '
                     .$item['audit']->area_name.($item['place'] !== '' ? ', '.$item['place'] : '').'.'
                     .($item['note'] ? ' '.rtrim(trim($item['note']), '.').'.' : '')
-                    .' Aberto há '.Panel::age($item['days']).', desde '.$item['since']->format('d/m/Y').'.'."\n";
+                    .' Desde '.$item['since']->format('d/m/Y').($item['days'] > 0 ? ', '.Panel::openFor($item['days'], 'aberto') : '').'.'."\n";
             }
         }
         if ($this->cleared !== []) {
@@ -197,6 +223,7 @@ final class WeeklyReport
         }
         $out .= "\nRelatório completo: ".route('weekly.show', $this->key())."\n";
         $out .= 'Painel por bairro: '.route('panel.index')."\n";
+        $out .= "\nEnviado automaticamente toda segunda-feira pelo projeto Auditoria Noturna. Para deixar de receber, responda a este e-mail.\n";
 
         return $out;
     }

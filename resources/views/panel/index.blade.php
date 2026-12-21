@@ -6,12 +6,12 @@
     <header class="page-head">
         <p class="eyebrow">Painel público</p>
         <h1 class="display"><span class="line">Painel por bairro</span></h1>
-        <p class="lead">Aqui aparecem só as auditorias publicadas. Cada rua conta pela auditoria mais recente.
+        <p class="lead">Aqui aparecem as auditorias que os grupos mandaram para o relatório da semana. Cada rua conta pela auditoria mais recente.
             Uma marcação fica aberta até uma nova auditoria da mesma rua deixar de marcá-la.</p>
     </header>
 
     @if ($rows === [])
-        <p class="card">Ainda não há auditorias publicadas. Quando um grupo publicar a sua, o bairro aparece aqui.</p>
+        <p class="card">Ainda não há auditorias no painel. Quando um grupo mandar a sua para o relatório da semana, o bairro aparece aqui.</p>
     @else
         <ul class="panel-streets">
             @foreach ($rows as $row)
@@ -23,9 +23,9 @@
                     </p>
                     <ul class="status-counts">
                         <li class="status-count is-{{ $row['critical'] > 0 ? 'critical' : 'good' }}"><strong>{{ $row['critical'] }}</strong>
-                            <span>{{ $row['critical'] === 1 ? 'item crítico' : 'itens críticos' }}</span></li>
+                            <span>{{ $row['critical'] === 1 ? 'item crítico' : 'itens críticos' }} (somando as ruas)</span></li>
                         @if ($row['oldest'] !== null)
-                            <li class="status-count is-attention"><span>mais antiga aberta há</span> <strong>{{ \App\Reports\Panel::age($row['oldest']) }}</strong></li>
+                            <li class="status-count is-attention"><span>mais antiga</span> <strong>{{ $row['oldest'] === 0 ? 'de hoje' : 'há '.\App\Reports\Panel::age($row['oldest']) }}</strong></li>
                         @endif
                     </ul>
                 </li>

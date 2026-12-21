@@ -17,11 +17,11 @@
         <h3 style="font-size: 15px; color: #555; margin: 14px 0 6px;">{{ $neighborhood }}</h3>
         <ul style="padding-left: 18px; margin: 0;">
             @foreach ($items as $item)
-                <li style="margin: 0 0 8px;"><strong>{{ $item['category'] }}</strong>
-                    ({{ $item['whole'] !== null ? 'o grupo respondeu "'.$item['whole'].'"' : mb_strtolower(Point::SEVERITY_LABELS[$item['severity']]) }}):
+                <li style="margin: 0 0 8px;">@if ($item['new'])<strong style="color: #b00020;">NOVO</strong> @endif<strong>{{ $item['category'] }}</strong>
+                    ({{ $item['whole'] !== null ? 'percepção do grupo no trecho todo: "'.$item['whole'].'"' : mb_strtolower(Point::SEVERITY_LABELS[$item['severity']]) }}{{ $item['confirmed'] ? ', confirmado por outra auditoria' : '' }}):
                     {{ $item['audit']->area_name }}@if ($item['place'] !== ''), {{ $item['place'] }}@endif.
                     @if ($item['note']){{ $item['note'] }}@endif
-                    <br><span style="color: #555;">Aberto há {{ Panel::age($item['days']) }}, desde {{ $item['since']->format('d/m/Y') }}.
+                    <br><span style="color: #555;">Desde {{ $item['since']->format('d/m/Y') }}{{ $item['days'] > 0 ? ', '.Panel::openFor($item['days'], 'aberto') : '' }}.
                     <a href="{{ route('audits.report', $item['audit']) }}">Relatório da rua</a></span></li>
             @endforeach
         </ul>
@@ -40,6 +40,6 @@
 
 <p style="margin-top: 24px;"><a href="{{ route('weekly.show', $report->key()) }}">Ver o relatório completo</a> ·
     <a href="{{ route('panel.index') }}">Painel por bairro</a></p>
-<p style="color: #777; font-size: 12px;">Enviado automaticamente pelo projeto Auditoria Noturna toda segunda-feira.</p>
+<p style="color: #777; font-size: 12px;">Enviado automaticamente pelo projeto Auditoria Noturna toda segunda-feira, só nas semanas com auditorias novas. Para deixar de receber, responda a este e-mail.</p>
 </body>
 </html>
