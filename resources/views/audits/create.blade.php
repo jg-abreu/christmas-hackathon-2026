@@ -15,6 +15,16 @@
     @endif
 
     @unless ($previous)
+        <section class="card how-it-works" aria-labelledby="how-title">
+            <h2 id="how-title">Como funciona</h2>
+            <ol>
+                <li><strong>Agora:</strong> diga onde e quando vai ser a caminhada.</li>
+                <li><strong>Na rua:</strong> caminhe e, quando vir algo que dá medo (um poste apagado, um trecho vazio), marque no celular onde está.
+                    Se não vir nada, siga andando. Não precisa marcar nada.</li>
+                <li><strong>No fim:</strong> toque em "Concluir auditoria" e responda como estavam os itens que ninguém marcou.</li>
+                <li><strong>Pronto:</strong> você recebe o relatório e os pedidos para mandar à prefeitura.</li>
+            </ol>
+        </section>
         <p class="notice resume" data-resume-slot hidden>Você tem uma auditoria em andamento neste celular:
             <strong data-resume-area></strong>. <a href="{{ route('home') }}">Continuar a auditoria <span aria-hidden="true">→</span></a></p>
     @endunless

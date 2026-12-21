@@ -4,8 +4,14 @@
 @section('content')
     <header class="page-head">
         <p class="eyebrow">Passo 3 de 3 · última etapa</p>
-        <h1 class="display"><span class="line">Antes de concluir,</span><span class="line accent">como foi a rua?</span></h1>
-        <p class="lead">Uma pergunta por item, mesmo sem marcação.</p>
+        @if ($unmarked)
+            <h1 class="display"><span class="line">Antes de concluir,</span><span class="line accent">o que ninguém marcou</span></h1>
+            <p class="lead">{{ count($unmarked) === 1 ? 'Falta 1 item' : 'Faltam '.count($unmarked).' itens' }} sem marcação.
+                Diga como {{ count($unmarked) === 1 ? 'ele estava' : 'eles estavam' }}. Os itens que você marcou já estão avaliados.</p>
+        @else
+            <h1 class="display"><span class="line">Tudo pronto</span><span class="line accent">para concluir</span></h1>
+            <p class="lead">Todos os itens têm marcação, então não há nada a perguntar.</p>
+        @endif
     </header>
     <div class="form-card stack">
         <form action="{{ route('audits.finish', $audit) }}" method="post" class="stack mark-form">
@@ -13,7 +19,7 @@
             @if ($errors->any())
                 <p class="error" role="alert">{{ $errors->count() === 1 ? 'Falta uma resposta.' : 'Faltam '.$errors->count().' respostas.' }} Veja abaixo.</p>
             @endif
-            @foreach ($checklist->ratings() as $id => $rating)
+            @foreach ($unmarked as $id => $rating)
                 <div class="mark-step" role="group" aria-label="{{ $checklist->category($id)['name'] }}" data-step="{{ $checklist->category($id)['name'] }}">
                     <fieldset class="choices">
                         <legend><span class="rating-item">@include('partials.category-icon', ['key' => $id]) {{ $checklist->category($id)['name'] }}</span>
@@ -34,7 +40,8 @@
             <div class="mark-step" data-step="Concluir" data-label="Tudo pronto">
                 <p><strong>{{ $audit->area_name }}</strong> tem
                     <strong>{{ $audit->points_count }} {{ $audit->points_count === 1 ? 'marcação' : 'marcações' }}</strong>.</p>
-                <p class="muted">Depois de concluir, as marcações não mudam mais.</p>
+                <p class="muted">Depois de concluir, as marcações não mudam mais. Em seguida aparecem o relatório e os pedidos
+                    prontos para mandar à prefeitura.</p>
                 <button type="submit" class="button primary pill wide">Concluir auditoria <span aria-hidden="true">→</span></button>
             </div>
         </form>
