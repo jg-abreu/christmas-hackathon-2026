@@ -40,7 +40,7 @@ Tudo isso sem conta, sem nome e sem foto. A auditoria fica privada enquanto o gr
 - há quantos dias cada problema está aberto no painel do bairro e no relatório da semana;
 - quantos pedidos foram gerados e, quando o grupo informar, quantos tiveram resposta da prefeitura.
 
-Não estou dizendo que alguém já usou o app de verdade. Durante o hackathon, testei só com dados inventados e com testes de usabilidade simulados.
+Durante o hackathon, testei o app de três formas: numa rua de verdade, com dados inventados e em rodadas de usabilidade simuladas. Ainda não tenho números de impacto para mostrar.
 
 ## 3. Como o seu projeto funciona?
 
