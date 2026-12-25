@@ -2,6 +2,7 @@
 
 **Hackathon de Natal — Papo de Dev RJ · 2026**  
 **Tema:** Segurança Pública  
+**Resultado:** 2º lugar 🥈  
 **Participante:** João Abreu  
 **Área de atuação:** Back-end  
 **Formato da entrega:** Aplicação web  
@@ -27,7 +28,9 @@ As quatro respostas (motivação, impacto social, funcionamento e pitch) e a bib
 
 **Identificação da versão:** a tag `submission`, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (o link do mesmo commit vai no e-mail de submissão).
 
-Esse commit é o que roda na HostGator. Depois do e-mail, não altero o código, o site nem estes documentos, e o repositório fica público de 21 a 25/12/2026.
+Esse commit é o que rodou na HostGator durante a avaliação. Depois do e-mail, não alterei o código, o site nem estes documentos até a divulgação do resultado, em 25/12/2026.
+
+Depois do resultado, atualizei este README e o [docs/perguntas-projeto.md](docs/perguntas-projeto.md) para incluir a colocação e corrigir uma informação: os dois diziam que o app não tinha sido testado na rua, e eu testei antes da entrega. A tag `submission` continua com os textos que foram avaliados.
 
 ## Funcionalidades e resultados
 
@@ -198,7 +201,7 @@ Consulte o documento de [entendimento do projeto](docs/perguntas-projeto.md), co
 - Se dois grupos auditarem o mesmo trecho ao mesmo tempo, o painel mostra só a auditoria mais recente. A outra continua no próprio relatório e no e-mail da semana.
 - A reauditoria não sabe se um problema foi consertado, só se o grupo marcou de novo.
 - Os órgãos e canais padrão são os do Rio. Outra cidade precisa editar `config/checklist.php`.
-- Nenhuma auditoria real foi feita com o app ainda. Tudo o que aparece é dado de teste ou fictício, e os testes de usabilidade foram simulados.
+- Testei o app numa rua de verdade antes da entrega, mas ele ainda precisa ser usado por mais gente. O exemplo e os prints usam dados fictícios, e as 8 rodadas de teste de usabilidade foram simuladas.
 - A localização só funciona em HTTPS, e o mapa depende dos servidores do OpenStreetMap.
 - A sugestão de ruas usa o servidor público do Photon, feito para uso ocasional e sem garantia de disponibilidade. As respostas ficam em cache por um dia. Se o Photon estiver lento ou fora, o app desiste em até 3 segundos, deixa ele de lado por um minuto e o campo vira texto comum. Com mais uso, eu rodaria uma instância própria.
 
