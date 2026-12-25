@@ -28,7 +28,7 @@ As quatro respostas (motivação, impacto social, funcionamento e pitch) e a bib
 
 **Identificação da versão:** a tag `submission`, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (o link do mesmo commit vai no e-mail de submissão).
 
-Esse commit é o que rodou na HostGator durante a avaliação. Depois do e-mail, não alterei o código, o site nem estes documentos até o fim do período de avaliação, em 25/12/2026.
+Esse commit é o que rodou na HostGator durante a avaliação. Depois do e-mail, não alterei o código, o site nem estes documentos até a divulgação do resultado, em 25/12/2026.
 
 Depois do resultado, atualizei este README e o [docs/perguntas-projeto.md](docs/perguntas-projeto.md) para incluir a colocação e corrigir uma informação: os dois diziam que o app não tinha sido testado na rua, e eu testei antes da entrega. A tag `submission` continua com os textos que foram avaliados.
 
