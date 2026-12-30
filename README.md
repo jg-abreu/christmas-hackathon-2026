@@ -1,5 +1,9 @@
 # Auditoria Noturna
 
+App web para o celular que aplica a auditoria de segurança das mulheres: um grupo caminha por um trecho à noite, marca o que dá medo e sai com um pedido pronto para cada órgão da prefeitura.
+
+**No ar:** https://auditoria.joaoabreu.dev · **Stack:** PHP 8.4 · Laravel 13 · MySQL
+
 **Hackathon de Natal — Papo de Dev RJ · 2026**  
 **Tema:** Segurança Pública  
 **Resultado:** 2º lugar 🥈  
@@ -9,7 +13,16 @@
 **Pitch:** https://youtu.be/HI_fJta46dA (vídeo de até 1min30)  
 **Perfil para divulgação em caso de premiação:** https://joaoabreu.dev
 
-## Sobre o projeto
+## Sumário
+
+- [O que faz](#o-que-faz)
+- [Como rodar](#como-rodar)
+- [Como foi feito](#como-foi-feito)
+- [O que quebrou e o que aprendi](#o-que-quebrou-e-o-que-aprendi)
+- [Testes](#testes)
+- [Limitações e próximos passos](#limitações-e-próximos-passos)
+
+## O que faz
 
 Muita mulher muda a rotina por medo da rua à noite. Numa pesquisa de 2026, 83% disseram que evitam sair à noite e 69% mudam o caminho de sempre ([B1](docs/perguntas-projeto.md#b1--segurança-das-mulheres-percepção-da-sociedade-brasileira-sobre-violência)). Parte desse medo vem de coisas que a prefeitura consegue consertar: um trecho escuro, um ponto de ônibus sem ninguém por perto, um muro que esconde o que vem depois.
 
@@ -19,20 +32,7 @@ O que eu entreguei: o percurso inteiro, da criação da auditoria até a compara
 
 As quatro respostas (motivação, impacto social, funcionamento e pitch) e a bibliografia estão em [docs/perguntas-projeto.md](docs/perguntas-projeto.md).
 
-## Acesso à entrega
-
-**Aplicação na HostGator:** https://auditoria.joaoabreu.dev  
-**Código-fonte:** https://github.com/jg-abreu/christmas-hackathon-2026
-
-## Versão entregue
-
-**Identificação da versão:** a tag `submission`, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (o link do mesmo commit vai no e-mail de submissão).
-
-Esse commit é o que rodou na HostGator durante a avaliação. Depois do e-mail, não alterei o código, o site nem estes documentos até a divulgação do resultado, em 25/12/2026.
-
-Depois do resultado, atualizei este README e o [docs/perguntas-projeto.md](docs/perguntas-projeto.md) para incluir a colocação e corrigir uma informação: os dois diziam que o app não tinha sido testado na rua, e eu testei antes da entrega. A tag `submission` continua com os textos que foram avaliados.
-
-## Funcionalidades e resultados
+### Funcionalidades e resultados
 
 - **Criar uma auditoria** sem conta e sem nomes: o endereço do trecho (com sugestões de ruas do Rio enquanto você digita, e o número que você escreveu vai junto), o bairro (preenchido sozinho quando você escolhe a rua), o dia e a hora, e se é uma caminhada em grupo ou o seu próprio trajeto.
 - Se a rua já tem uma auditoria publicada, o formulário avisa e oferece comparar a nova caminhada com ela. O nome não precisa ser exato: "henrique costa" encontra "Rua Professor Henrique Costa".
@@ -60,7 +60,66 @@ Depois do resultado, atualizei este README e o [docs/perguntas-projeto.md](docs/
 
 Todos os prints usam dados fictícios. Há mais em [docs/imagens](docs/imagens).
 
-## Tecnologias utilizadas
+## Como rodar
+
+Precisa de PHP 8.3 ou mais novo com as extensões `pdo_sqlite`, `mbstring` e `intl`, e do Composer.
+
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+
+# opcional: o exemplo fictício do botão "Exemplo"
+# antes, coloque APP_DEMO=true no .env, senão o comando não faz nada
+php artisan demo:load
+
+php artisan serve
+```
+
+Depois abra http://localhost:8000. A localização do celular só funciona em HTTPS ou em localhost; sem ela, a marcação usa a referência escrita. O botão "Exemplo" só aparece com `APP_DEMO=true` e depois de rodar `php artisan demo:load`. No servidor, o deploy roda esse comando.
+
+### Acesso à entrega
+
+**Aplicação na HostGator:** https://auditoria.joaoabreu.dev  
+**Código-fonte:** https://github.com/jg-abreu/christmas-hackathon-2026
+
+### Percurso para avaliação
+
+1. Abra o site e toque em **"Exemplo"**, no topo. É uma rua fictícia com uma auditoria e uma reauditoria um mês depois, e a faixa no alto avisa que os dados são inventados. Role o relatório: o estado de cada item, o antes e o depois, os pedidos para cada órgão e os problemas que apareceram de novo.
+2. Volte ao início e toque em **"Começar uma auditoria"**. Escolha "Em grupo" ou "No meu trajeto", escreva um endereço e um bairro inventados e toque em **"Começar"**. O navegador guarda o acesso à auditoria, e o link para outras pessoas marcarem junto fica em "Convidar o grupo para marcar junto".
+3. Faça três ou quatro marcações. Se o navegador não compartilhar a localização, escreva uma referência como "em frente ao nº 100". Tente uma descrição com um telefone ou com "às 22h": o app recusa e diz por quê.
+4. Toque em **"Concluir auditoria"**, responda as perguntas e toque em **"Concluir e mandar"**. Abre o relatório com os pedidos, e a auditoria já entra no painel e no relatório desta semana.
+5. Abra **Painel**, no topo: o seu bairro e o bairro fictício estão lá. Depois abra **Relatórios** para ver o relatório enviado à prefeitura na segunda (o exemplo está na semana de 14/12).
+6. Abra `/open311/v2/requests.json` para ver os pontos publicados como um sistema da prefeitura leria, e `/open311/v2/services.json` para as categorias.
+7. No relatório concluído, toque em "Refazer esta auditoria" para começar uma reauditoria do mesmo trecho.
+
+Tudo o que você criar é dado de teste. O exemplo do passo 1 é o único dado que vem com o app, e é fictício.
+
+### Configuração e variáveis de ambiente
+
+Todas as variáveis estão listadas, com a finalidade de cada uma, no [.env.example](.env.example). Não há credenciais reais no repositório: o `.env` existe só no servidor.
+
+| Variável | Obrigatória | Para que serve |
+| --- | --- | --- |
+| `APP_KEY` | sim | Criptografa os cookies e é a chave do limite de uso. Gere com `php artisan key:generate`. |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | sim | Em produção: `production`, `false` e o endereço com `https://`. |
+| `DB_*` | em produção | O banco MySQL e o usuário criados no cPanel. Localmente, o SQLite não precisa de configuração. |
+| `APP_DEMO` | não | `true` liga o exemplo fictício. Padrão `false`. |
+| `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | não | Limites de uso por visitante. Padrões 10 e 30. |
+| `LIMIT_STREET_SEARCHES_PER_MINUTE` | não | Buscas de rua por visitante. Padrão 60. |
+| `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | não | De onde vêm as sugestões de rua e a área em que ficam. Padrões: o servidor público do Photon, uma área em volta da cidade do Rio e `Rio de Janeiro`. |
+| `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | não | Segundos para conectar (com DNS) e para receber a resposta. Padrões 2 e 3. Depois de uma falha, o app deixa o Photon de lado por um minuto. |
+| `WEEKLY_REPORT_TO` | não | Endereços, separados por vírgula, que recebem o relatório da semana. Vazio, nada é enviado. Durante a avaliação é só um e-mail de teste meu. |
+| `MAIL_*` | para o relatório da semana | SMTP da caixa do cPanel que envia o relatório. Localmente, `MAIL_MAILER=log` grava o e-mail no log. |
+| `TRUSTED_PROXIES` | não | Faixas de proxy autorizadas a mandar `X-Forwarded-For`. Vazio, não confia em nenhum. |
+
+O limite de uso guarda um hash do IP feito com a `APP_KEY`, e nenhum IP fica salvo com a auditoria. Se o site estiver atrás de um proxy que não está em `TRUSTED_PROXIES`, todos os visitantes aparecem com o IP do proxy e dividem o mesmo limite.
+
+## Como foi feito
+
+### Tecnologias utilizadas
 
 - PHP 8.4 e Laravel 13 (páginas Blade geradas no servidor, sem front-end separado)
 - MySQL em produção, SQLite no desenvolvimento e nos testes
@@ -81,63 +140,24 @@ O regulamento permite IA, bibliotecas e templates desde que declarados. Então:
 - **Fonte:** Inter Tight, de The Inter Project Authors, sob a SIL Open Font License ([public/fonts/OFL.txt](public/fonts/OFL.txt)), servida de `public/fonts`.
 - Nada aqui vem de um projeto meu anterior a 16/12. Comecei em 17/12 em Spring Boot e passei para Laravel em 18/12 (está no registro de decisões).
 
-## Como executar e testar
+### Organização do projeto
 
-Precisa de PHP 8.3 ou mais novo com as extensões `pdo_sqlite`, `mbstring` e `intl`, e do Composer.
-
-```sh
-composer install
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate
-
-# opcional: o exemplo fictício do botão "Exemplo"
-# antes, coloque APP_DEMO=true no .env, senão o comando não faz nada
-php artisan demo:load
-
-php artisan serve
+```text
+README.md
+docs/
+  perguntas-projeto.md   as quatro respostas e a bibliografia
+  decisions.md           cada decisão, com data e motivo
+  spec.md                a especificação que escrevi antes do código
+  imagens/               prints (dados fictícios)
+app/                     controllers, models, lógica dos relatórios (Reports/), utilitários (Support/)
+config/checklist.php     o checklist da auditoria e os órgãos da prefeitura
+resources/views/         páginas Blade
+routes/web.php           páginas e endpoints Open311
+tests/                   testes PHPUnit
+.github/                 CI, workflow de deploy e o script de release
 ```
 
-Depois abra http://localhost:8000. A localização do celular só funciona em HTTPS ou em localhost; sem ela, a marcação usa a referência escrita. O botão "Exemplo" só aparece com `APP_DEMO=true` e depois de rodar `php artisan demo:load`. No servidor, o deploy roda esse comando.
-
-Os testes usam um banco SQLite em memória:
-
-```sh
-php artisan test
-```
-
-## Percurso para avaliação
-
-1. Abra o site e toque em **"Exemplo"**, no topo. É uma rua fictícia com uma auditoria e uma reauditoria um mês depois, e a faixa no alto avisa que os dados são inventados. Role o relatório: o estado de cada item, o antes e o depois, os pedidos para cada órgão e os problemas que apareceram de novo.
-2. Volte ao início e toque em **"Começar uma auditoria"**. Escolha "Em grupo" ou "No meu trajeto", escreva um endereço e um bairro inventados e toque em **"Começar"**. O navegador guarda o acesso à auditoria, e o link para outras pessoas marcarem junto fica em "Convidar o grupo para marcar junto".
-3. Faça três ou quatro marcações. Se o navegador não compartilhar a localização, escreva uma referência como "em frente ao nº 100". Tente uma descrição com um telefone ou com "às 22h": o app recusa e diz por quê.
-4. Toque em **"Concluir auditoria"**, responda as perguntas e toque em **"Concluir e mandar"**. Abre o relatório com os pedidos, e a auditoria já entra no painel e no relatório desta semana.
-5. Abra **Painel**, no topo: o seu bairro e o bairro fictício estão lá. Depois abra **Relatórios** para ver o relatório enviado à prefeitura na segunda (o exemplo está na semana de 14/12).
-6. Abra `/open311/v2/requests.json` para ver os pontos publicados como um sistema da prefeitura leria, e `/open311/v2/services.json` para as categorias.
-7. No relatório concluído, toque em "Refazer esta auditoria" para começar uma reauditoria do mesmo trecho.
-
-Tudo o que você criar é dado de teste. O exemplo do passo 1 é o único dado que vem com o app, e é fictício.
-
-## Configuração e variáveis de ambiente
-
-Todas as variáveis estão listadas, com a finalidade de cada uma, no [.env.example](.env.example). Não há credenciais reais no repositório: o `.env` existe só no servidor.
-
-| Variável | Obrigatória | Para que serve |
-| --- | --- | --- |
-| `APP_KEY` | sim | Criptografa os cookies e é a chave do limite de uso. Gere com `php artisan key:generate`. |
-| `APP_ENV`, `APP_DEBUG`, `APP_URL` | sim | Em produção: `production`, `false` e o endereço com `https://`. |
-| `DB_*` | em produção | O banco MySQL e o usuário criados no cPanel. Localmente, o SQLite não precisa de configuração. |
-| `APP_DEMO` | não | `true` liga o exemplo fictício. Padrão `false`. |
-| `LIMIT_AUDITS_PER_HOUR`, `LIMIT_WRITES_PER_MINUTE` | não | Limites de uso por visitante. Padrões 10 e 30. |
-| `LIMIT_STREET_SEARCHES_PER_MINUTE` | não | Buscas de rua por visitante. Padrão 60. |
-| `PHOTON_URL`, `PHOTON_BBOX`, `PHOTON_CITY` | não | De onde vêm as sugestões de rua e a área em que ficam. Padrões: o servidor público do Photon, uma área em volta da cidade do Rio e `Rio de Janeiro`. |
-| `PHOTON_CONNECT_TIMEOUT`, `PHOTON_TIMEOUT` | não | Segundos para conectar (com DNS) e para receber a resposta. Padrões 2 e 3. Depois de uma falha, o app deixa o Photon de lado por um minuto. |
-| `WEEKLY_REPORT_TO` | não | Endereços, separados por vírgula, que recebem o relatório da semana. Vazio, nada é enviado. Durante a avaliação é só um e-mail de teste meu. |
-| `MAIL_*` | para o relatório da semana | SMTP da caixa do cPanel que envia o relatório. Localmente, `MAIL_MAILER=log` grava o e-mail no log. |
-| `TRUSTED_PROXIES` | não | Faixas de proxy autorizadas a mandar `X-Forwarded-For`. Vazio, não confia em nenhum. |
-
-O limite de uso guarda um hash do IP feito com a `APP_KEY`, e nenhum IP fica salvo com a auditoria. Se o site estiver atrás de um proxy que não está em `TRUSTED_PROXIES`, todos os visitantes aparecem com o IP do proxy e dividem o mesmo limite.
+O código e as mensagens de commit estão em inglês. A interface e a documentação estão em português, menos o registro de decisões, que fui escrevendo em inglês durante o desenvolvimento.
 
 ### Deploy na HostGator
 
@@ -169,28 +189,32 @@ As coordenadas são arredondadas em três casas decimais, e as descrições e re
 
 As categorias, as perguntas e o órgão de cada uma ficam em [config/checklist.php](config/checklist.php). Basta editar esse arquivo para usar o app em outra cidade ou com outro grupo.
 
-## Organização do projeto
+### Versão entregue
 
-```text
-README.md
-docs/
-  perguntas-projeto.md   as quatro respostas e a bibliografia
-  decisions.md           cada decisão, com data e motivo
-  spec.md                a especificação que escrevi antes do código
-  imagens/               prints (dados fictícios)
-app/                     controllers, models, lógica dos relatórios (Reports/), utilitários (Support/)
-config/checklist.php     o checklist da auditoria e os órgãos da prefeitura
-resources/views/         páginas Blade
-routes/web.php           páginas e endpoints Open311
-tests/                   testes PHPUnit
-.github/                 CI, workflow de deploy e o script de release
+**Identificação da versão:** a tag `submission`, https://github.com/jg-abreu/christmas-hackathon-2026/tree/submission (o link do mesmo commit vai no e-mail de submissão).
+
+Esse commit é o que rodou na HostGator durante a avaliação. Depois do e-mail, não alterei o código, o site nem estes documentos até a divulgação do resultado, em 25/12/2026.
+
+Depois do resultado, atualizei este README e o [docs/perguntas-projeto.md](docs/perguntas-projeto.md) para incluir a colocação e corrigir uma informação: os dois diziam que o app não tinha sido testado na rua, e eu testei antes da entrega. A tag `submission` continua com os textos que foram avaliados.
+
+## O que quebrou e o que aprendi
+
+| Problema | Causa | Correção | Lição |
+| --- | --- | --- | --- |
+| O primeiro deploy terminava sem erro, mas o site não mudava | As aspas simples dentro do comando fechavam cedo o texto passado ao `ssh`, e o resto do release rodava na máquina do GitHub, não no servidor | O workflow manda o pacote para o servidor e roda lá o `release.sh` | Comando longo por SSH vai num script, não entre aspas |
+| Depois de um deploy, o site perdeu o PHP 8.4 | O deploy trocou o `.htaccess` em que o cPanel grava qual PHP usar | O workflow copia esse bloco do arquivo antigo para o novo antes da troca | Em hospedagem compartilhada, parte da configuração mora em arquivos que o deploy sobrescreve |
+| Em produção, o CSS, os links e os formulários saíam com `http://` | A HostGator atende em HTTPS, mas fala com o Apache em HTTP, e o Laravel montava as URLs pelo que via | Produção força `https` e marca o cookie de edição como Secure, sem confiar nos cabeçalhos de proxy, que deixariam qualquer um falsificar o próprio IP | Atrás de um proxy, o app não enxerga o endereço que o visitante usou |
+| A sugestão de ruas travava o formulário por uns 20 segundos | O limite de 3 s não cobria a resolução de DNS, e um DNS quebrado segurava a requisição | 2 s para conectar (com DNS), 3 s no total, e depois de uma falha o servidor deixa o Photon de lado por um minuto | Um timeout precisa cobrir todas as etapas da chamada |
+
+## Testes
+
+Os testes usam um banco SQLite em memória:
+
+```sh
+php artisan test
 ```
 
-O código e as mensagens de commit estão em inglês. A interface e a documentação estão em português, menos o registro de decisões, que fui escrevendo em inglês durante o desenvolvimento.
-
-## Documentação complementar
-
-Consulte o documento de [entendimento do projeto](docs/perguntas-projeto.md), com as respostas às quatro perguntas obrigatórias (motivação, impacto social, funcionamento e pitch), além da bibliografia com as fontes que fundamentam as informações apresentadas.
+São 179 testes em PHPUnit 12, rodados pelo GitHub Actions em SQLite e em MySQL 8.
 
 ## Limitações e próximos passos
 
@@ -206,3 +230,10 @@ Consulte o documento de [entendimento do projeto](docs/perguntas-projeto.md), co
 - A sugestão de ruas usa o servidor público do Photon, feito para uso ocasional e sem garantia de disponibilidade. As respostas ficam em cache por um dia. Se o Photon estiver lento ou fora, o app desiste em até 3 segundos, deixa ele de lado por um minuto e o campo vira texto comum. Com mais uso, eu rodaria uma instância própria.
 
 Depois do hackathon, quero fazer auditorias reais com uma associação de moradores ou um coletivo de mulheres, escrever um guia curto para fazer a caminhada com segurança, juntar no painel os trechos diferentes da mesma rua e conversar com a prefeitura sobre ler o feed Open311.
+
+## Documentação complementar
+
+Consulte o documento de [entendimento do projeto](docs/perguntas-projeto.md), com as respostas às quatro perguntas obrigatórias (motivação, impacto social, funcionamento e pitch), além da bibliografia com as fontes que fundamentam as informações apresentadas.
+
+---
+[João Abreu](https://joaoabreu.dev) · Back-end · Java · Spring Boot
